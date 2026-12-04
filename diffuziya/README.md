@@ -4,6 +4,9 @@ This folder holds English versions of the French Beaver Contest (Castor Informat
 `bebras/` folder. They were ported for [Diffuziya](https://diffuziya.com), a teaching platform where students solve
 them in class. Everything outside this folder is France-ioi's archive, unchanged.
 
+- **Online here:** https://jannatsamadov.github.io/bebras-tasks/diffuziya/
+- **On Diffuziya:** https://diffuziya.com/games/m/bebras (Games → Bebras; sign-in needed)
+
 ## What is here
 
 - **114 interactive tasks** (🧩): `tasks/<task>/play.html`, the task's own game rebuilt as one page, with its
@@ -13,7 +16,7 @@ them in class. Everything outside this folder is France-ioi's archive, unchanged
 - `tasks/<task>/task.json`: the text of every step, the answer or the grader's name, the explanation shown after a
   right answer, the link to the original, and which AI ported it.
 - `index.html` lists every task; `task.html?t=<task>` shows one with its text and a Check button, and checks the
-  answer with the task's own grader. Online: **https://jannatsamadov.github.io/bebras-tasks/diffuziya/**. Or open `index.html` from the disk;
+  answer with the task's own grader. It also opens from the disk;
   served by any local web server (for example `npx serve`), the pages also fit their exact height.
 - `kit/`: Diffuziya's small page kit (`game.js`, `game.css`), which every page loads.
 

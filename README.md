@@ -1,7 +1,9 @@
 > **This fork adds [`diffuziya/`](diffuziya/): English versions of these tasks** — 114 interactive pages and 103 question
-> cards, ported for [Diffuziya](https://diffuziya.com). Open them online at https://jannatsamadov.github.io/bebras-tasks/diffuziya/ or open `diffuziya/index.html`; how they were made,
-> by which AI models, and the licence: [diffuziya/README.md](diffuziya/README.md). Everything else is France-ioi's
-> archive, unchanged.
+> cards, ported for [Diffuziya](https://diffuziya.com). How they were made, by which AI models, and the licence:
+> [diffuziya/README.md](diffuziya/README.md). Everything else is France-ioi's archive, unchanged.
+>
+> - **Online:** https://jannatsamadov.github.io/bebras-tasks/diffuziya/
+> - **On Diffuziya:** https://diffuziya.com/games/m/bebras (Games → Bebras; sign-in needed)
 
 # French Beaver Contest Archive
 
