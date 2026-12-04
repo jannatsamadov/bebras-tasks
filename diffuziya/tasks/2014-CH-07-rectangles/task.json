@@ -1,0 +1,54 @@
+{
+  "id": "2014-CH-07-rectangles",
+  "year": "2014",
+  "kind": "page",
+  "title": "Robot Drawing",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-CH-07-rectangles",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "You have a robot. This robot can move and draw black or red lines.",
+        "Program the robot to draw the target image.",
+        "The robot is represented by the green triangle.",
+        "Drag the instructions below to Build your program.",
+        "Your Program will repeat itself 4 times."
+      ],
+      "question": "Build a program that makes the robot draw the target image.",
+      "explain": "Each repetition draws one side of the 3 by 3 square: 1 red cell, then 2 black cells, then a right turn. The 4 repetitions draw all 12 cells of the square, and the robot ends where it started, facing east.",
+      "grader": "2014-CH-07-rectangles",
+      "step": 0
+    },
+    {
+      "body": [
+        "You have a robot. This robot can move and draw black or red lines.",
+        "Program the robot to draw the target image.",
+        "The robot is represented by the green triangle.",
+        "Drag the instructions below to Build your program.",
+        "Your Program will repeat itself 4 times."
+      ],
+      "question": "Build a program that makes the robot draw the target image.",
+      "explain": "Each repetition draws a quarter of the figure: 3 black cells in a row, then 4 red cells with a left turn between each two. The 4 repetitions draw the whole figure, and the robot ends where it started.",
+      "grader": "2014-CH-07-rectangles",
+      "step": 1
+    },
+    {
+      "body": [
+        "You have a robot. This robot can move and draw black or red lines.",
+        "Program the robot to draw the target image.",
+        "The robot is represented by the green triangle.",
+        "Drag the instructions below to Build your program.",
+        "Your Program will repeat itself 4 times."
+      ],
+      "question": "Build a program that makes the robot draw the target image.",
+      "explain": "Each repetition draws one quarter of the figure: five 1-cell moves, the third one in red, with turns between them. The robot turns one step right in every repetition, so after 4 repetitions it is back facing east and the whole figure is drawn.",
+      "grader": "2014-CH-07-rectangles",
+      "step": 2
+    }
+  ],
+  "height": 640,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "2010-tampons",
+  "year": "2010",
+  "kind": "card",
+  "title": "Stamps",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-tampons",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has five stamps, numbered 1 to 5.",
+        "[[tampon1.jpg]] | [[tampon2.jpg]] | [[tampon3.jpg]] | [[tampon4.jpg]] | [[tampon5.jpg]]",
+        "1 | 2 | 3 | 4 | 5",
+        "Beaver made this fun picture.",
+        "img:enonce.jpg"
+      ],
+      "question": "In what order did Beaver use the stamps?",
+      "explain": "Each stamp covers the ones stamped before it. So the order is: green tree (5), sun (2), brown tree (4), beaver (3), and finally the house (1)."
+    }
+  ],
+  "options": [
+    "First the 5, then the 2, then the 4, then the 3, and finally the 1",
+    "First the 5, then the 2, then the 3, then the 4, and finally the 1",
+    "First the 5, then the 3, then the 4, then the 2, and finally the 1",
+    "First the 5, then the 4, then the 2, then the 3, and finally the 1"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

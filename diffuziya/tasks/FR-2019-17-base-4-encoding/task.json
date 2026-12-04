@@ -1,0 +1,45 @@
+{
+  "id": "FR-2019-17-base-4-encoding",
+  "year": "2019",
+  "kind": "page",
+  "title": "Base 4 Encoding",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-17-base-4-encoding",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver uses sliders to represent a symbol.",
+        "Move these sliders so that the result becomes identical to the target."
+      ],
+      "question": "Set the sliders to produce the target symbol R.",
+      "explain": "The symbol R is at position 17. In base 8, 17 = 2 × 8 + 1, so the first slider must be 2 and the second slider must be 1.",
+      "grader": "FR-2019-17-base-4-encoding",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver uses sliders to represent 2 symbols.",
+        "Move these sliders so that the result becomes identical to the target."
+      ],
+      "question": "Set the 6 sliders to produce the target symbols Z and h.",
+      "explain": "Z is at position 25, which is 1 × 16 + 2 × 4 + 1 in base 4, so the first three sliders are 1, 2, 1. The letter h is at position 43, which is 2 × 16 + 2 × 4 + 3, so the last three sliders are 2, 2, 3.",
+      "grader": "FR-2019-17-base-4-encoding",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver uses sliders to represent 3 symbols.",
+        "Move these sliders so that the result becomes identical to the target."
+      ],
+      "question": "Set the 18 sliders to produce the target symbols H, w, and b.",
+      "explain": "H is at position 7, which is 000111 in binary (6 bits). The letter w is at position 58, which is 111010. The letter b is at position 37, which is 100101.",
+      "grader": "FR-2019-17-base-4-encoding",
+      "step": 2
+    }
+  ],
+  "height": 680,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

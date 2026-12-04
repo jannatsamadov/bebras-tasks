@@ -1,0 +1,48 @@
+{
+  "id": "2020-FR-06-overlap-rectangles",
+  "year": "2020",
+  "kind": "page",
+  "title": "Painting Rectangles",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-06-overlap-rectangles",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Draw the shape in the \"Target\" grid to \"Your Drawing\" grid.",
+        "You can paint black and white cells on the grids, by dragging the mouse from a corner to the opposite one.",
+        "This version of task can be solved in only 3 steps."
+      ],
+      "question": "Draw the target shape using the fewest rectangles possible.",
+      "explain": "The cross shape is made by drawing 2 rectangles: a tall vertical one from row 1 col 4 to row 10 col 7, and a wide horizontal one from row 4 col 1 to row 7 col 10. Their overlapping borders create the hollow plus sign pattern.",
+      "grader": "2020-FR-06-overlap-rectangles",
+      "step": 0
+    },
+    {
+      "body": [
+        "Draw the shape in the \"Target\" grid to \"Your Drawing\" grid.",
+        "You can paint black and white cells on the grids, by dragging the mouse from a corner to the opposite one.",
+        "This version of task can be solved in no more than 5 steps."
+      ],
+      "question": "Draw the target shape using the fewest rectangles possible.",
+      "explain": "The three connected frames are drawn with 5 rectangles: an outer frame covering rows 1-10, two horizontal bars at rows 4 and 7, and two inner rectangles providing the vertical connectors at the right columns for each section.",
+      "grader": "2020-FR-06-overlap-rectangles",
+      "step": 1
+    },
+    {
+      "body": [
+        "Draw the shape in the \"Target\" grid to \"Your Drawing\" grid.",
+        "You can paint black and white cells on the grids, by dragging the mouse from a corner to the opposite one.",
+        "This version of task can be solved in only 8 steps."
+      ],
+      "question": "Draw the target shape using the fewest rectangles possible.",
+      "explain": "The complex grid pattern is built from 10 rectangles: an outer frame, three horizontal bars, and six inner rectangles whose vertical edges align precisely with the required columns in each section of the target.",
+      "grader": "2020-FR-06-overlap-rectangles",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

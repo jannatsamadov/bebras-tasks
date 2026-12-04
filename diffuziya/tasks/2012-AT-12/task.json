@@ -1,0 +1,31 @@
+{
+  "id": "2012-AT-12",
+  "year": "2012",
+  "kind": "card",
+  "title": "Builder Robot",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-AT-12",
+  "ai": [
+    "model=qwen3.7-plus; client=castor/port-qwen.mjs"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A robot on a grid is trying to reach the green square. [[2012-AT-12-exemple.png]]",
+        "The robot is programmed to move straight ahead. When it hits an obstacle (a black square or the edge of the grid), it turns 90° to the right and goes straight again.",
+        "But watch out: every square the robot has passed through becomes a new obstacle!",
+        "The arrows on the cards show where the robot starts and which way it faces."
+      ],
+      "question": "On which card does the robot NOT reach the green square?",
+      "explain": "On card C, the robot gets trapped in a loop or blocked by its own path before reaching the green square."
+    }
+  ],
+  "options": [
+    "img:carte_A.png",
+    "img:carte_B.png",
+    "img:carte_C.png",
+    "img:carte_D.png"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

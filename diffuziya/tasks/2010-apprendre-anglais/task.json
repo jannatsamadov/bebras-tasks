@@ -1,0 +1,35 @@
+{
+  "id": "2010-apprendre-anglais",
+  "year": "2010",
+  "kind": "card",
+  "title": "Learning English",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-apprendre-anglais",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A computing and English teacher has recently started using diagrams made of circles and arrows. She uses them to show how to form English sentences correctly:",
+        "1. Start at the circle on the far left.",
+        "2. From a circle, follow one of the arrows leaving it to the circle it leads to, and write down one of the words next to that arrow.",
+        "3. If there is nothing next to the arrow, write nothing when you follow it.",
+        "4. You can only stop when you are on the circle on the far right.",
+        "img:enonce2.jpg",
+        "With the diagram above, you can make English sentences such as \"I like beavers\" and \"she likes beavers\". The diagram below is wrong because it also lets you build sequences of words that make no sense in English.",
+        "img:enonce1.jpg"
+      ],
+      "question": "With this second diagram, many nonsensical sequences of words can be made, but one of the following CANNOT be made. Which one?",
+      "explain": "Option B is impossible: \"boy\" and \"girl\" can only come after \"the\" (possibly followed by one or more \"pretty\"), and the last \"boy\" in B does not come after \"the\". The empty sequence in option D can be made by following the two empty arrows at the top of the diagram."
+    }
+  ],
+  "options": [
+    "the pretty pretty boy likes",
+    "the girl who sees the pretty boy likes pretty pretty boy",
+    "who sees the boy who sees the pretty girl",
+    ""
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

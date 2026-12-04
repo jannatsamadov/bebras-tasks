@@ -1,0 +1,51 @@
+{
+  "id": "2014-NL-01-secret-number",
+  "year": "2014",
+  "kind": "page",
+  "title": "Remember a Code",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-NL-01-secret-number",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Castor has a secret code of 4 digits. Instead of remembering the digits, Castor prefers to remember a word.",
+        "He uses the grid below, which shows for each digit which letters go with it.",
+        "For example, Castor only needs to remember the word SURF to find his code 9186.",
+        "For only one of the codes below, find a French word that Castor can use to remember it."
+      ],
+      "question": "Type a 4-letter French word for one of the codes.",
+      "explain": "For 2251, the digit 2 gives B, L or V, 5 gives E, O or Y, and 1 gives A, K or U. BLEU, French for blue, fits.",
+      "grader": "2014-NL-01-secret-number",
+      "step": 0
+    },
+    {
+      "body": [
+        "Castor has a secret code of 4 digits. Instead of remembering the digits, Castor prefers to remember a word.",
+        "He uses the grid below, which shows for each digit which letters go with it.",
+        "For example, Castor only needs to remember the word SURF to find his code 9186.",
+        "For 2 of the codes below, find a French word that Castor can use to remember them."
+      ],
+      "question": "Type a 4-letter French word for 2 of the codes.",
+      "explain": "ROLE fits 8525 (8 gives R, 5 gives O, 2 gives L, 5 gives E). POIL, French for hair, fits 6592 (6 gives P, 5 gives O, 9 gives I, 2 gives L), so two words are enough.",
+      "grader": "2014-NL-01-secret-number",
+      "step": 1
+    },
+    {
+      "body": [
+        "Castor has a secret code of 4 digits. Instead of remembering the digits, Castor prefers to remember a word.",
+        "He uses the grid below, which shows for each digit which letters go with it.",
+        "For example, Castor only needs to remember the word SURF to find his code 9186.",
+        "For 3 of the codes below, find a French word that Castor can use to remember them."
+      ],
+      "question": "Type a 4-letter French word for all 3 of the codes.",
+      "explain": "VENT, wind, fits 2540 (2 gives V, 5 gives E, 4 gives N, 0 gives T), DENT fits 4540 (4 gives D, 5 gives E, 4 gives N, 0 gives T), and DONC, so, fits 4543 (4 gives D, 5 gives O, 4 gives N, 3 gives C).",
+      "grader": "2014-NL-01-secret-number",
+      "step": 2
+    }
+  ],
+  "height": 360,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

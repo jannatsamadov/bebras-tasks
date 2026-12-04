@@ -1,0 +1,48 @@
+{
+  "id": "2020-FR-07-tool-deadlock",
+  "year": "2020",
+  "kind": "page",
+  "title": "Shared tools",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-07-tool-deadlock",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Two beavers are working on a construction project. They need to use some tools in a given order, each for some duration, as presented in the two rows in front of them.",
+        "A tool may only be used by one beaver at a time.",
+        "Drag the tools so that there are never two identical tools on top of each other."
+      ],
+      "question": "Drag the tools so that no two identical tools are on top of each other.",
+      "explain": "At every time the two beavers hold different tools. For example, at time 6 the first beaver starts the screwdriver while the second beaver has the saw (times 6 and 7).",
+      "grader": "2020-FR-07-tool-deadlock",
+      "step": 0
+    },
+    {
+      "body": [
+        "Three beavers are working on a construction project. They need to use some tools in a given order, each for some duration, as presented in the three rows in front of them.",
+        "A tool may only be used by one beaver at a time.",
+        "Drag the tools so that there are never two identical tools on top of each other."
+      ],
+      "question": "Drag the tools so that no two identical tools are on top of each other.",
+      "explain": "Each tool is used by one beaver at a time. For example, at time 3 the first beaver is still on the saw (times 2 and 3), while the third beaver uses the screwdriver.",
+      "grader": "2020-FR-07-tool-deadlock",
+      "step": 1
+    },
+    {
+      "body": [
+        "Four beavers are working on a construction project. They need to use some tools in a given order, each for some duration, as presented in the four rows in front of them.",
+        "A tool may only be used by one beaver at a time.",
+        "Drag the tools so that there are never two identical tools on top of each other."
+      ],
+      "question": "Drag the tools so that no two identical tools are on top of each other.",
+      "explain": "At time 4 the first beaver holds the screwdriver (times 4 to 8), while the third beaver holds the hammer and the fourth beaver holds the saw.",
+      "grader": "2020-FR-07-tool-deadlock",
+      "step": 2
+    }
+  ],
+  "height": 400,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

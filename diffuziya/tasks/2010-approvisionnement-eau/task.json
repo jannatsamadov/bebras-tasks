@@ -1,0 +1,29 @@
+{
+  "id": "2010-approvisionnement-eau",
+  "year": "2010",
+  "kind": "card",
+  "title": "Water Supply",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-approvisionnement-eau",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has built a system of pipes to water his tree. Each valve can be opened or closed on its own, to let water through or to block it. The valves are numbered 1, 2, 3 and 4.",
+        "img:enonce.jpg"
+      ],
+      "question": "In which of the situations below does the tree receive water?",
+      "explain": "Only in situation A is valve 2 open while valve 1 is closed, so the water from the leftmost tank reaches the tree. In every situation valve 3 is closed, so the water from the second tank cannot flow."
+    }
+  ],
+  "options": [
+    "Valve 1 closed, 2 open, 3 closed, 4 closed",
+    "Valve 1 open, 2 closed, 3 closed, 4 open",
+    "Valve 1 open, 2 open, 3 closed, 4 closed",
+    "Valve 1 closed, 2 closed, 3 closed, 4 open"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "2011-CZ-02",
+  "year": "2011",
+  "kind": "card",
+  "title": "Folded and Cut",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-CZ-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver wants to make an 8-page booklet from a single sheet of paper.",
+        "He plans to print 4 pages on each side of the sheet. Then he will fold the sheet twice and cut it, so that when the pieces are put together, the pages are in the right order and he can read the booklet by flipping through it.",
+        "1. img:2011-CZ-02-listy.png",
+        "2. img:2011-CZ-02-brozurka2.png",
+        "3. img:2011-CZ-02-cut.png",
+        "4. img:2011-CZ-02-book.png",
+        "Beaver must think carefully about how to arrange the printed pages on the sheet of paper. The front of a sheet is called the recto and the back is called the verso.",
+        "Beaver can't decide among 4 possible ways to arrange the pages on the sheet. The print layouts below show the page numbers printed on the recto of the sheet for each of the four options. The verso is not visible. Even so, we can already tell that one of the options will NOT work, no matter how the sheet is folded and cut."
+      ],
+      "question": "Which one?",
+      "explain": "Option 3 is the one that will not work. Its recto pairs 5 with 3 and 7 with 1, which add up to 8, but on any folded and cut sheet, the two pages side by side on one face add up to 9 (1 with 8, 2 with 7, 3 with 6, 4 with 5)."
+    }
+  ],
+  "options": [
+    "5 | 4 / 8 | 1",
+    "3 | 6 / 2 | 7",
+    "5 | 3 / 7 | 1",
+    "7 | 2 / 6 | 3"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

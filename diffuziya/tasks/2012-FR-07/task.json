@@ -1,0 +1,28 @@
+{
+  "id": "2012-FR-07",
+  "year": "2012",
+  "kind": "page",
+  "title": "Beaver's territory",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-07",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Colour in blue the squares that Beaver can reach in 5 steps or fewer from his house, marked with a cross.",
+        "In one step, Beaver moves one square up, down, left or right (not diagonally). He cannot go onto the black squares.",
+        "To colour squares, click one of the numbers to the right of the grid, then click every square you want to colour and mark with that number. If you make a mistake, click a square again to clear it.",
+        "The numbers in the middle of the coloured squares do not matter for the answer, but they can help you keep track.",
+        "Each square coloured by mistake or left out of your final answer costs 1 point."
+      ],
+      "question": "Colour every square that Beaver can reach in 5 steps or fewer.",
+      "explain": "The square at the top, 5th from the left, is 5 steps away: up, up, left, up, up from the house. The numbers on the squares show how many steps it takes to reach each one.",
+      "grader": "2012-FR-07",
+      "step": 0
+    }
+  ],
+  "height": 420,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

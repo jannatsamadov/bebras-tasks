@@ -1,0 +1,35 @@
+{
+  "id": "2010-tour-canoe",
+  "year": "2010",
+  "kind": "card",
+  "title": "Canoe Trip",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-tour-canoe",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver is going on a canoe trip through a region full of rivers and small lakes. He wants to visit all of them, so he follows a systematic method.",
+        "img:enonce.jpg",
+        "Beaver knows that each lake has at most two rivers flowing into it that he hasn't explored yet. Each time he reaches a lake, he decides where to go next:",
+        "1. If there are two rivers he hasn't explored yet, he takes the one on the left.",
+        "2. If there is only one river he hasn't explored yet, he takes that one.",
+        "3. Otherwise, he goes back to the previous lake.",
+        "The canoe trip ends as soon as Beaver has explored all the lakes and is back at his starting point.",
+        "In each lake, Beaver meets an animal. He writes down its name the first time he meets it."
+      ],
+      "question": "In what order does he write down the names of the animals?",
+      "explain": "The rules describe a depth-first traversal of the whole binary tree that always goes left first, which gives option B. Option A is a breadth-first traversal, option C goes right first, and option D does not explore the whole tree."
+    }
+  ],
+  "options": [
+    "Fish, frog, crocodile, turtle, stork, snake, otter, duck",
+    "Fish, frog, turtle, crocodile, stork, otter, duck, snake",
+    "Fish, crocodile, snake, stork, duck, otter, frog, turtle",
+    "Fish, frog, turtle"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

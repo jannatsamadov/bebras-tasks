@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2012/2012-FR-08 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-08 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:20px;width:100%">
+    <div class="ch-card" style="padding:10px;width:min(320px,100%);box-sizing:border-box">
+      <svg id="left" viewBox="0 0 240 240" width="100%" style="display:block;max-width:300px;margin:0 auto;overflow:visible;cursor:pointer;touch-action:manipulation">
+        <g id="left-cells"></g>
+        <rect id="left-preview" x="0" y="0" width="60" height="60" fill="none" stroke-width="3" pointer-events="none" visibility="hidden"/>
+      </svg>
+    </div>
+    <div class="ch-card" style="padding:10px;width:min(320px,100%);box-sizing:border-box">
+      <svg id="right" viewBox="0 0 240 240" width="100%" style="display:block;max-width:300px;margin:0 auto;overflow:visible">
+        <g id="right-cells"></g>
+      </svg>
+    </div>
+  </div>
+  <button id="reset" class="ch-btn ghost sm" type="button">Start again</button>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const CELL=30, SIZE=240;
+const START=[[1,0,0,0,0,0,1,0],[0,1,0,0,0,1,0,0],[0,1,0,0,0,1,0,0],[0,1,0,0,0,0,0,1],[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0],[0,0,1,0,0,1,0,0],[0,1,1,0,1,0,0,1]];
+const BEAVER=[[0,0,1,1,1,1,0,0],[0,1,0,0,0,0,1,0],[1,0,0,0,0,0,0,1],[1,0,1,0,0,1,0,1],[1,0,0,0,0,0,0,1],[1,0,0,1,1,0,0,1],[0,1,0,1,1,0,1,0],[0,0,1,1,1,1,0,0]];
+const leftSvg=document.getElementById('left');
+const leftCells=document.getElementById('left-cells');
+const rightCells=document.getElementById('right-cells');
+const preview=document.getElementById('left-preview');
+const msgEl=document.getElementById('msg');
+const resetBtn=document.getElementById('reset');
+let flips=zeroFlips(), cur=copy(START), bad=[], hover=null, green=false, locked=false;
+
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function copy(g){return g.map(function(row){return row.slice();});}
+function zeroFlips(){return Array.from({length:7},function(){return Array(7).fill(0);});}
+function flipBlock(g,r,c){for(let i=r;i<r+2;i++)for(let j=c;j<c+2;j++)g[i][j]=1-g[i][j];}
+function anyFlip(){return flips.some(function(row){return row.some(function(v){return v===1;});});}
+function isBad(r,c){return bad.some(function(b){return b[0]===r&&b[1]===c;});}
+function valid(a){
+  return Array.isArray(a)&&a.length===7&&a.every(function(row){
+    return Array.isArray(row)&&row.length===7&&row.every(function(v){return v===0||v===1;});
+  });
+}
+
+function drawCells(group,g,isLeft){
+  group.innerHTML='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const rect=ns('rect');
+    rect.setAttribute('x',c*CELL);rect.setAttribute('y',r*CELL);
+    rect.setAttribute('width',CELL);rect.setAttribute('height',CELL);
+    let fill;
+    if(isLeft&&isBad(r,c))fill=ClassHub.color('bad');
+    else if(g[r][c])fill=green?ClassHub.color('good'):ClassHub.color('text');
+    else fill=ClassHub.color('surface');
+    rect.setAttribute('fill',fill);
+    rect.setAttribute('stroke',ClassHub.color('text'));
+    rect.setAttribute('stroke-width',1.5);
+    group.appendChild(rect);
+  }
+}
+function render(){
+  drawCells(leftCells,cur,true);
+  drawCells(rightCells,BEAVER,false);
+  showHover();
+}
+function showHover(){
+  if(hover&&!locked){
+    preview.setAttribute('x',hover.col*CELL);
+    preview.setAttribute('y',hover.row*CELL);
+    preview.setAttribute('stroke',ClassHub.color('bad'));
+    preview.setAttribute('visibility','visible');
+  }else{
+    preview.setAttribute('visibility','hidden');
+  }
+}
+function cellAt(e){
+  const box=leftSvg.getBoundingClientRect();
+  const x=Math.max(0,Math.min(SIZE-0.001,(e.clientX-box.left)*SIZE/box.width));
+  const y=Math.max(0,Math.min(SIZE-0.001,(e.clientY-box.top)*SIZE/box.height));
+  let col=Math.floor(x/CELL), row=Math.floor(y/CELL);
+  if(x-col*CELL<15&&col>0)col--;
+  if(y-row*CELL<15&&row>0)row--;
+  return {row:Math.min(6,row),col:Math.min(6,col)};
+}
+function clearMarks(){
+  bad=[];
+  msgEl.textContent='';
+}
+
+leftSvg.addEventListener('click',function(e){
+  if(locked)return;
+  const p=cellAt(e);
+  flips[p.row][p.col]=1-flips[p.row][p.col];
+  flipBlock(cur,p.row,p.col);
+  clearMarks();
+  ClassHub.sound('flip');
+  ClassHub.canCheck(anyFlip());
+  render();
+});
+leftSvg.addEventListener('pointermove',function(e){
+  if(locked)return;
+  hover=cellAt(e);
+  showHover();
+});
+leftSvg.addEventListener('pointerleave',function(){
+  hover=null;
+  showHover();
+});
+
+resetBtn.addEventListener('click',function(){
+  if(locked)return;
+  flips=zeroFlips();
+  cur=copy(START);
+  green=false;
+  clearMarks();
+  ClassHub.canCheck(false);
+  render();
+});
+
+ClassHub.answer(function(){return copy(flips);});
+ClassHub.restore(function(ans){
+  flips=valid(ans)?copy(ans):zeroFlips();
+  cur=copy(START);
+  for(let r=0;r<7;r++)for(let c=0;c<7;c++)if(flips[r][c])flipBlock(cur,r,c);
+  green=false;
+  clearMarks();
+  ClassHub.canCheck(anyFlip());
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  hover=null;
+  clearMarks();
+  cur=copy(START);
+  render();
+  await ClassHub.wait(300);
+  for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+    if(flips[r][c]){
+      flipBlock(cur,r,c);
+      ClassHub.sound('tap');
+      render();
+      await ClassHub.wait(90);
+    }
+  }
+  if(v.right){
+    green=true;
+    render();
+    ClassHub.pop(document.getElementById('play'));
+    await ClassHub.wait(600);
+  }else{
+    const cells=(v.marks&&v.marks.cells)||[];
+    bad=cells;
+    render();
+    ClassHub.sound('tap');
+    await ClassHub.wait(250);
+    bad=[];
+    render();
+    await ClassHub.wait(150);
+    bad=cells;
+    render();
+    await ClassHub.wait(250);
+    msgEl.textContent=v.message||'';
+  }
+  locked=false;
+  showHover();
+});
+
+ClassHub.canCheck(false);
+render();
+})();
+</script>
+</body></html>

@@ -1,0 +1,33 @@
+{
+  "id": "2012-CA-01",
+  "year": "2012",
+  "kind": "card",
+  "title": "Change the Arrows",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-CA-01",
+  "ai": [
+    "model=qwen3.7-plus; client=castor/port-qwen.mjs"
+  ],
+  "steps": [
+    {
+      "body": [
+        "There are boxes connected by arrows. An instruction with the sign := changes an arrow.",
+        "For example, the instruction A := B changes the arrow that starts at A. After this instruction runs, the arrow from A points to the same place as the arrow from B.",
+        "img:2012-CA-01-image.png",
+        "Now we want to make the change shown below using a sequence of instructions, run in order.",
+        "img:2012-CA-01-Starting.png|Before",
+        "img:2012-CA-01-Final.png|After"
+      ],
+      "question": "Which sequence works?",
+      "explain": "The correct sequence is Z := X, then X := Y, then Y := H. This step-by-step process updates the arrows correctly to match the final target without losing any needed information."
+    }
+  ],
+  "options": [
+    "X := Y then Y := Z then Z := X",
+    "X := Z then Z := X then Y := H",
+    "Z := Y then X := Z then Y := H",
+    "Z := X then X := Y then Y := H"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

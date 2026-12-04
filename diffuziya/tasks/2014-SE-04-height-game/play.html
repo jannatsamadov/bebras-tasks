@@ -1,0 +1,204 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-SE-04-height-game (Pär Söderhjelm, par.soderhjelm@bpc.lu.se ; Mathias Hiron ; Arthur Charguéraud, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SE-04-height-game -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="width:100%;display:flex;flex-direction:column;align-items:center">
+  <svg id="board" width="100%" style="display:block;touch-action:none;user-select:none;-webkit-user-select:none"></svg>
+</div>
+<div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;margin-top:8px"></div>
+<script>
+(function () {
+  var SVG = 'http://www.w3.org/2000/svg';
+  var N = [3, 4, 5][Math.min(2, ClassHub.step)];
+  var S = 320 / N;
+  var TOP = 15;
+  var TRAY_X = 110;
+  var GRID_X = TRAY_X + S + 30;
+  var W = GRID_X + N * S + 10;
+  var H = 350;
+  var PIC_W = S * 150 / 220;
+  var svg = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var play = document.getElementById('play');
+  var pos = [];
+  var hl = {};
+  var locked = false;
+  var drag = null;
+  for (var k = 0; k < N; k++) pos.push(null);
+
+  function mk(tag, attrs) {
+    var e = document.createElementNS(SVG, tag);
+    for (var key in attrs) e.setAttribute(key, attrs[key]);
+    return e;
+  }
+  function origin(p, i) {
+    return p === null ? { x: TRAY_X, y: TOP + i * S } : { x: GRID_X + (p % N) * S, y: TOP + Math.floor(p / N) * S };
+  }
+  function slot(id, o, tray) {
+    var r = mk('rect', {
+      id: id, x: o.x, y: o.y, width: S, height: S,
+      fill: tray ? 'none' : ClassHub.color('surface'),
+      stroke: ClassHub.color(hl[id] || 'line'),
+      'stroke-width': hl[id] ? 5 : 2
+    });
+    if (tray) r.setAttribute('stroke-dasharray', '6 4');
+    return r;
+  }
+  function beaver(i) {
+    var o = origin(pos[i], i);
+    var g = mk('g', { 'class': 'beaver', 'data-i': i, style: 'cursor:grab' });
+    g.appendChild(mk('rect', { x: o.x, y: o.y, width: S, height: S, fill: 'transparent' }));
+    g.appendChild(mk('image', { href: 'castor2.png', x: o.x, y: o.y, width: PIC_W, height: S, style: 'pointer-events:none' }));
+    var t = mk('text', {
+      x: o.x + PIC_W + 5, y: o.y + 0.75 * S, 'font-size': Math.round(S * 0.3), 'font-weight': 'bold',
+      fill: ClassHub.color('text'), style: 'pointer-events:none'
+    });
+    t.textContent = String.fromCharCode(65 + i);
+    g.appendChild(t);
+    return g;
+  }
+  function render() {
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.style.maxWidth = W + 'px';
+    svg.innerHTML = '';
+    svg.appendChild(mk('image', { href: 'montagne.png', x: 1, y: H - 301, width: 100, height: 300 }));
+    var i;
+    for (i = 0; i < N; i++) svg.appendChild(slot('tray-' + i, origin(null, i), true));
+    for (i = 0; i < N * N; i++) svg.appendChild(slot('cell-' + i, origin(i, 0), false));
+    for (i = 0; i < N; i++) svg.appendChild(beaver(i));
+    ClassHub.canCheck(pos.some(function (p) { return p !== null; }));
+  }
+  function toSvg(e) {
+    var p = svg.createSVGPoint();
+    p.x = e.clientX;
+    p.y = e.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function cellAt(x, y) {
+    var col = Math.floor((x - GRID_X) / S);
+    var row = Math.floor((y - TOP) / S);
+    if (col < 0 || col >= N || row < 0 || row >= N) return null;
+    return row * N + col;
+  }
+
+  svg.addEventListener('pointerdown', function (e) {
+    var g = locked ? null : e.target.closest('g.beaver');
+    if (!g) return;
+    var p = toSvg(e);
+    drag = { i: Number(g.getAttribute('data-i')), g: g, id: e.pointerId, sx: p.x, sy: p.y, dx: 0, dy: 0 };
+    svg.setPointerCapture(e.pointerId);
+    svg.appendChild(g);
+    ClassHub.sound('pick');
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var p = toSvg(e);
+    drag.dx = p.x - drag.sx;
+    drag.dy = p.y - drag.sy;
+    drag.g.setAttribute('transform', 'translate(' + drag.dx + ' ' + drag.dy + ')');
+  });
+  function release(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag;
+    drag = null;
+    if (e.type === 'pointercancel') {
+      d.g.removeAttribute('transform');
+      return;
+    }
+    var o = origin(pos[d.i], d.i);
+    var p = toSvg(e);
+    var c = cellAt(o.x + S / 2 + p.x - d.sx, o.y + S / 2 + p.y - d.sy);
+    if (c !== null) {
+      for (var j = 0; j < N; j++) if (pos[j] === c) pos[j] = null;
+      pos[d.i] = c;
+      ClassHub.sound('place');
+    } else {
+      pos[d.i] = null;
+      ClassHub.sound('tap');
+    }
+    hl = {};
+    msgEl.textContent = '';
+    render();
+  }
+  svg.addEventListener('pointerup', release);
+  svg.addEventListener('pointercancel', release);
+
+  ClassHub.answer(function () { return pos.slice(); });
+  ClassHub.restore(function (ans) {
+    var taken = {};
+    var next = [];
+    for (var i = 0; i < N; i++) {
+      var c = Array.isArray(ans) ? ans[i] : null;
+      var ok = typeof c === 'number' && c % 1 === 0 && c >= 0 && c < N * N && !taken[c];
+      if (ok) taken[c] = true;
+      next.push(ok ? c : null);
+    }
+    pos = next;
+    hl = {};
+    msgEl.textContent = '';
+    render();
+  });
+  function light(id, kind) {
+    hl[id] = kind;
+    var r = document.getElementById(id);
+    if (r) {
+      r.setAttribute('stroke', ClassHub.color(kind));
+      r.setAttribute('stroke-width', 5);
+    }
+  }
+  async function flash(id) {
+    var r = document.getElementById(id);
+    if (!r) return;
+    var o = mk('rect', {
+      x: r.getAttribute('x'), y: r.getAttribute('y'), width: S, height: S,
+      fill: ClassHub.color('bad'), 'fill-opacity': 0.45
+    });
+    svg.appendChild(o);
+    await ClassHub.wait(260);
+    o.remove();
+  }
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    msgEl.textContent = '';
+    var marks = v.marks || {};
+    var bad = marks.beavers || [];
+    var missing = marks.missing || [];
+    var i;
+    if (v.right) {
+      for (i = 0; i < N; i++) {
+        light('cell-' + pos[i], 'good');
+        await ClassHub.wait(200);
+      }
+      await ClassHub.wait(600);
+      ClassHub.pop(play);
+    } else if (missing.length) {
+      for (i = 0; i < missing.length; i++) {
+        light('tray-' + missing[i], 'bad');
+        ClassHub.sound('tap');
+        await flash('tray-' + missing[i]);
+      }
+    } else {
+      for (i = 0; i < N; i++) {
+        var id = 'cell-' + pos[i];
+        if (bad.indexOf(i) >= 0) {
+          light(id, 'bad');
+          ClassHub.sound('tap');
+          await flash(id);
+        } else {
+          light(id, 'good');
+        }
+        await ClassHub.wait(350);
+      }
+    }
+    msgEl.textContent = v.message;
+    locked = false;
+  });
+  ClassHub.onTheme(function () { render(); });
+  render();
+})();
+</script>
+</body></html>

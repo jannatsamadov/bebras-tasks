@@ -1,0 +1,48 @@
+{
+  "id": "2018-FR-06-encoded-path",
+  "year": "2018",
+  "kind": "page",
+  "title": "Encoded Path",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-06-encoded-path",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A path in the grid below can be encoded as a sequence of digits.",
+        "Find out the value associated with each type of move, then draw path that corresponds to the objective.",
+        "Drag or click on cells to build your path starting from the white dot."
+      ],
+      "question": "Draw the path whose code matches the target sequence.",
+      "explain": "In this grid, moving right is coded 0 and moving down is coded 1. The target 0,1,0,0,1,0,1,0,0,1,0,0,1 means: right, down, right, right, down, right, down, right, right, down, right, right, down — visiting every cell in the 2×11 grid.",
+      "grader": "2018-FR-06-encoded-path",
+      "step": 0
+    },
+    {
+      "body": [
+        "A path in the grid below can be encoded as a sequence of digits.",
+        "Find out the value associated with each type of move, then draw path that corresponds to the objective.",
+        "Drag or click on cells to build your path starting from the white dot."
+      ],
+      "question": "Draw the path whose code matches the target sequence.",
+      "explain": "Here each direction has its own digit: up is 0, right is 1, down is 2, left is 3. The target 1,2,3,2,1,1,0,1,1,2,2,2,3,0,3 means right, down, left, down, right, right, up, right, right, down, down, down, left, up, left — ending at row 3, column 2.",
+      "grader": "2018-FR-06-encoded-path",
+      "step": 1
+    },
+    {
+      "body": [
+        "A path in the grid below can be encoded as a sequence of digits.",
+        "Find out the value associated with each type of move, then draw path that corresponds to the objective.",
+        "Drag or click on cells to build your path starting from the white dot."
+      ],
+      "question": "Draw the path whose code matches the target sequence.",
+      "explain": "Now the digits are relative turns: 0 means go straight, 1 means turn right, 2 means turn left. Starting by going right, the target 0,0,1,0,2,2,0,1,0,1,0,0,1,2,0,1,0,0,1,1,0 traces a winding path through the 6×7 grid, ending at row 4, column 3.",
+      "grader": "2018-FR-06-encoded-path",
+      "step": 2
+    }
+  ],
+  "height": 500,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "2011-SK-11",
+  "year": "2011",
+  "kind": "card",
+  "title": "Lucie's Photos",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-SK-11",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Lucie and her friends are on the social network CastorBook. Here are Lucie's friends and their friends on this network.",
+        "img:2011-SK-11.png",
+        "A line connects two people who are friends. For example, Marie is Lucie's friend, Alexis is not Lucie's friend, and Alexis is Marie's friend.",
+        "Someone can share a photo with some of their friends. The friends the photo is shared with can see it and comment on it. If someone comments on a photo, all of their own friends can then see the comment and the photo too. However, those friends cannot comment on the photo (unless the owner originally chose to share it with them).",
+        "Lucie has added a new photo to her CastorBook profile. She DOES NOT want Jason to be able to see it."
+      ],
+      "question": "Who can she share her photo with without Jason being able to see it? Tick their first names below.",
+      "explain": "Jason must not be able to see the photo, even through a chain of comments and friendships. The ticked names (Noa, David and Eve) are the only people Lucie can safely share the photo with."
+    }
+  ],
+  "options": [
+    "Noa",
+    "Jean",
+    "David",
+    "Sam",
+    "Marie",
+    "Alexis",
+    "Pierre",
+    "Côme",
+    "Jason",
+    "Lena",
+    "Eve"
+  ],
+  "many": true,
+  "answer": [
+    0,
+    2,
+    10
+  ],
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

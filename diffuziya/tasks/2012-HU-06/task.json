@@ -1,0 +1,40 @@
+{
+  "id": "2012-HU-06",
+  "year": "2012",
+  "kind": "card",
+  "title": "Genealogy",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-HU-06",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Grandpa Beaver has typed his family tree into his computer. In the tree, the children of each family member are shown below their parent and joined to it by lines. The children are placed from left to right in order of birth.",
+        "img:arbre.png",
+        "The computer shows the name of only one beaver at a time. To see the others, you have to run a sequence of commands. There are two types of commands.",
+        "- The command parent shows the parent of the beaver currently displayed.",
+        "- The command enfant[1] shows the 1st child (the one on the left) of the beaver currently displayed, enfant[2] shows the 2nd, and so on.",
+        "At the start, the name \"Michael\" is displayed on the screen.",
+        "The following commands are run: parent, parent, parent, enfant[1], enfant[2], enfant[1]."
+      ],
+      "question": "Which name is displayed at the end?",
+      "explain": "Starting from Michael, three parent commands lead to Thibault. Then enfant[1] gives Éva, enfant[2] gives Victor, and the final enfant[1] gives Rachel."
+    }
+  ],
+  "options": [
+    "Rachel",
+    "Martin",
+    "Sophie",
+    "Victor",
+    "Georges",
+    "Leila",
+    "Catherine",
+    "Tiffany",
+    "Thibault",
+    "Michel"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

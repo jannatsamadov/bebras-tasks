@@ -1,0 +1,41 @@
+{
+  "id": "2013-FR-06b",
+  "year": "2013",
+  "kind": "card",
+  "title": "Flower petals",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-06b",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs) + review fix; at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "To choose a name for the kitten she had just adopted, Julie wrote names on the petals of a flower. Then she pulled off one petal. Next, going clockwise, she pulled off every other petal.",
+        "After finishing the first round, she kept removing every other petal from those that were left, and so on, until only one petal remained on the flower.",
+        "If we play this game on a flower with five petals, starting with the top petal, we get:",
+        "img:solution1.png",
+        "img:solution2.png",
+        "img:solution3.png",
+        "To help you, you can click on the petals to mark or unmark them.",
+        "Julie played this game on her flower with 10 petals. The last petal left had the name Pirate."
+      ],
+      "question": "What name was on the first petal Julie removed?",
+      "explain": "Pirate was the last petal left, so Julie must have started with the 3rd petal before Pirate: the petal named Mini."
+    }
+  ],
+  "options": [
+    "Bijou",
+    "Calin",
+    "Demon",
+    "Fripon",
+    "Mini",
+    "Nino",
+    "Perle",
+    "Pirate",
+    "Tigris",
+    "Yuki"
+  ],
+  "answer": 4,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

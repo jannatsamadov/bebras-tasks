@@ -1,0 +1,45 @@
+{
+  "id": "2015-CA-02-fireworks",
+  "year": "2015",
+  "kind": "page",
+  "title": "Color Signals",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2015/2015-CA-02-fireworks",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beavers communicates by sending color signals.",
+        "Find 1 sequence of words which correspond to the message given below."
+      ],
+      "question": "Click words to build one sequence that matches the message.",
+      "explain": "The message is blue, blue, orange, blue. Wood (blue, blue), Beach (orange) and Dam (blue) make it in that order.",
+      "grader": "2015-CA-02-fireworks",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beavers communicates by sending color signals.",
+        "Find 3 sequences of different words which correspond to the message given below."
+      ],
+      "question": "Click words to build three different sequences that match the message.",
+      "explain": "The message is orange, orange, blue, orange. These three sequences make it: Dam Dam Beach Dam, Wood Beach Dam and Dam Stone.",
+      "grader": "2015-CA-02-fireworks",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beavers communicates by sending color signals.",
+        "Find 3 sequences of different words which correspond to the message given below."
+      ],
+      "question": "Click words to build three different sequences that match the message.",
+      "explain": "The message is blue, orange, orange, blue, blue, orange, orange, orange, blue, blue. These three sequences make it: Beach Source Wood Source, Fruits Dam Beach Stone and Fruits Stone Wood Source.",
+      "grader": "2015-CA-02-fireworks",
+      "step": 2
+    }
+  ],
+  "height": 300,
+  "original_license": "CC BY-NC SA 3.0 + CC BY-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

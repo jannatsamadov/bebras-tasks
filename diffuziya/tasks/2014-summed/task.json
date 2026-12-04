@@ -1,0 +1,50 @@
+{
+  "id": "2014-summed",
+  "year": "2014",
+  "kind": "page",
+  "title": "Secret position",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-summed",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Some beavers are at certain positions along a path.",
+        "To protect themselves from spies, the beavers use a grid of numbers to describe their positions.",
+        "The beavers have now completely changed position. You have recovered the matching grid of numbers. Can you find the beavers' new positions?",
+        "Click on the squares above to place or remove beavers."
+      ],
+      "question": "Find the beavers' new positions from the grid.",
+      "explain": "Each number counts the beavers up to its square, so it rises at each beaver: from 0 to 1 at square 2, from 1 to 2 at square 4, and up to 5 at square 16.",
+      "grader": "2014-summed",
+      "step": 0
+    },
+    {
+      "body": [
+        "Some small beavers and some big beavers are at certain positions along a path.",
+        "To protect themselves from spies, the beavers use a grid of numbers to describe their positions.",
+        "The beavers have now completely changed position. You have recovered the matching grid of numbers. Can you find the new positions of the small and big beavers?",
+        "Click one or more times on the squares above to place small and big beavers."
+      ],
+      "question": "Find the new positions of the small and big beavers from the grid.",
+      "explain": "A big beaver raises the count by 1 and a small one lowers it: the number rises at squares 2, 4 and 11 (big beavers) and drops at squares 10 and 16 (small beavers).",
+      "grader": "2014-summed",
+      "step": 1
+    },
+    {
+      "body": [
+        "To protect themselves from spies, the beavers use a grid of numbers to describe their positions.",
+        "You have recovered the grid that shows where the 5 beavers will live next year. Can you rebuild the matching map?",
+        "Click on the map above to place the beavers."
+      ],
+      "question": "Rebuild the map of the 5 beavers from the grid.",
+      "explain": "Each number counts the beavers in the block from the top-left corner to its square: the square in column 3, row 4 shows 3, for the beavers at (1,1), (3,2) and (3,4).",
+      "grader": "2014-summed",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

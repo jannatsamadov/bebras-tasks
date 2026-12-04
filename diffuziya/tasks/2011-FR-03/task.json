@@ -1,0 +1,35 @@
+{
+  "id": "2011-FR-03",
+  "year": "2011",
+  "kind": "card",
+  "title": "The Heron's Name",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-FR-03",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has 4 friends: a mouse, an otter, a rabbit and a heron.",
+        "Unfortunately, he has trouble remembering their names.",
+        "Beaver tells you that:",
+        "1. The names are: Adia, Andréa, Alain, Aman.",
+        "2. The mouse's name has exactly two vowels.",
+        "3. The otter's name does not contain an \"r\".",
+        "4. The rabbit's name has fewer letters than the otter's name.",
+        "img:2011-FR-03_amis.jpg"
+      ],
+      "question": "What is the heron's name?",
+      "explain": "The heron's name is the one left over after the mouse, otter and rabbit clues are matched to the other three names. Check each clue against the names to find which one fits the heron."
+    }
+  ],
+  "options": [
+    "Adia",
+    "Andréa",
+    "Alain",
+    "Aman"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

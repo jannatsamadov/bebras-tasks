@@ -1,0 +1,513 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2019/FR-2019-06-inclusions (Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-06-inclusions -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div class="ch-card" style="padding:8px"><svg id="ex-svg" viewBox="0 0 135 70" width="135" height="70" style="display:block;max-width:100%"></svg></div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%">
+    <div style="flex:0 1 350px;max-width:350px;text-align:center">
+      <div style="font-weight:bold;color:var(--ch-text);margin-bottom:4px">Current Diagram</div>
+      <svg id="cur-svg" style="display:block;width:100%;max-width:350px"></svg>
+    </div>
+    <div style="flex:0 1 350px;max-width:350px;text-align:center">
+      <div style="font-weight:bold;color:var(--ch-text);margin-bottom:4px">Target Diagram</div>
+      <svg id="tgt-svg" style="display:block;width:100%;max-width:350px"></svg>
+    </div>
+  </div>
+  <svg id="main-svg" viewBox="0 0 690 300" style="display:block;width:100%;max-width:690px;touch-action:none;user-select:none"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;width:100%"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var W = 690, H = 300, DW = 350;
+  var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  var CFG = [
+    {
+      dh: 150,
+      initial: [[140, 30, 200, 80], [260, 130, 280, 140], [310, 150, 70, 40]],
+      target: [[21, 17, 304, 267], [43, 36, 249, 116], [38, 165, 255, 91]]
+    },
+    {
+      dh: 250,
+      initial: [[80, 60, 70, 60], [300, 60, 70, 60], [520, 60, 70, 60], [80, 180, 70, 60], [300, 180, 70, 60], [520, 180, 70, 60], [490, 40, 130, 220]],
+      target: [[21, 17, 304, 267], [43, 36, 249, 116], [38, 165, 255, 91], [57, 52, 94, 81], [179, 55, 87, 78], [496, 21, 225, 260], [530, 40, 150, 220]]
+    },
+    {
+      dh: 250,
+      initial: [[80, 60, 70, 60], [300, 60, 70, 60], [520, 60, 70, 60], [80, 180, 70, 60], [300, 180, 70, 60], [520, 180, 70, 60], [270, 40, 130, 220], [490, 40, 130, 220]],
+      target: [[168, 79, 540, 145], [331, 14, 275, 269], [189, 93, 99, 103], [344, 31, 244, 26], [405, 105, 191, 100], [343, 88, 176, 90], [341, 230, 254, 44], [430, 124, 69, 42]]
+    }
+  ];
+  var STEP = Math.min(ClassHub.step, 2);
+  var cfg = CFG[STEP];
+  var mainSvg = document.getElementById('main-svg');
+  var curSvg = document.getElementById('cur-svg');
+  var tgtSvg = document.getElementById('tgt-svg');
+  var exSvg = document.getElementById('ex-svg');
+  var msgEl = document.getElementById('msg');
+
+  var rects = clone(cfg.initial);
+  var drag = null;
+  var locked = false;
+  var marked = [];
+  var okAll = false;
+  var lit = {};
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  function col(name) {
+    return ClassHub.color(name);
+  }
+  function clone(list) {
+    return list.map(function (r) {
+      return r.slice();
+    });
+  }
+  function inside(c, p) {
+    return c[0] < p[0] && c[1] < p[1] && c[0] + c[2] > p[0] + p[2] && c[1] + c[3] > p[1] + p[3];
+  }
+
+  function layout(rs) {
+    var n = rs.length, i, a, b, j, boxes = [], parents = [], levels = [[]], pos = {}, edges = [];
+    for (i = 0; i < n; i++) {
+      boxes[i] = [];
+      for (j = 0; j < n; j++) {
+        if (j !== i && inside(rs[j], rs[i])) boxes[i].push(j);
+      }
+    }
+    for (i = 0; i < n; i++) {
+      parents[i] = [];
+      for (a = 0; a < boxes[i].length; a++) {
+        var above = false;
+        for (b = 0; b < boxes[i].length; b++) {
+          if (boxes[boxes[i][b]].indexOf(boxes[i][a]) >= 0) {
+            above = true;
+            break;
+          }
+        }
+        if (!above) parents[i].push(boxes[i][a]);
+      }
+      if (parents[i].length === 0) levels[0].push(i);
+    }
+    var lv = 0, found;
+    do {
+      found = false;
+      for (a = 0; a < levels[lv].length; a++) {
+        for (j = 0; j < n; j++) {
+          if (parents[j].indexOf(levels[lv][a]) >= 0) {
+            if (!levels[lv + 1]) levels[lv + 1] = [];
+            if (levels[lv + 1].indexOf(j) < 0) levels[lv + 1].push(j);
+            found = true;
+          }
+        }
+      }
+      lv++;
+    } while (found);
+    for (i = 1; i < levels.length; i++) {
+      for (a = 0; a < levels[i].length; a++) {
+        for (b = 0; b < parents[levels[i][a]].length; b++) {
+          edges.push([levels[i][a], parents[levels[i][a]][b]]);
+        }
+      }
+    }
+    var maxY = cfg.dh - 20, L = levels.length, y;
+    for (i = 0; i < L; i++) {
+      if (STEP === 0) {
+        y = L < 2 ? Math.round(maxY - i * (maxY - 20) / 2) : Math.round(maxY - i * (maxY - 20) / (L - 1));
+      } else {
+        y = L <= 3 ? Math.round(maxY - i * (maxY - 20) / 2) : Math.round(maxY - i * (maxY - 20) / (L - 1));
+      }
+      levels[i].sort();
+      for (a = 0; a < levels[i].length; a++) {
+        pos[levels[i][a]] = { x: Math.round(20 + (a + 1) * (DW - 40) / (levels[i].length + 1)), y: y };
+      }
+    }
+    return { edges: edges, pos: pos };
+  }
+
+  function arrowTo(parent, a, b, color, width) {
+    var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
+    var tx = b.x - ux * 11, ty = b.y - uy * 11;
+    el('line', { x1: a.x + ux * 11, y1: a.y + uy * 11, x2: tx, y2: ty, stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }, parent);
+    var bx = tx - ux * 9, by = ty - uy * 9;
+    el('polygon', { points: tx + ',' + ty + ' ' + (bx - uy * 5) + ',' + (by + ux * 5) + ' ' + (bx + uy * 5) + ',' + (by - ux * 5), fill: color }, parent);
+  }
+
+  function drawDiagram(svg, lay, n, litOf) {
+    svg.setAttribute('viewBox', '0 0 ' + DW + ' ' + cfg.dh);
+    svg.innerHTML = '';
+    lay.edges.forEach(function (e) {
+      var on = litOf(e);
+      arrowTo(svg, lay.pos[e[0]], lay.pos[e[1]], on ? col('good') : col('text'), on ? 4 : 2);
+    });
+    for (var i = 0; i < n; i++) {
+      var p = lay.pos[i];
+      el('rect', { x: p.x - 10, y: p.y - 10, width: 20, height: 20, rx: 2, fill: col('text') }, svg);
+      var t = el('text', { x: p.x, y: p.y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 16, 'font-weight': 'bold', fill: col('surface') }, svg);
+      t.textContent = LETTERS[i];
+    }
+  }
+
+  function drawCurrent() {
+    drawDiagram(curSvg, layout(rects), rects.length, function (e) {
+      return okAll || !!lit[e[0] + '_' + e[1]];
+    });
+  }
+
+  function drawTarget() {
+    drawDiagram(tgtSvg, layout(cfg.target), cfg.target.length, function () {
+      return false;
+    });
+  }
+
+  function drawExample() {
+    exSvg.innerHTML = '';
+    var b = { x: 15, y: 10 }, a = { x: 15, y: 60 };
+    arrowTo(exSvg, b, a, col('text'), 2);
+    [[b, 'B'], [a, 'A']].forEach(function (v) {
+      el('rect', { x: v[0].x - 10, y: v[0].y - 10, width: 20, height: 20, rx: 2, fill: col('text') }, exSvg);
+      var t = el('text', { x: v[0].x, y: v[0].y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 16, 'font-weight': 'bold', fill: col('surface') }, exSvg);
+      t.textContent = v[1];
+    });
+    drawExampleRect(exSvg, [50, 5, 80, 60], 'A');
+    drawExampleRect(exSvg, [70, 20, 40, 30], 'B');
+  }
+
+  function drawExampleRect(svg, r, letter) {
+    el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 5, ry: 5, fill: 'none', stroke: col('text'), 'stroke-width': 1 }, svg);
+    cornerPaths(r, col('primary'), 3, svg);
+    var t = el('text', { x: r[0] + r[2] - 9.5, y: r[1] + 9.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 16, 'font-weight': 'bold', fill: col('text') }, svg);
+    t.textContent = letter;
+  }
+
+  function cornerPaths(r, color, width, parent) {
+    el('path', { d: 'M' + r[0] + ' ' + (r[1] + 19) + 'V' + r[1] + 'H' + (r[0] + 19), fill: 'none', stroke: color, 'stroke-width': width, 'pointer-events': 'none' }, parent);
+    el('path', { d: 'M' + (r[0] + r[2]) + ' ' + (r[1] + r[3] - 19) + 'V' + (r[1] + r[3]) + 'H' + (r[0] + r[2] - 19), fill: 'none', stroke: color, 'stroke-width': width, 'pointer-events': 'none' }, parent);
+  }
+
+  function render() {
+    mainSvg.innerHTML = '';
+    el('rect', { x: 0, y: 0, width: W, height: H, fill: col('soft') }, mainSvg);
+    var order = [], i;
+    for (i = 0; i < rects.length; i++) {
+      if (!drag || drag.id !== i) order.push(i);
+    }
+    if (drag) order.push(drag.id);
+    order.forEach(function (id) {
+      var r = drag && drag.id === id ? drag.cur : rects[id];
+      var bad = marked.indexOf(id) >= 0;
+      var cRect = bad ? col('bad') : okAll ? col('good') : col('text');
+      var cCorner = bad ? col('bad') : okAll ? col('good') : col('primary');
+      el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], rx: 5, ry: 5, fill: 'none', stroke: cRect, 'stroke-width': bad ? 3 : 1, 'pointer-events': 'none' }, mainSvg);
+      cornerPaths(r, cCorner, 3, mainSvg);
+      var t = el('text', { x: r[0] + r[2] - 9.5, y: r[1] + 9.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 16, 'font-weight': 'bold', fill: col('text'), 'pointer-events': 'none' }, mainSvg);
+      t.textContent = LETTERS[id];
+    });
+  }
+
+  function clearMarks() {
+    marked = [];
+    okAll = false;
+    lit = {};
+    msgEl.textContent = '';
+  }
+
+  function pt(e) {
+    var r = mainSvg.getBoundingClientRect();
+    return { x: Math.round((e.clientX - r.left) * W / r.width), y: Math.round((e.clientY - r.top) * H / r.height), s: r.width / W };
+  }
+
+  function cornerAt(p) {
+    var R = Math.max(15, 17 / p.s), best = null, bd = R;
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      var d1 = Math.hypot(p.x - r[0], p.y - r[1]);
+      if (d1 <= bd) {
+        bd = d1;
+        best = { id: i, type: 'tl' };
+      }
+      var d2 = Math.hypot(p.x - (r[0] + r[2]), p.y - (r[1] + r[3]));
+      if (d2 <= bd) {
+        bd = d2;
+        best = { id: i, type: 'br' };
+      }
+    }
+    return best;
+  }
+
+  function findRect(p) {
+    var best = -1, area = Infinity;
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (p.x > r[0] && p.y > r[1] && p.x < r[0] + r[2] && p.y < r[1] + r[3] && r[2] * r[3] < area) {
+        area = r[2] * r[3];
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function checkOverlap(id, r) {
+    var pos = { x: r.x, y: r.y, w: r.w, h: r.h };
+    for (var i = 0; i < rects.length; i++) {
+      if (i === id) continue;
+      var o = rects[i], x = o[0], y = o[1], w = o[2], h = o[3], e, X1, X2, Y1, Y2, edge;
+      if (pos.y < y + h && pos.y + pos.h > y) {
+        for (e = 0; e < 2; e++) {
+          X1 = x - pos.x + e * w;
+          X2 = x - pos.x - pos.w + e * w;
+          edge = e === 0 ? 'left' : 'right';
+          if (Math.abs(X1) < 10) return { id: i, edge: edge, overlappingEdge: 'left', side: X1 > 0 ? 'left' : 'right' };
+          if (Math.abs(X2) < 10) return { id: i, edge: edge, overlappingEdge: 'right', side: X2 > 0 ? 'left' : 'right' };
+        }
+      }
+      if (pos.x < x + w && pos.x + pos.w > x) {
+        for (e = 0; e < 2; e++) {
+          Y1 = y - pos.y + e * h;
+          Y2 = y - pos.y - pos.h + e * h;
+          edge = e === 0 ? 'top' : 'bottom';
+          if (Math.abs(Y1) < 10) return { id: i, edge: edge, overlappingEdge: 'top', side: Y1 > 0 ? 'top' : 'bottom' };
+          if (Math.abs(Y2) < 10) return { id: i, edge: edge, overlappingEdge: 'bottom', side: Y2 > 0 ? 'top' : 'bottom' };
+        }
+      }
+    }
+    return null;
+  }
+
+  function fixEdgeOverlap(id, r) {
+    var o = rects[id];
+    var over = checkOverlap(id, r), n = 0, limits, other, X, Y, newX, newY, newW, newH, dv;
+    do {
+      if (over) {
+        if (over.overlappingEdge === 'left' || over.overlappingEdge === 'top') {
+          limits = { xMin: 10, yMin: 10, xMax: r.x + r.w - 19, yMax: r.y + r.h - 19 };
+        } else {
+          limits = { xMin: r.x + 19, yMin: r.y + 19, xMax: 680, yMax: 290 };
+        }
+        other = rects[over.id];
+        if (over.overlappingEdge === 'left' || over.overlappingEdge === 'right') {
+          X = over.edge === 'left' ? other[0] : other[0] + other[2];
+          if (over.side === 'left') {
+            newX = X - 10;
+            dv = Math.abs(r.x - newX);
+            newW = over.overlappingEdge === 'left' ? dv + r.w : newX - r.x;
+            if (newX > limits.xMin) {
+              if (over.overlappingEdge === 'left') r.x = newX;
+              r.w = newW;
+            } else {
+              r.x = o[0];
+              r.w = o[2];
+            }
+          } else {
+            newX = X + 10;
+            dv = Math.abs(r.x - newX);
+            newW = over.overlappingEdge === 'left' ? r.w - dv : newX - r.x;
+            if (newX < limits.xMax) {
+              if (over.overlappingEdge === 'left') r.x = newX;
+              r.w = newW;
+            } else {
+              r.x = o[0];
+              r.w = o[2];
+            }
+          }
+        } else {
+          Y = over.edge === 'top' ? other[1] : other[1] + other[3];
+          if (over.side === 'top') {
+            newY = Y - 10;
+            dv = Math.abs(r.y - newY);
+            newH = over.overlappingEdge === 'top' ? r.h + dv : newY - r.y;
+            if (newY > limits.yMin) {
+              if (over.overlappingEdge === 'top') r.y = newY;
+              r.h = newH;
+            } else {
+              r.y = o[1];
+              r.h = o[3];
+            }
+          } else {
+            newY = Y + 10;
+            dv = Math.abs(r.y - newY);
+            newH = over.overlappingEdge === 'top' ? r.h - dv : newY - r.y;
+            if (newY < limits.yMax) {
+              if (over.overlappingEdge === 'top') r.y = newY;
+              r.h = newH;
+            } else {
+              r.y = o[1];
+              r.h = o[3];
+            }
+          }
+        }
+      }
+      n++;
+      over = checkOverlap(id, r);
+    } while (over && n < 5);
+  }
+
+  mainSvg.addEventListener('pointerdown', function (e) {
+    if (locked || drag || e.button > 0) return;
+    var p = pt(e), d = null;
+    var corner = cornerAt(p);
+    if (corner) {
+      var b = rects[corner.id], lim;
+      if (corner.type === 'tl') {
+        lim = { xMin: 10, yMin: 10, xMax: Math.min(b[0] + b[2] - 19, W - 19), yMax: Math.min(b[1] + b[3] - 19, H - 19) };
+      } else {
+        lim = { xMin: Math.max(b[0] + 19, 19), yMin: Math.max(b[1] + 19, 19), xMax: W - 10, yMax: H - 10 };
+      }
+      d = { kind: 'corner', id: corner.id, type: corner.type, sx: p.x, sy: p.y, base: b.slice(), cur: b.slice(), lim: lim };
+    } else {
+      var id = findRect(p);
+      if (id < 0) return;
+      d = { kind: 'body', id: id, sx: p.x, sy: p.y, base: rects[id].slice(), cur: rects[id].slice() };
+    }
+    drag = d;
+    clearMarks();
+    ClassHub.sound('pick');
+    mainSvg.setPointerCapture(e.pointerId);
+    render();
+    e.preventDefault();
+  });
+
+  mainSvg.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var p = pt(e), d = drag, b = d.base, dx, dy, L = d.lim;
+    if (d.kind === 'body') {
+      dx = p.x - d.sx;
+      dy = p.y - d.sy;
+      if (p.x < 20) dx = 20 - d.sx;
+      else if (p.x > W - 20) dx = W - 20 - d.sx;
+      if (p.y < 20) dy = 20 - d.sy;
+      else if (p.y > H - 20) dy = H - 20 - d.sy;
+      d.cur = [b[0] + dx, b[1] + dy, b[2], b[3]];
+    } else if (d.type === 'tl') {
+      dx = p.x - d.sx;
+      dy = p.y - d.sy;
+      if (p.x <= L.xMin) dx = L.xMin - b[0];
+      if (p.y <= L.yMin) dy = L.yMin - b[1];
+      if (p.x >= L.xMax) dx = L.xMax - b[0];
+      if (p.y >= L.yMax) dy = L.yMax - b[1];
+      var nx = b[0] + dx, ny = b[1] + dy, nw = b[2] - dx, nh = b[3] - dy;
+      if (nx > b[0] + b[2]) {
+        nx = b[0];
+        nw = b[2];
+      }
+      if (ny > b[1] + b[3]) {
+        ny = b[1];
+        nh = b[3];
+      }
+      d.cur = [nx, ny, nw, nh];
+    } else {
+      dx = p.x - d.sx;
+      dy = p.y - d.sy;
+      if (p.x <= L.xMin) dx = L.xMin - b[0] - b[2];
+      if (p.y <= L.yMin) dy = L.yMin - b[1] - b[3];
+      if (p.x >= L.xMax) dx = L.xMax - b[0] - b[2];
+      if (p.y >= L.yMax) dy = L.yMax - b[1] - b[3];
+      var bw = Math.max(b[2] + dx, 19), bh = Math.max(b[3] + dy, 19);
+      d.cur = [b[0], b[1], bw, bh];
+    }
+    render();
+  });
+
+  function endDrag() {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    if (d.kind === 'body') {
+      rects[d.id] = d.cur.slice();
+    } else {
+      var r = { x: d.cur[0], y: d.cur[1], w: d.cur[2], h: d.cur[3] };
+      fixEdgeOverlap(d.id, r);
+      rects[d.id] = [r.x, r.y, r.w, r.h];
+    }
+    ClassHub.sound('place');
+    render();
+    drawCurrent();
+    ClassHub.canCheck(true);
+  }
+  mainSvg.addEventListener('pointerup', endDrag);
+  mainSvg.addEventListener('pointercancel', endDrag);
+
+  function blink(list) {
+    marked = [];
+    render();
+    return ClassHub.wait(150).then(function () {
+      marked = list;
+      render();
+      return ClassHub.wait(150);
+    });
+  }
+
+  ClassHub.answer(function () {
+    return clone(rects);
+  });
+
+  ClassHub.restore(function (ans) {
+    var ok = Array.isArray(ans) && ans.length === cfg.initial.length && ans.every(function (r) {
+      return Array.isArray(r) && r.length === 4 && r.every(function (v) {
+        return typeof v === 'number' && isFinite(v);
+      });
+    });
+    rects = ok ? clone(ans) : clone(cfg.initial);
+    drag = null;
+    clearMarks();
+    render();
+    drawCurrent();
+    ClassHub.canCheck(true);
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    clearMarks();
+    render();
+    drawCurrent();
+    var edges = layout(rects).edges, pause = Math.min(400, 3000 / Math.max(edges.length, 1)), k;
+    var need = {};
+    layout(cfg.target).edges.forEach(function (e) {
+      need[e[0] + '_' + e[1]] = true;
+    });
+    for (k = 0; k < edges.length; k++) {
+      var key = edges[k][0] + '_' + edges[k][1];
+      if (need[key]) lit[key] = true;
+      ClassHub.sound('tap');
+      drawCurrent();
+      await ClassHub.wait(pause);
+    }
+    if (v.right) {
+      okAll = true;
+      render();
+      drawCurrent();
+      await ClassHub.wait(600);
+      ClassHub.pop(document.getElementById('play'));
+    } else {
+      var list = v.marks && Array.isArray(v.marks.rects) ? v.marks.rects.slice() : [];
+      await blink(list);
+      await blink(list);
+      msgEl.textContent = v.message || '';
+    }
+    locked = false;
+  });
+
+  ClassHub.onTheme(function () {
+    drawExample();
+    drawTarget();
+    render();
+    drawCurrent();
+  });
+
+  drawExample();
+  drawTarget();
+  render();
+  drawCurrent();
+  ClassHub.canCheck(true);
+})();
+</script>
+</body></html>

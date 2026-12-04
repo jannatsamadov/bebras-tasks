@@ -1,0 +1,51 @@
+{
+  "id": "FR-2019-07-two-connect",
+  "year": "2019",
+  "kind": "page",
+  "title": "Water the Flowers",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-07-two-connect",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver installed pipes to water his flowers with water coming from the faucet.",
+        "Your goal is that all the flowers continue to get water even if one of the pipes gets stuck.",
+        "To do this, add 2 pipes.",
+        "Click on two flowers to connect them with a pipe. Click on an added pipe to remove it."
+      ],
+      "question": "Add 2 pipes so every flower stays watered even if any one marked pipe breaks.",
+      "explain": "Adding a pipe between the bottom-middle flower and the one below-right, and between the top-left flower and the far-top-left flower, gives every flower two different paths to the faucet, so breaking any single marked pipe never cuts off a flower.",
+      "grader": "FR-2019-07-two-connect",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver installed pipes to water his flowers with water coming from the faucet.",
+        "Your goal is that all the flowers continue to get water even if one of the pipes gets stuck.",
+        "To do this, add 3 pipes.",
+        "Click on two flowers to connect them with a pipe. Click on an added pipe to remove it."
+      ],
+      "question": "Add 3 pipes so every flower stays watered even if any one marked pipe breaks.",
+      "explain": "Three well-chosen pipes link the separate clusters together, giving every flower at least two routes to the faucet so no single broken pipe can cut one off.",
+      "grader": "FR-2019-07-two-connect",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver installed pipes to water his flowers with water coming from the faucet.",
+        "Your goal is that all the flowers continue to get water even if one of the pipes gets stuck.",
+        "To do this, add 3 pipes.",
+        "Click on two flowers to connect them with a pipe. Click on an added pipe to remove it."
+      ],
+      "question": "Add 3 pipes so every flower stays watered even if any one marked pipe breaks.",
+      "explain": "Three new pipes connect the separate groups of flowers into loops, so water can always flow around any single broken pipe to reach every flower.",
+      "grader": "FR-2019-07-two-connect",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

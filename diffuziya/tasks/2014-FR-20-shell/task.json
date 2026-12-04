@@ -1,0 +1,58 @@
+{
+  "id": "2014-FR-20-shell",
+  "year": "2014",
+  "kind": "page",
+  "title": "Terminal",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-20-shell",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "You have an application to edit files with the following commands:",
+        "ls: Display the name and size of all files. For example, display zora 50 kB indicates that there is a named file “zora” of size 50 kB.",
+        "cp: Copy a file. For example, cp titi toto creates a copy of the file “titi” with name “toto”.",
+        "Your goal is to create a copy of a file with the name “baba”."
+      ],
+      "question": "Type commands to create a copy of a file named baba.",
+      "explain": "The command cp bibi baba makes a copy of bibi named baba, and both files keep the size 90 kB. The goal is two files of size 90 kB, named baba and bibi.",
+      "grader": "2014-FR-20-shell",
+      "step": 0
+    },
+    {
+      "body": [
+        "You have an application to edit files with the following commands:",
+        "ls: Display the name and size of all files. For example, display zora 50 kB indicates that there is a named file “zora” of size 50 kB.",
+        "rm: Delete a file. For example, rm titi deletes the named file “titi”.",
+        "Your goal is to find the two files with the largest sizes and delete these two files and only those."
+      ],
+      "question": "Type commands to delete the two files with the largest sizes, and only those.",
+      "explain": "The two largest files are bibi (90 kB) and toto (70 kB). rm bibi and rm toto delete exactly those two, and momo and zora stay.",
+      "grader": "2014-FR-20-shell",
+      "step": 1
+    },
+    {
+      "body": [
+        "You have an application to edit files with the following commands:",
+        "ls: Display the name and size (in KB) of all the files present.",
+        "rm: Delete a file. For example, rm titi deletes the file named “titi”.",
+        "mv: Rename a file. For example, mv titi toto rename the file “titi” to be “toto”.",
+        "cp: Copy a file. For example, cp titi toto creates a copy of the file “titi” with name “toto”.",
+        "You have two files:",
+        "momo 50 kB",
+        "zora 90 kB",
+        "Your goal is to exchange names of both files, to get:",
+        "momo 90 kB",
+        "zora 50 kB"
+      ],
+      "question": "Type commands to exchange the names of the two files.",
+      "explain": "Two files cannot have the same name, so momo first goes to a temporary name: mv momo temp, then mv zora momo, then mv temp zora. Now momo is the 90 kB file and zora is the 50 kB file.",
+      "grader": "2014-FR-20-shell",
+      "step": 2
+    }
+  ],
+  "height": 300,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

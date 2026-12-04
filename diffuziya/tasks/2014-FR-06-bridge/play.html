@@ -1,0 +1,248 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-FR-06-bridge (Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-06-bridge -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
+  <svg id="bridge" style="width:100%;touch-action:none;user-select:none"></svg>
+  <button id="try" class="ch-btn primary">Try</button>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  const DATA = [
+    { max: 6, w: [5, 4, 1, 2] },
+    { max: 10, w: [3, 6, 7, 4, 9, 2, 1, 8] },
+    { max: 14, w: [2, 6, 12, 1, 9, 11, 5, 3, 13, 8, 4, 10] }
+  ];
+  const CELL = 44, R = 20, BALL_Y = 44, BRIDGE_Y = 67, LABEL_Y = 108, H = 128;
+  const d = DATA[ClassHub.step || 0];
+  const w = d.w, n = w.length;
+  const W = (n + 2 + Math.min(n / 2, 2)) * CELL;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('bridge');
+  const msgEl = document.getElementById('msg');
+  const tryBtn = document.getElementById('try');
+  const play = document.getElementById('play');
+
+  let order = identity();
+  let state = 'row';
+  let locked = false;
+  let marked = null;
+  let drag = null;
+  const balls = [];
+  let bridgeEl, markerEl;
+
+  function identity() {
+    return Array.from({ length: n }, (_, i) => i);
+  }
+  function isOrder(a) {
+    if (!Array.isArray(a) || a.length !== n) return false;
+    const seen = [];
+    for (const b of a) {
+      if (!Number.isInteger(b) || b < 0 || b >= n || seen[b]) return false;
+      seen[b] = true;
+    }
+    return true;
+  }
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const slotX = (p) => p * CELL + CELL / 2;
+  function place(b, x, y) {
+    balls[b].g.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+  }
+
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.style.maxWidth = W + 'px';
+  el('line', { x1: 0, y1: BRIDGE_Y, x2: n * CELL, y2: BRIDGE_Y, stroke: ClassHub.color('text'), 'stroke-width': 5 }, svg);
+  for (const col of [n, n + 2]) {
+    el('line', { x1: col * CELL, y1: BRIDGE_Y, x2: col * CELL, y2: BRIDGE_Y + 20, stroke: ClassHub.color('text'), 'stroke-width': 3 }, svg);
+  }
+  el('line', { x1: (n + 2) * CELL + 2, y1: BRIDGE_Y, x2: W, y2: BRIDGE_Y, stroke: ClassHub.color('text'), 'stroke-width': 5 }, svg);
+  bridgeEl = el('line', { x1: n * CELL + 5, y1: BRIDGE_Y, x2: (n + 2) * CELL - 4, y2: BRIDGE_Y, stroke: ClassHub.color('warn'), 'stroke-width': 5 }, svg);
+  const label = el('text', { x: (n + 1) * CELL, y: LABEL_Y, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 'bold', fill: ClassHub.color('text') }, svg);
+  label.textContent = 'Max ' + d.max + ' kg';
+  markerEl = el('rect', { y: BALL_Y - R - 8, width: CELL - 4, height: 2 * R + 16, rx: 8, fill: 'none', stroke: ClassHub.color('primary'), 'stroke-width': 3, 'stroke-dasharray': '6 4' }, svg);
+  markerEl.style.display = 'none';
+  for (let b = 0; b < n; b++) {
+    const g = el('g', {}, svg);
+    const circle = el('circle', { cx: 0, cy: 0, r: R, fill: ClassHub.color('soft'), stroke: ClassHub.color('text'), 'stroke-width': 2 }, g);
+    const t = el('text', { x: 0, y: 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 'bold', fill: ClassHub.color('text') }, g);
+    t.textContent = w[b];
+    t.style.pointerEvents = 'none';
+    balls[b] = { g, circle };
+  }
+
+  function showRow() {
+    for (let p = 0; p < n; p++) place(order[p], slotX(p), BALL_Y);
+    bridgeEl.setAttribute('transform', '');
+  }
+  function paint() {
+    const good = marked && marked.good;
+    for (let b = 0; b < n; b++) {
+      const red = marked && !marked.good && marked.balls.indexOf(b) >= 0;
+      const c = balls[b].circle;
+      c.setAttribute('fill', red ? ClassHub.color('bad') : ClassHub.color('soft'));
+      c.setAttribute('stroke', good ? ClassHub.color('good') : red ? ClassHub.color('bad') : ClassHub.color('text'));
+      c.setAttribute('stroke-width', good ? 4 : red ? 3 : 2);
+    }
+    let bridgeColor = ClassHub.color('warn');
+    if (marked && marked.bridge) bridgeColor = good ? ClassHub.color('good') : ClassHub.color('bad');
+    bridgeEl.setAttribute('stroke', bridgeColor);
+  }
+  function render() {
+    showRow();
+    paint();
+    ClassHub.canCheck(order.some((b, p) => b !== p));
+  }
+
+  function analyse(ord) {
+    for (let i = n - 2; i >= 0; i--) {
+      if (w[ord[i]] + w[ord[i + 1]] > d.max) return { k: n - i, pair: [i, i + 1] };
+    }
+    return { k: n + 2, pair: null };
+  }
+  async function tween(ms, f) {
+    const steps = Math.max(1, Math.round(ms / 25));
+    for (let s = 1; s <= steps; s++) {
+      f(s / steps);
+      await ClassHub.wait(25);
+    }
+  }
+  async function cross(k, pair) {
+    const start = order.slice();
+    await tween(k * 200, (t) => {
+      for (let p = 0; p < n; p++) place(start[p], slotX(p) + k * CELL * t, BALL_Y);
+    });
+    if (pair) {
+      const b1 = start[pair[0]], b2 = start[pair[1]];
+      const x1 = slotX(pair[0]) + k * CELL, x2 = slotX(pair[1]) + k * CELL;
+      await tween(120, (t) => {
+        place(b1, x1, BALL_Y + (BRIDGE_Y - BALL_Y) * t);
+        place(b2, x2, BALL_Y + (BRIDGE_Y - BALL_Y) * t);
+        bridgeEl.setAttribute('transform', 'translate(0,' + R * t + ')');
+      });
+    }
+  }
+
+  function toSvg(e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function moveDrag(x) {
+    x = Math.max(R, Math.min(n * CELL - R, x));
+    place(drag.ball, x, BALL_Y);
+    drag.to = Math.max(0, Math.min(n - 1, Math.round((x - CELL / 2) / CELL)));
+    markerEl.setAttribute('x', drag.to * CELL + 2);
+    markerEl.style.display = '';
+  }
+  svg.addEventListener('pointerdown', function (e) {
+    if (locked || state !== 'row') return;
+    const p = toSvg(e);
+    if (p.y < 0 || p.y > BRIDGE_Y || p.x < 0 || p.x >= n * CELL) return;
+    e.preventDefault();
+    const from = Math.floor(p.x / CELL);
+    drag = { from, to: from, ball: order[from] };
+    svg.setPointerCapture(e.pointerId);
+    ClassHub.sound('pick');
+    moveDrag(p.x);
+  });
+  svg.addEventListener('pointermove', function (e) {
+    if (drag) moveDrag(toSvg(e).x);
+  });
+  function endDrag() {
+    if (!drag) return;
+    const dr = drag;
+    drag = null;
+    markerEl.style.display = 'none';
+    if (dr.to !== dr.from) {
+      order.splice(dr.from, 1);
+      order.splice(dr.to, 0, dr.ball);
+      marked = null;
+      msgEl.textContent = '';
+      ClassHub.sound('place');
+    }
+    render();
+  }
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  tryBtn.addEventListener('click', async function () {
+    if (locked) return;
+    if (state === 'crossed') {
+      state = 'row';
+      tryBtn.textContent = 'Try';
+      render();
+      return;
+    }
+    locked = true;
+    tryBtn.disabled = true;
+    marked = null;
+    msgEl.textContent = '';
+    paint();
+    const a = analyse(order);
+    await cross(a.k, a.pair);
+    state = 'crossed';
+    tryBtn.textContent = 'Put the balls back';
+    tryBtn.disabled = false;
+    locked = false;
+  });
+
+  ClassHub.answer(() => order.slice());
+  ClassHub.restore(function (ans) {
+    order = isOrder(ans) ? ans.slice() : identity();
+    marked = null;
+    msgEl.textContent = '';
+    state = 'row';
+    tryBtn.textContent = 'Try';
+    render();
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    tryBtn.disabled = true;
+    marked = null;
+    msgEl.textContent = '';
+    state = 'row';
+    tryBtn.textContent = 'Try';
+    if (v.right) {
+      await cross(n + 2, null);
+      marked = { balls: order.slice(), bridge: true, good: true };
+      showRow();
+      paint();
+      await ClassHub.wait(600);
+      ClassHub.pop(play);
+      return;
+    }
+    const pair = v.marks.pair;
+    const red = { balls: [order[pair[0]], order[pair[1]]], bridge: true, good: false };
+    await cross(n - pair[0], pair);
+    for (let i = 0; i < 2; i++) {
+      marked = red;
+      paint();
+      await ClassHub.wait(180);
+      marked = null;
+      paint();
+      await ClassHub.wait(180);
+    }
+    marked = red;
+    paint();
+    msgEl.textContent = v.message;
+    await ClassHub.wait(900);
+    showRow();
+    paint();
+    tryBtn.disabled = false;
+    locked = false;
+  });
+
+  render();
+})();
+</script>
+</body></html>

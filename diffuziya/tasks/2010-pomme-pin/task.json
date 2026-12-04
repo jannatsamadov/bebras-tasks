@@ -1,0 +1,31 @@
+{
+  "id": "2010-pomme-pin",
+  "year": "2010",
+  "kind": "card",
+  "title": "Pine Cone",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-pomme-pin",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beavers play a game that tests both their agility and their intelligence.",
+        "The game takes place in a system of caves linked by tunnels. The game leader places a number of pine cones in each cave. The tunnels between the caves are one-way, shown by arrows. Beavers must follow the direction of the arrows. The player picks up every pine cone they find along the way.",
+        "You can see the cave system in the picture. The numbers show how many pine cones are placed in each cave.",
+        "img:enonce.jpg"
+      ],
+      "question": "What is the most pine cones a beaver can collect in a single pass?",
+      "explain": "The best route, 3-3-3-6-6-2-5, collects 3+3+3+6+6+2+5 = 28 pine cones, which is the maximum. No other route through the caves collects more."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "28"
+    ],
+    "integer": true
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

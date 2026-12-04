@@ -1,0 +1,56 @@
+{
+  "id": "2013-AT-02ab",
+  "year": "2013",
+  "kind": "page",
+  "title": "Passwords",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-AT-02ab",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Grandfather Beaver needs help choosing a password that follows certain rules. His password must contain:",
+        "• at least 8 characters,",
+        "• at least one digit,",
+        "• at least one special character from % $ - # @ ? ! : / &.",
+        "Which of the passwords below follow all the rules?"
+      ],
+      "question": "Tick every password that follows all the rules.",
+      "explain": "Ouvre-T@1, 1Grand-Pere and 100%grandpa follow all the rules of this version: each has at least 8 characters, a digit and a special character. R5#a and Sesame7 are too short, and P@ss%word has no digit.",
+      "grader": "2013-AT-02ab",
+      "step": 0
+    },
+    {
+      "body": [
+        "Grandfather Beaver needs help choosing a password that follows certain rules. His password must contain:",
+        "• at least 8 characters,",
+        "• at least one digit,",
+        "• both uppercase and lowercase letters,",
+        "• at least one special character from % $ - # @ ? ! : / &.",
+        "Which of the passwords below follow all the rules?"
+      ],
+      "question": "Tick every password that follows all the rules.",
+      "explain": "Ouvre-T@1 and 1Grand-Pere are the only two that follow all the rules. 100%grandpa has no capital letter, R5#a has fewer than 8 characters, P@ss%word has no digit and Sesame7 is too short.",
+      "grader": "2013-AT-02ab",
+      "step": 1
+    },
+    {
+      "body": [
+        "Grandfather Beaver needs help choosing a password that follows certain rules. His password must contain:",
+        "• at least 8 characters,",
+        "• at least one digit,",
+        "• both uppercase and lowercase letters,",
+        "• at least one special character from % $ - # @ ? ! : / &.",
+        "Which of the passwords below follow all the rules?"
+      ],
+      "question": "Tick every password that follows all the rules.",
+      "explain": "Mot2passe! and M0t-de-passe are the only two that follow all the rules: each has at least 8 characters, a digit, uppercase and lowercase letters, and a special character. M0t_de_p4sse fails because _ is not on the list of special characters.",
+      "grader": "2013-AT-02ab",
+      "step": 2
+    }
+  ],
+  "height": 400,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,233 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2018/2018-FR-10-parallel-processing (Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-10-parallel-processing -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="board" style="display:block;width:100%;max-width:770px"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+var W = 770, GM = 20, GS = W / 3, CS = GS / 6, RS = W - GS;
+var LEVELS = [
+  {H: 500, start: [[0,1],[0,3]], ori: [2,2], goals: [], progs: [[0,0,1,0,0,0,0,7],[0,0,0,2,0,0,0,7]], one: false},
+  {H: 570, start: [[0,2],[3,0]], ori: [2,1], goals: [[5,2],[3,5]], progs: [[4,0,6,7]], one: true},
+  {H: 600, start: [[0,1],[3,0],[5,2],[2,5]], ori: [2,1,0,3], goals: [[5,1],[3,5],[0,2],[2,0]], progs: [[5,3,6,7]], one: true}
+];
+var TXT = ['Move forward', 'Turn left', 'Turn right', 'Move forward if there is no robot in the cell ahead', 'If a robot is in the cell ahead, go to step 3', 'If a robot is in one of the 2 cells ahead, go to step 3', 'If the robot is on a white cell, go to step 1', 'End of the program'];
+var D = LEVELS[ClassHub.step || 0];
+var N = D.start.length;
+var DIRS = [[-1,0],[0,1],[1,0],[0,-1]];
+var svg = document.getElementById('board');
+var msgEl = document.getElementById('msg');
+var play = document.getElementById('play');
+var answer = [];
+var view = {acting: -1, good: false, bad: []};
+var locked = false;
+
+function el(tag, attrs, parent) {
+  var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, str, size, bold) {
+  var t = el('text', {x: x, y: y, 'font-size': size, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: ClassHub.color('text')}, parent);
+  if (bold) t.setAttribute('font-weight', 'bold');
+  t.textContent = str;
+  return t;
+}
+function progOf(r) { return D.one ? D.progs[0] : D.progs[r]; }
+function init() {
+  return {pos: D.start.map(function (p) { return p.slice(); }), ori: D.ori.slice(), pc: D.start.map(function () { return 0; })};
+}
+function replay(n) {
+  var s = init();
+  for (var i = 0; i < n; i++) act(s, answer[i]);
+  return s;
+}
+function isGoal(p) { return D.goals.some(function (g) { return g[0] === p[0] && g[1] === p[1]; }); }
+function inside(c) { return c[0] >= 0 && c[1] >= 0 && c[0] < 6 && c[1] < 6; }
+function free(s, c) { return s.pos.every(function (p) { return p[0] !== c[0] || p[1] !== c[1]; }); }
+function ahead(s, r, k) { var d = DIRS[s.ori[r]]; return [s.pos[r][0] + d[0] * k, s.pos[r][1] + d[1] * k]; }
+function clear(s, r, k) {
+  if (isGoal(s.pos[r])) return false;
+  for (var i = 1; i <= k; i++) {
+    var c = ahead(s, r, i);
+    if (inside(c) && !free(s, c)) return false;
+  }
+  return true;
+}
+function forward(s, r) {
+  var c = ahead(s, r, 1);
+  if (inside(c)) s.pos[r] = c;
+  if (s.pc[r] < progOf(r).length - 1) s.pc[r]++;
+}
+function act(s, r) {
+  var code = progOf(r)[s.pc[r]];
+  if (code === 0) forward(s, r);
+  else if (code === 1 || code === 2) {
+    s.ori[r] = (s.ori[r] + (code === 1 ? -1 : 1)) % 4;
+    if (s.pc[r] < progOf(r).length - 1) s.pc[r]++;
+  } else if (code === 3) {
+    if (clear(s, r, 1)) forward(s, r);
+  } else if (code === 4 || code === 5) {
+    if (!clear(s, r, code - 3)) s.pc[r] = 2;
+    else s.pc[r]++;
+  } else if (code === 6) {
+    if (!isGoal(s.pos[r])) s.pc[r] = 0;
+    else s.pc[r]++;
+  }
+}
+function ended(s, r) { return s.pc[r] === progOf(r).length - 1; }
+function crashed(s) { return s.pos[0][0] === s.pos[1][0] && s.pos[0][1] === s.pos[1][1]; }
+
+function layout() {
+  var gt = D.one ? 260 : GM;
+  var progs = [], btns = [], i;
+  for (i = 0; i < (D.one ? 1 : N); i++) {
+    var rows = progOf(i).length;
+    if (D.one) progs.push({x: GM, y: GM, w: N === 2 ? 350 : 400, rows: rows, cell: 52});
+    else progs.push({x: GS + 3 * GM + i * (RS / 3 + 70), y: GM, w: RS / 3, rows: rows, cell: 36});
+  }
+  var bottom = GM + progs[0].rows * progs[0].cell;
+  for (i = 0; i < N; i++) {
+    var b;
+    if (!D.one) b = {x: progs[i].x, y: bottom + 2 * GM, w: RS / 3, h: 88};
+    else if (N === 2) b = {x: GS + RS / 4 + i * (GM + RS / 3), y: bottom + 3 * GM, w: RS / 3, h: 88};
+    else b = {x: GS + 3 * GM + i * (RS - 2 * GM) / (N + 1), y: bottom + 3 * GM + (i % 2 === 1 ? 88 + 2 * GM + 32 : 0), w: RS * 0.3, h: 88};
+    btns.push(b);
+  }
+  return {gt: gt, progs: progs, btns: btns, undo: {x: GM + (GS - 100) / 2, y: gt + GS + GM, w: 100, h: 30}};
+}
+function arrowD(i, b, s, L) {
+  var p = L.progs[D.one ? 0 : i];
+  var border = p.x + p.w;
+  var ty = p.y + s.pc[i] * p.cell;
+  var y4 = D.one ? (N === 2 ? (2 - i) * p.cell / 3 : (4 - i) * p.cell / 5) : p.cell / 2;
+  var x1 = b.x + b.w / 2, y2 = b.y - GM;
+  var x3 = x1 < border + GM ? border + GM : x1;
+  return 'M' + x1 + ' ' + b.y + ' V' + y2 + ' H' + x3 + ' V' + (ty + y4) + ' H' + border;
+}
+function draw(s) {
+  var L = layout();
+  var lc = view.good ? ClassHub.color('good') : ClassHub.color('text');
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + D.H);
+  svg.setAttribute('width', '100%');
+  svg.style.maxWidth = W + 'px';
+  var mk = el('marker', {id: 'ah', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto'}, el('defs', {}, svg));
+  el('path', {d: 'M0,0 L10,5 L0,10 z', fill: ClassHub.color('text')}, mk);
+  var gt = L.gt, k, row, p, prog, y;
+  for (k = 0; k < L.progs.length; k++) {
+    p = L.progs[k];
+    prog = progOf(k);
+    for (row = 0; row < p.rows; row++) {
+      y = p.y + row * p.cell;
+      el('rect', {x: p.x, y: y, width: p.w, height: p.cell, fill: (!D.one && s.pc[k] === row) ? ClassHub.color('surface') : 'none', stroke: lc, 'stroke-width': 1}, svg);
+      if (D.one) {
+        el('rect', {x: p.x, y: y, width: 36, height: p.cell, fill: 'none', stroke: lc, 'stroke-width': 1}, svg);
+        txt(svg, p.x + 18, y + p.cell / 2, (row + 1) + '.', 14, true);
+        txt(svg, p.x + p.w / 2 + 18, y + p.cell / 2, TXT[prog[row]], 14);
+      } else {
+        txt(svg, p.x + p.w / 2, y + p.cell / 2, TXT[prog[row]], 14);
+      }
+    }
+  }
+  for (var gi = 0; gi < D.goals.length; gi++) {
+    el('rect', {x: GM + D.goals[gi][1] * CS, y: gt + D.goals[gi][0] * CS, width: CS, height: CS, fill: ClassHub.color('good')}, svg);
+  }
+  for (var g = 0; g <= 6; g++) {
+    el('line', {x1: GM + g * CS, y1: gt, x2: GM + g * CS, y2: gt + 6 * CS, stroke: lc, 'stroke-width': 1}, svg);
+    el('line', {x1: GM, y1: gt + g * CS, x2: GM + 6 * CS, y2: gt + g * CS, stroke: lc, 'stroke-width': 1}, svg);
+  }
+  for (var r = 0; r < N; r++) {
+    var x = GM + s.pos[r][1] * CS, yy = gt + s.pos[r][0] * CS;
+    var inner = 0.8 * CS, m = 0.1 * CS, base = inner * 0.6, tip = inner / 3;
+    var cx = x + CS / 2, cy = yy + CS / 2;
+    var d = 'M' + cx + ' ' + (yy + m) + ' L' + (x + CS - m) + ' ' + (yy + m + tip) + ' H' + (x + m + inner - (inner - base) / 2) + ' V' + (yy + CS - m) + ' H' + (x + m + (inner - base) / 2) + ' V' + (yy + m + tip) + ' H' + (x + m) + ' Z';
+    var bad = view.bad.indexOf(r) >= 0;
+    var hot = bad || view.good || view.acting === r;
+    var col = bad ? ClassHub.color('bad') : view.good ? ClassHub.color('good') : view.acting === r ? ClassHub.color('primary') : ClassHub.color('text');
+    el('path', {d: d, fill: ClassHub.color('soft'), stroke: col, 'stroke-width': hot ? 3 : 1, transform: 'rotate(' + s.ori[r] * 90 + ' ' + cx + ' ' + cy + ')'}, svg);
+    txt(svg, cx, cy, String(r + 1), base * 0.9, true);
+  }
+  for (var i = 0; i < N; i++) {
+    var b = L.btns[i], off = ended(s, i) || crashed(s);
+    el('path', {d: arrowD(i, b, s, L), fill: 'none', stroke: lc, 'stroke-width': 3, 'marker-end': 'url(#ah)'}, svg);
+    var bg = el('g', {style: off ? 'opacity:0.4' : 'cursor:pointer'}, svg);
+    el('rect', {x: b.x, y: b.y, width: b.w, height: b.h, rx: 6, fill: ClassHub.color('soft'), stroke: ClassHub.color('text'), 'stroke-width': 1.5}, bg);
+    txt(bg, b.x + b.w / 2, b.y + b.h * 0.35, 'Execute this step', 14, true);
+    txt(bg, b.x + b.w / 2, b.y + b.h * 0.65, 'for robot ' + (i + 1), 14, true);
+    if (!off) bg.addEventListener('click', run.bind(null, i));
+  }
+  var u = L.undo, ug = el('g', {style: answer.length ? 'cursor:pointer' : 'opacity:0.4'}, svg);
+  el('rect', {x: u.x, y: u.y, width: u.w, height: u.h, rx: 6, fill: ClassHub.color('soft'), stroke: ClassHub.color('text'), 'stroke-width': 1.5}, ug);
+  txt(ug, u.x + u.w / 2, u.y + u.h / 2, 'Undo', 14, true);
+  if (answer.length) ug.addEventListener('click', undo);
+}
+function run(i) {
+  if (locked) return;
+  var s = replay(answer.length);
+  if (ended(s, i) || crashed(s)) return;
+  answer.push(i);
+  ClassHub.sound('place');
+  changed();
+}
+function undo() {
+  if (locked || !answer.length) return;
+  answer.pop();
+  ClassHub.sound('tap');
+  changed();
+}
+function changed() {
+  view = {acting: -1, good: false, bad: []};
+  msgEl.textContent = '';
+  draw(replay(answer.length));
+  ClassHub.canCheck(answer.length > 0);
+}
+ClassHub.answer(function () { return answer.slice(); });
+ClassHub.restore(function (ans) {
+  answer = Array.isArray(ans) ? ans.filter(function (x) { return Number.isInteger(x) && x >= 0 && x < N; }) : [];
+  changed();
+});
+ClassHub.onVerdict(async function (v) {
+  locked = true;
+  msgEl.textContent = '';
+  var per = Math.max(30, Math.min(400, 2500 / Math.max(answer.length, 1)));
+  var s = init();
+  for (var i = 0; i < answer.length; i++) {
+    act(s, answer[i]);
+    view = {acting: answer[i], good: false, bad: []};
+    draw(s);
+    ClassHub.sound('tap');
+    await ClassHub.wait(per);
+  }
+  if (v.right) {
+    view = {acting: -1, good: true, bad: []};
+    draw(s);
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  } else {
+    var bad = (v.marks && v.marks.robots) || [];
+    for (var k = 0; k < 2; k++) {
+      view = {acting: -1, good: false, bad: bad};
+      draw(s);
+      await ClassHub.wait(250);
+      view = {acting: -1, good: false, bad: []};
+      draw(s);
+      await ClassHub.wait(150);
+    }
+    view = {acting: -1, good: false, bad: bad};
+    draw(s);
+    msgEl.textContent = v.message;
+  }
+  locked = false;
+});
+changed();
+})();
+</script>
+</body></html>

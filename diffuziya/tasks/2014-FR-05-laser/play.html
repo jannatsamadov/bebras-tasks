@@ -1,0 +1,242 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-FR-05-laser (Mathias Hiron, Eljakim Schrijvers, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-05-laser -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="main-svg" style="display:block"></svg>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;color:var(--ch-bad)"></div>
+</div>
+<script>
+(function(){
+const GRIDS=[
+  [
+    "..............&",
+    "/............./",
+    "&..............",
+    "./..../.......&",
+    "...............",
+    "......&....././",
+    "...............",
+    ".&............&",
+    "...............",
+    "............&..",
+  ],
+  [
+    "...&..&../.................&..",
+    "............../...............",
+    "./........../............../..",
+    "..............................",
+    "../...........................",
+    "/................&......&.....",
+    "..............................",
+    ".........................../..",
+    "..&......&.....&..............",
+    "......./..../.........../.....",
+    "..............................",
+    "...............&..............",
+    ".......&........./&......&.../",
+    "&../../.......................",
+    "........&..........&.....&....",
+  ],
+  [
+    "..&/......................&...",
+    "..../.....................&..&",
+    "/./.&............&............",
+    "...&..&............/....&.....",
+    "./........&...................",
+    ".../.............../..........",
+    "../............./.......&..../",
+    "&........./...................",
+    "/../...................../....",
+    ".............&........&.......",
+    ".../...................&......",
+    "............................&.",
+    "&...................../.......",
+    "...&../.........&........../.&",
+    "../......./..&.........&&...&.",
+    ".&....................../.&/&.",
+  ],
+];
+const CELL=24, M=10;
+const DX=[0,1,0,-1], DY=[-1,0,1,0];
+const SLASH=[1,0,3,2], BACK=[3,2,1,0];
+const step=Math.min(2,ClassHub.step);
+const rows=GRIDS[step];
+const H=rows.length, W=rows[0].length;
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('main-svg');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+let placed=null, locked=false;
+
+svg.setAttribute('viewBox','0 0 '+(W*CELL+2*M)+' '+(H*CELL+2*M));
+svg.setAttribute('width','100%');
+svg.style.maxWidth=(W*CELL+2*M)+'px';
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+function center(c,r){ return [M+c*CELL+CELL/2, M+r*CELL+CELL/2]; }
+function allowed(c,r){
+  return c>=0 && r>=0 && c<W && r<H && rows[r].charAt(c)==='.' && !(c===0&&r===0) && !(c===W-1&&r===H-1);
+}
+function cellAt(ev){
+  const pt=svg.createSVGPoint();
+  pt.x=ev.clientX; pt.y=ev.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const c=Math.floor((p.x-M)/CELL), r=Math.floor((p.y-M)/CELL);
+  return (c>=0 && r>=0 && c<W && r<H) ? [c,r] : null;
+}
+function mirrorAt(c,r){
+  return (placed && placed[0]===c && placed[1]===r) ? '&' : rows[r].charAt(c);
+}
+function trace(){
+  const pts=[center(0,0)];
+  const hits=[];
+  let lig=0, col=0, dir=1, last=[0,0];
+  while(lig>=0 && lig<H && col>=0 && col<W){
+    const m=mirrorAt(col,lig);
+    last=[col,lig];
+    if(m!=='.'){
+      hits.push([col,lig]);
+      pts.push(center(col,lig));
+      dir=(m==='/'?SLASH:BACK)[dir];
+    }
+    col+=DX[dir]; lig+=DY[dir];
+  }
+  pts.push(center(col,lig));
+  return {pts:pts, hits:hits, last:last};
+}
+function mirrorLine(c,r,ch,stroke){
+  const x=M+c*CELL, y=M+r*CELL;
+  if(ch==='/') el('line',{x1:x,y1:y+CELL,x2:x+CELL,y2:y,stroke:stroke,'stroke-width':3,'stroke-linecap':'round'},svg);
+  else el('line',{x1:x,y1:y,x2:x+CELL,y2:y+CELL,stroke:stroke,'stroke-width':3,'stroke-linecap':'round'},svg);
+}
+function render(view){
+  view=view||{};
+  const C={
+    primary:ClassHub.color('primary'), good:ClassHub.color('good'), bad:ClassHub.color('bad'),
+    text:ClassHub.color('text'), muted:ClassHub.color('muted'), line:ClassHub.color('line'), surface:ClassHub.color('surface')
+  };
+  const t=trace();
+  const mirrorStroke=view.good?C.good:C.text;
+  svg.innerHTML='';
+  el('rect',{x:M+(W-1)*CELL,y:M+(H-1)*CELL,width:CELL,height:CELL,fill:C.muted,opacity:0.6},svg);
+  for(let i=0;i<=H;i++) el('line',{x1:M,y1:M+i*CELL,x2:M+W*CELL,y2:M+i*CELL,stroke:C.line,'stroke-width':1},svg);
+  for(let j=0;j<=W;j++) el('line',{x1:M+j*CELL,y1:M,x2:M+j*CELL,y2:M+H*CELL,stroke:C.line,'stroke-width':1},svg);
+  el('image',{href:'castor_tete.png',x:M+1,y:M+1,width:CELL-1,height:CELL-1},svg);
+  for(let r=0;r<H;r++) for(let c=0;c<W;c++){
+    const ch=rows[r].charAt(c);
+    if(ch!=='.') mirrorLine(c,r,ch,mirrorStroke);
+  }
+  if(placed){
+    const stroke=view.bad?C.bad:(view.good?C.good:C.primary);
+    mirrorLine(placed[0],placed[1],'&',stroke);
+  }
+  if(view.exit){
+    el('rect',{x:M+view.exit[0]*CELL+1.5,y:M+view.exit[1]*CELL+1.5,width:CELL-3,height:CELL-3,fill:'none',stroke:C.bad,'stroke-width':3},svg);
+  }
+  const upTo=view.upTo===undefined?t.pts.length:view.upTo;
+  let pts=t.pts.slice(0,upTo);
+  if(view.tip) pts=pts.concat([view.tip]);
+  if(pts.length>=2){
+    el('polyline',{points:pts.map(function(p){return p[0]+','+p[1];}).join(' '),fill:'none',stroke:view.good?C.good:C.bad,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+  }
+  const shownHits=Math.min(view.counts||0,t.hits.length);
+  for(let k=0;k<shownHits;k++){
+    const c=t.hits[k][0], r=t.hits[k][1];
+    const x=M+c*CELL, y=M+r*CELL;
+    const cx=mirrorAt(c,r)==='/'?x+7:x+CELL-7;
+    el('circle',{cx:cx,cy:y+7,r:7,fill:C.surface,stroke:C.text,'stroke-width':1},svg);
+    const label=el('text',{x:cx,y:y+10.5,'text-anchor':'middle','font-size':10,'font-weight':'bold',fill:C.text},svg);
+    label.textContent=String(k+1);
+  }
+  const overlay=el('rect',{x:M,y:M,width:W*CELL,height:H*CELL,fill:'transparent',style:'cursor:pointer'},svg);
+  overlay.addEventListener('click',onBoardClick);
+}
+function changed(){
+  msgEl.textContent='';
+  msgEl.style.color='var(--ch-bad)';
+  render();
+  ClassHub.canCheck(placed!==null);
+}
+function onBoardClick(ev){
+  if(locked) return;
+  const cell=cellAt(ev);
+  if(!cell) return;
+  const c=cell[0], r=cell[1];
+  if(placed && placed[0]===c && placed[1]===r){
+    placed=null;
+    ClassHub.sound('tap');
+  }else if(!allowed(c,r)){
+    return;
+  }else{
+    placed=[c,r];
+    ClassHub.sound('place');
+  }
+  changed();
+}
+
+ClassHub.answer(function(){ return placed ? placed.slice() : []; });
+ClassHub.restore(function(a){
+  placed=null;
+  if(Array.isArray(a) && a.length===2 && Number.isInteger(a[0]) && Number.isInteger(a[1]) && allowed(a[0],a[1])) placed=[a[0],a[1]];
+  changed();
+});
+ClassHub.onTheme(function(){ if(!locked) render(); });
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  try{
+    msgEl.textContent='';
+    const t=trace();
+    const n=t.hits.length, pts=t.pts;
+    const frames=3;
+    const dt=Math.max(25,Math.min(90,Math.floor(3800/((pts.length-1)*frames))));
+    let counts=0;
+    render({upTo:1, counts:0});
+    for(let s=1;s<pts.length;s++){
+      const a=pts[s-1], b=pts[s];
+      for(let f=1;f<frames;f++){
+        render({upTo:s, tip:[a[0]+(b[0]-a[0])*f/frames, a[1]+(b[1]-a[1])*f/frames], counts:counts});
+        await ClassHub.wait(dt);
+      }
+      if(s<=n){ counts=s; ClassHub.sound('tap'); }
+      render({upTo:s+1, counts:counts});
+      await ClassHub.wait(dt);
+    }
+    if(v.right){
+      render({good:true, counts:n});
+      if(v.score<1){
+        msgEl.style.color='var(--ch-warn)';
+        msgEl.textContent=v.message;
+      }else{
+        await ClassHub.wait(600);
+        ClassHub.pop(playEl);
+      }
+    }else{
+      const marks=v.marks||{};
+      const exit=marks.exit||t.last;
+      for(let k=0;k<2;k++){
+        render({counts:n, bad:true, exit:exit});
+        await ClassHub.wait(250);
+        render({counts:n, bad:true});
+        await ClassHub.wait(250);
+      }
+      render({counts:n, bad:true, exit:exit});
+      msgEl.style.color='var(--ch-bad)';
+      msgEl.textContent=v.message;
+    }
+  }finally{
+    locked=false;
+  }
+});
+changed();
+})();
+</script>
+</body></html>

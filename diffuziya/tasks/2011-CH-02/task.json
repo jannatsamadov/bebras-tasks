@@ -1,0 +1,33 @@
+{
+  "id": "2011-CH-02",
+  "year": "2011",
+  "kind": "page",
+  "title": "Mosaic",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-CH-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "In this task, you can't lose points.",
+        "You have to make a mosaic of black and white tiles.",
+        "Each row of the mosaic can be worked out from the row before it. More precisely, the colour of a tile depends on the colours of the three tiles above it: the one to the upper left, the one directly above, and the one to the upper right.",
+        "For example, a tile with black, white and black above it (from left to right) is always white. We show a rule like this:",
+        "img:55.png",
+        "Here are all the rules of this type. There are 8 possible cases:",
+        "img:28.png",
+        "img:29.png",
+        "Note that if a tile is outside the grid, we treat it as white.",
+        "The first 3 rows of the mosaic are already filled in. Your job is to fill in the next 2. Click a tile to change it from a question mark to white, then black, then back to a question mark, and so on. When you finish a row, you can see next to it whether that row is right or not before you move on to the next one."
+      ],
+      "question": "Fill in the last two rows of the mosaic.",
+      "explain": "Each tile takes its colour from the three tiles above it. For example, the third tile of the bottom row has black, white and white above it, so it is black.",
+      "grader": "2011-CH-02",
+      "step": 0
+    }
+  ],
+  "height": 300,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

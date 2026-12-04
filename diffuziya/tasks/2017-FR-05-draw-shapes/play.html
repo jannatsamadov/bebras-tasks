@@ -1,0 +1,245 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2017/2017-FR-05-draw-shapes (Arthur Charguéraud, Mathias Hiron, Nir Lavee, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-05-draw-shapes -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <div id="ex" class="ch-row" style="gap:10px"></div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;width:100%">
+    <div id="btn-wrap" style="max-width:100%"><svg id="btn-svg" width="100%"></svg></div>
+    <div id="main-wrap" style="max-width:100%"><svg id="main-svg" width="100%"></svg></div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+var NS = 'http://www.w3.org/2000/svg';
+var LV = ['easy', 'medium', 'hard'][ClassHub.step || 0];
+var SIZES = {easy: [40], medium: [40, 160], hard: [40, 130, 390]};
+var BUTTONS = {easy: [60], medium: [50, 90], hard: [45, 65, 90]};
+var BUTTON_SHAPES = {easy: [40], medium: [40, 80], hard: [35, 55, 80]};
+var SCALE = {easy: 1, medium: 0.8, hard: 0.5};
+var DEPTH = {easy: 0, medium: 1, hard: 2};
+var TOPS = {easy: 7, medium: 1, hard: 1};
+var EXAMPLES = {
+  easy: [{tops: 5, depth: 0, flat: 'XAOAX'}],
+  medium: [{tops: 1, depth: 1, flat: 'OXAO'}, {tops: 1, depth: 1, flat: 'XAXO'}],
+  hard: [{tops: 1, depth: 2, flat: 'AA...XAXOOO..'}]
+};
+var LETTER = {O: 'circle', X: 'square', A: 'triangle'};
+var COLOR = {circle: 'primary', square: 'text', triangle: 'warn'};
+var PAD = 5, GAP = 10;
+
+var mainSvg = document.getElementById('main-svg');
+var btnSvg = document.getElementById('btn-svg');
+var msgEl = document.getElementById('msg');
+var playEl = document.getElementById('play');
+
+function el(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function geometry(tops, depth) {
+  var S = SIZES[LV], top = S[depth], slots = [];
+  function place(x, y, si) {
+    slots.push({x: x, y: y, si: si, size: S[si]});
+    if (si === 0) return;
+    var cs = S[si], dy = si === 2 ? -10 : 0;
+    place(x, y - cs * 0.12 + dy, si - 1);
+    place(x - cs * 0.18, y + cs * 0.22 + dy, si - 1);
+    place(x + cs * 0.18, y + cs * 0.22 + dy, si - 1);
+  }
+  for (var t = 0; t < tops; t++) place(15 + t * (top + 5) + top / 2, 25 + top / 2, depth);
+  return {w: 30 + tops * top + 5 * (tops - 1), h: 50 + top, slots: slots};
+}
+
+var G = geometry(TOPS[LV], DEPTH[LV]);
+var ans = G.slots.map(function(){ return null; });
+var mode = null, sel = null, locked = false, shown = null;
+
+function drawShape(parent, letter, x, y, size, o) {
+  var shape = LETTER[letter], col = ClassHub.color(COLOR[shape]), e;
+  if (shape === 'circle') {
+    e = el('circle', {cx: x, cy: y, r: size * 0.5}, parent);
+  } else if (shape === 'square') {
+    var s = size * 0.77;
+    e = el('rect', {x: x - s / 2, y: y - s / 2, width: s, height: s}, parent);
+  } else {
+    var top = y - size / 2, by = top + size * 0.9, l = x - size / 2;
+    e = el('path', {d: 'M' + x + ' ' + top + ' L' + l + ' ' + by + ' L' + (l + size) + ' ' + by + ' Z'}, parent);
+  }
+  if (o.dashed) {
+    e.setAttribute('fill', 'transparent');
+    e.setAttribute('stroke', ClassHub.color('muted'));
+    e.setAttribute('stroke-width', 2);
+    e.setAttribute('stroke-dasharray', '5 4');
+  } else {
+    e.setAttribute('fill', col);
+    e.setAttribute('fill-opacity', '0.3');
+    e.setAttribute('stroke', o.stroke || col);
+    e.setAttribute('stroke-width', o.width || 3);
+  }
+  if (o.id) e.id = o.id;
+  if (o.i !== undefined) e.setAttribute('data-i', o.i);
+  return e;
+}
+
+function drawMain() {
+  mainSvg.setAttribute('viewBox', '0 0 ' + G.w + ' ' + G.h);
+  mainSvg.innerHTML = '';
+  var order = [];
+  for (var i = 0; i < ans.length; i++) if (ans[i]) order.push(i);
+  order.sort(function(a, b) { return G.slots[b].si - G.slots[a].si || a - b; });
+  order.forEach(function(i) {
+    var s = G.slots[i], over = null;
+    if (shown) over = shown.wrong.indexOf(i) >= 0 ? 'bad' : 'good';
+    drawShape(mainSvg, ans[i], s.x, s.y, s.size, {id: 's' + i, i: i, stroke: over ? ClassHub.color(over) : null, width: over ? 5 : 3});
+  });
+  if (mode && !mode.remove) {
+    G.slots.forEach(function(s, i) {
+      if (s.si === mode.si) drawShape(mainSvg, mode.letter, s.x, s.y, s.size, {dashed: true, i: i});
+    });
+  }
+}
+
+function drawButtons() {
+  var B = BUTTONS[LV], SB = BUTTON_SHAPES[LV], d = DEPTH[LV], rowH = B[d];
+  var w = 2 * PAD + GAP * d;
+  for (var si = 0; si <= d; si++) w += B[si];
+  var h = 2 * PAD + 3 * rowH + 3 * GAP;
+  btnSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  btnSvg.innerHTML = '';
+  document.getElementById('btn-wrap').style.flex = '0 1 ' + w + 'px';
+  ['O', 'X', 'A'].forEach(function(L, r) {
+    var cy = PAD + rowH / 2 + r * (rowH + GAP), x = PAD;
+    for (var k = d; k >= 0; k--) {
+      var b = B[k], cx = x + b / 2, key = L + k, on = sel === key;
+      var g = el('g', {'data-b': key, style: 'cursor:pointer'}, btnSvg);
+      el('rect', {x: cx - b / 2, y: cy - b / 2, width: b, height: b, rx: 8, fill: ClassHub.color('soft'),
+        stroke: ClassHub.color(on ? 'primary' : 'line'), 'stroke-width': on ? 4 : 2}, g);
+      drawShape(g, L, cx, cy, SB[k], {});
+      x += b + GAP;
+    }
+  });
+}
+
+function render() {
+  drawMain();
+  drawButtons();
+  ClassHub.canCheck(ans.some(Boolean));
+}
+
+function drawExamples() {
+  var row = document.getElementById('ex'), sc = SCALE[LV];
+  EXAMPLES[LV].forEach(function(ex) {
+    var E = geometry(ex.tops, ex.depth);
+    var card = document.createElement('div');
+    card.className = 'ch-card';
+    card.style.cssText = 'padding:8px;flex:0 1 ' + (E.w * sc) + 'px';
+    var svg = el('svg', {viewBox: '0 0 ' + E.w + ' ' + E.h, width: '100%'}, card);
+    E.slots.forEach(function(s, i) {
+      var letter = ex.flat.charAt(i);
+      if (letter !== '.') drawShape(svg, letter, s.x, s.y, s.size, {});
+    });
+    row.appendChild(card);
+  });
+}
+
+function onSlot(i) {
+  if (locked || !mode) return;
+  var s = G.slots[i];
+  if (mode.remove) {
+    if (!ans[i]) return;
+    ans[i] = null;
+    ClassHub.sound('tap');
+  } else {
+    if (s.si !== mode.si) return;
+    ans[i] = ans[i] === mode.letter ? null : mode.letter;
+    ClassHub.sound(ans[i] ? 'place' : 'tap');
+  }
+  shown = null;
+  msgEl.textContent = '';
+  render();
+}
+
+mainSvg.addEventListener('click', function(e) {
+  var t = e.target.closest('[data-i]');
+  if (t) onSlot(+t.getAttribute('data-i'));
+});
+
+btnSvg.addEventListener('click', function(e) {
+  var g = e.target.closest('[data-b]');
+  if (locked || !g) return;
+  var key = g.getAttribute('data-b');
+  mode = {letter: key.charAt(0), si: +key.charAt(1)};
+  sel = key;
+  ClassHub.sound('pick');
+  render();
+});
+
+document.addEventListener('click', function(e) {
+  if (locked) return;
+  var p = e.composedPath();
+  if (p.indexOf(mainSvg) >= 0 || p.indexOf(btnSvg) >= 0) return;
+  mode = {remove: true};
+  sel = null;
+  render();
+});
+
+ClassHub.answer(function() {
+  return ans.map(function(c) { return c || '.'; }).join('');
+});
+
+ClassHub.restore(function(a) {
+  var valid = typeof a === 'string' && a.length === G.slots.length && /^[OXA.]+$/.test(a);
+  ans = valid ? a.split('').map(function(c) { return c === '.' ? null : c; }) : G.slots.map(function() { return null; });
+  mode = null;
+  sel = null;
+  shown = null;
+  render();
+});
+
+ClassHub.onVerdict(async function(v) {
+  locked = true;
+  msgEl.textContent = '';
+  shown = null;
+  render();
+  var wrong = (!v.right && v.marks && v.marks.slots) ? v.marks.slots : [];
+  for (var i = 0; i < ans.length; i++) {
+    if (!ans[i]) continue;
+    var e = document.getElementById('s' + i);
+    var bad = wrong.indexOf(i) >= 0;
+    e.setAttribute('stroke', ClassHub.color(bad ? 'bad' : 'good'));
+    e.setAttribute('stroke-width', 5);
+    if (bad) {
+      ClassHub.sound('tap');
+      e.setAttribute('stroke-width', 8);
+      await ClassHub.wait(120);
+      e.setAttribute('stroke-width', 5);
+    }
+    await ClassHub.wait(220);
+  }
+  if (v.right) {
+    await ClassHub.wait(600);
+    shown = {wrong: []};
+    render();
+    ClassHub.pop(playEl);
+  } else {
+    shown = {wrong: wrong};
+    render();
+    msgEl.textContent = v.message;
+    locked = false;
+  }
+});
+
+document.getElementById('main-wrap').style.flex = '0 1 ' + G.w + 'px';
+drawExamples();
+render();
+})();
+</script>
+</body></html>

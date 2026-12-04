@@ -1,0 +1,39 @@
+{
+  "id": "2012-AT-01",
+  "year": "2012",
+  "kind": "card",
+  "title": "Landscape",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-AT-01",
+  "ai": [
+    "model=qwen3.7-plus; client=castor/port-qwen.mjs"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver is drawing. The teacher gave him a list of instructions to follow in order:",
+        "1. Paint clouds on the whole bottom half of the paper.",
+        "2. Turn the paper half a turn, keeping it flat.",
+        "3. Paint grass on the whole bottom half of the paper.",
+        "4. Paint a sun in the top right corner of the paper.",
+        "If the instructions are followed in the order 1, 2, 3, 4, these are the steps:",
+        "img:2012-AT-01-etape0.png|start",
+        "img:2012-AT-01-etape1.png|after 1",
+        "img:2012-AT-01-etape2.png|after 2",
+        "img:2012-AT-01-etape3.png|after 3",
+        "img:2012-AT-01-res.png|after 4",
+        "Beaver heard the instructions but, unfortunately, he mixed up the order and followed them in the order 3, 1, 2, 4. What will his drawing look like?"
+      ],
+      "question": "What does Beaver's final drawing look like?",
+      "explain": "First, grass is painted on the bottom half. Then clouds are painted on the bottom half (covering the grass). After the paper is turned, the clouds are on top and the grass is hidden underneath. Finally, the sun is added in the top right."
+    }
+  ],
+  "options": [
+    "img:2012-AT-01-solA.png",
+    "img:2012-AT-01-solB.png",
+    "img:2012-AT-01-solC.png",
+    "img:2012-AT-01-solD.png"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

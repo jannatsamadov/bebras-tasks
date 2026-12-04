@@ -1,0 +1,34 @@
+{
+  "id": "2012-IT-13",
+  "year": "2012",
+  "kind": "card",
+  "title": "Easter Eggs",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-IT-13",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has found some Easter eggs. The first two eggs are still closed: he can see the colour of their shells, but he can't tell whether there is a gift inside without opening them. The next two are open: he can see whether there is a gift inside, but he can't see the colour of their shells on the outside without turning them over.",
+        "img:2012-IT-13.png",
+        "Beaver suspects that if an egg has a blue shell, then it has a gift inside."
+      ],
+      "question": "Tick the action or actions that are needed to find out whether his theory is true.",
+      "explain": "Only a blue egg without a gift would disprove the theory, so egg 2 must be opened to check what is inside, and egg 4 must be turned over to check its colour. Egg 1 is not blue, and egg 3 doesn't need to be turned over: if it is blue, its gift is already visible, and if it is not blue, the theory says nothing about it."
+    }
+  ],
+  "options": [
+    "Open egg no. 1.",
+    "Open egg no. 2.",
+    "Turn over egg no. 3.",
+    "Turn over egg no. 4."
+  ],
+  "many": true,
+  "answer": [
+    1,
+    3
+  ],
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

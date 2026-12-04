@@ -1,0 +1,51 @@
+{
+  "id": "2013-SK-05",
+  "year": "2013",
+  "kind": "page",
+  "title": "Bead Necklace",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SK-05",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Castor wants to make the necklace shown alongside using a machine.",
+        "To do this, he must enter a pattern of 4 beads. The machine then makes a necklace by repeating this pattern, threading the beads one by one onto the string at the top of the necklace.",
+        "Which sequence of 4 beads must Castor use?",
+        "Drag the beads into the boxes to make this sequence. The first bead is already given."
+      ],
+      "question": "Fill the three empty boxes with beads.",
+      "explain": "The pattern is yellow, red, blue, red. The beads are threaded from the top string, so the first one threaded, the yellow bead, ends up first on the bottom string.",
+      "grader": "2013-SK-05",
+      "step": 0
+    },
+    {
+      "body": [
+        "Castor wants to make the necklace shown alongside using a machine.",
+        "To do this, he must enter a pattern of 5 beads. The machine then makes a necklace by repeating this pattern, threading the beads one by one onto the string at the top of the necklace. However, the machine is broken and replaces each bead in the pattern with a different one.",
+        "Which sequence of 5 beads must Castor use?",
+        "Drag the beads into the boxes to make this sequence."
+      ],
+      "question": "Fill the five boxes with beads.",
+      "explain": "The machine turns a blue bead into green, a green one into red, a red one into yellow, a yellow one into cyan and a cyan one into blue. So the pattern to give is green, yellow, blue, red, cyan.",
+      "grader": "2013-SK-05",
+      "step": 1
+    },
+    {
+      "body": [
+        "Castor wants to make the necklace shown alongside using a machine.",
+        "To do this, he must enter a pattern of 5 beads. The machine then makes a necklace by repeating this pattern, threading the beads one by one onto the string at the top of the necklace. However, the machine is broken and replaces each bead in the pattern with a different one. It also does not repeat the pattern correctly.",
+        "Which sequence of 5 beads must Castor use?",
+        "Drag the beads into the boxes to make this sequence."
+      ],
+      "question": "Fill the five boxes with beads.",
+      "explain": "The machine turns a blue bead into red, a green one into blue, a red one into cyan, a yellow one into green and a cyan one into yellow. So the pattern to give is cyan, blue, green, blue, red.",
+      "grader": "2013-SK-05",
+      "step": 2
+    }
+  ],
+  "height": 440,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

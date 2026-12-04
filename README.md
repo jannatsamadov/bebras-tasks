@@ -1,3 +1,8 @@
+> **This fork adds [`diffuziya/`](diffuziya/): English versions of these tasks** — 114 interactive pages and 103 question
+> cards, ported for [Diffuziya](https://diffuziya.com). Open `diffuziya/index.html` in a browser; how they were made,
+> by which AI models, and the licence: [diffuziya/README.md](diffuziya/README.md). Everything else is France-ioi's
+> archive, unchanged.
+
 # French Beaver Contest Archive
 
 This repository contains tasks used in past [French Beaver Contest](http://castor-informatique.fr/). They are in a particular format, and can be used in [Bebras Platform](https://github.com/France-ioi/bebras-platform).

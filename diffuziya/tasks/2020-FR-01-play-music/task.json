@@ -1,0 +1,49 @@
+{
+  "id": "2020-FR-01-play-music",
+  "year": "2020",
+  "kind": "page",
+  "title": "Music",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-01-play-music",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver plays a musical piece with several instruments.",
+        "Place the instruments in front of Beaver so that he can play them.",
+        "To get all the points, use only 6 moves. Be careful about which instruments you replace!"
+      ],
+      "question": "Place the instruments in front of Beaver so he can play them in this order.",
+      "explain": "The sax and the drum stay in front of Beaver for his first four plays (sax, drum, drum, sax). Six moves in all: drum, sax, violin for the drum, vibraphone for the sax, sax for the violin, and drum for the sax.",
+      "grader": "2020-FR-01-play-music",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver plays a musical piece with several instruments.",
+        "Place the instruments in front of Beaver so that he can play them.",
+        "To get all the points, use only 9 moves. Be careful about which instruments you replace!"
+      ],
+      "question": "Place the instruments in front of Beaver so he can play them in this order.",
+      "explain": "Beaver plays all 16 instruments in 9 moves: the violin comes in at move 4 and stays to the end, while the drum leaves at move 5 and comes back at move 7.",
+      "grader": "2020-FR-01-play-music",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver plays a musical piece with several instruments.",
+        "Place the instruments in front of Beaver so that he can play them.",
+        "To get all the points, use only 5 moves. Be careful about which instruments you replace!",
+        "In this version, you can grab in a single move, two instruments that are next to eachother. To do this, drag one of the instruments towards one of the instruments next to it, before dropping them in front of Beaver."
+      ],
+      "question": "Place the instruments in front of Beaver so he can play them in this order.",
+      "explain": "Five moves: drum and sax together, then trumpet and vibraphone together, then the violin takes the trumpet's place, then sax and trumpet together, then vibraphone and violin together. Each pair is two neighbours in the row, so one drag takes both.",
+      "grader": "2020-FR-01-play-music",
+      "step": 2
+    }
+  ],
+  "height": 480,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

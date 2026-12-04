@@ -1,0 +1,51 @@
+{
+  "id": "2017-FR-04-faulty-wire",
+  "year": "2017",
+  "kind": "page",
+  "title": "Hidden Seeds",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-04-faulty-wire",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "img:seeds.png",
+        "A Beaver lost his seeds in one of the pipe sections.",
+        "Find where the seeds are by doing as few searches as possible.",
+        "To search, click on two black covers. The Beaver will cross all the pipes between these covers and will tell you if he finds seeds in these pipes or not."
+      ],
+      "question": "Find the seeds in as few searches as possible.",
+      "explain": "The top pipe and the bottom-left pipe have no seeds, so the seeds are in the bottom-right pipe. Its left piece has none either, so the seeds are in its right piece, and the 4th search finds them there.",
+      "grader": "2017-FR-04-faulty-wire",
+      "step": 0
+    },
+    {
+      "body": [
+        "img:seeds.png",
+        "A Beaver lost his seeds in one of the pipe sections.",
+        "Find where the seeds are by doing as few searches as possible.",
+        "To search, click on two black covers. The Beaver will cross all the pipes between these covers and will tell you if he finds seeds in these pipes or not."
+      ],
+      "question": "Find the seeds in as few searches as possible.",
+      "explain": "The first search covers 7 pieces with no seeds, so the seeds are in the other 7. The next search covers 4 of those 7 and finds seeds in them, then 2 of those 4 and 1 more are clear, and the 5th search finds the seeds in the last piece.",
+      "grader": "2017-FR-04-faulty-wire",
+      "step": 1
+    },
+    {
+      "body": [
+        "img:seeds.png",
+        "A Beaver lost his seeds in one of the pipe sections.",
+        "Find where the seeds are by doing as few searches as possible.",
+        "To search, click on two black covers. The Beaver will cross all the pipes between these covers and will tell you if he finds seeds in these pipes or not."
+      ],
+      "question": "Find the seeds in as few searches as possible.",
+      "explain": "The 6 pieces at the top have no seeds, so the seeds are among the other 8. Searches of 4, then 2, then 1 of the pieces that are left find nothing, and the 5th search finds the seeds in the last piece.",
+      "grader": "2017-FR-04-faulty-wire",
+      "step": 2
+    }
+  ],
+  "height": 430,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

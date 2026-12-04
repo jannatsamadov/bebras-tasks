@@ -1,0 +1,30 @@
+{
+  "id": "2011-NL-12",
+  "year": "2011",
+  "kind": "card",
+  "title": "Wrong Hat",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-NL-12",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "All the Beavers have a hat, but they have mixed them up and none of them is wearing the right one.",
+        "- Each beaver should wear a hat that is a different colour from the one it is wearing now.",
+        "- Each beaver should wear a hat that is a different colour from its T-shirt."
+      ],
+      "question": "Who should wear the green hat?",
+      "explain": "Léa already wears the green hat, so she cannot wear it. Neither Félix's blue hat nor his red T-shirt is green, so he is the only beaver who can take the green hat and follow both rules."
+    }
+  ],
+  "options": [
+    "[[2011-NLD-12-a2.png]] Léa — T-shirt: red, hat: green",
+    "[[2011-NLD-12-b2.png]] Mehdi — T-shirt: yellow, hat: red",
+    "[[2011-NLD-12-c2.png]] Yamina — T-shirt: yellow, hat: blue",
+    "[[2011-NLD-12-d2.png]] Félix — T-shirt: red, hat: blue"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

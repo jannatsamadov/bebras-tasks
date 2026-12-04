@@ -1,0 +1,30 @@
+{
+  "id": "2011-JP-06",
+  "year": "2011",
+  "kind": "card",
+  "title": "Notifying the Students",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-JP-06",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "When the teacher of Beaver's class has a message for his 39 students, he calls three of them, one after the other. Each of these students then calls three more students, one after the other, and those students each call three students as well. The calls are shown in the picture next to this text.",
+        "Each call lasts exactly three minutes. As soon as a student receives a call from the teacher or from another student, they immediately start calling the students they have to contact.",
+        "img:2011-JP-06-v3.png"
+      ],
+      "question": "How much time passes between the moment the teacher starts his first phone call and the moment the very last student has finished receiving the message?",
+      "explain": "The message reaches the last student through a chain of three calls: the teacher's third call ends at 9 minutes, the third call of the student it reaches ends at 18 minutes, and the third call of the next student ends at 27 minutes. So the last student finishes receiving the message 27 minutes after the teacher's first call starts."
+    }
+  ],
+  "options": [
+    "18 minutes",
+    "27 minutes",
+    "39 minutes",
+    "117 minutes"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "2011-IT-09",
+  "year": "2011",
+  "kind": "card",
+  "title": "Back Home",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-IT-09",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has drawn a map of his neighbourhood. He wants to program an ant-robot to move from the start zone (brown checkerboard) to the arrival zone (black hatching).",
+        " | A | B | C | D | E | F | G | H | I | J | K | L",
+        "1 | [[wall.png]] | [[wall.png]] |  | [[end.png]] | [[end.png]] |  | [[wall.png]] | [[wall.png]] | [[wall.png]] | [[wall.png]] |  |",
+        "2 | [[wall.png]] | [[wall.png]] |  |  |  |  |  |  | [[wall.png]] |  |  |",
+        "3 |  |  |  |  | [[wall.png]] | [[wall.png]] | [[wall.png]] |  |  |  | [[wall.png]] | [[wall.png]]",
+        "4 | [[wall.png]] | [[wall.png]] |  |  |  |  |  |  |  |  | [[wall.png]] | [[wall.png]]",
+        "5 | [[wall.png]] | [[wall.png]] |  |  | [[wall.png]] | [[wall.png]] | [[wall.png]] | [[wall.png]] | [[wall.png]] |  |  | [[start.png]]",
+        "6 |  |  |  |  |  |  |  |  |  |  |  | [[start.png]]",
+        "7 | [[wall.png]] | [[wall.png]] | [[wall.png]] | [[wall.png]] | [[wall.png]] |  |  | [[wall.png]] | [[wall.png]] | [[wall.png]] | [[wall.png]] | [[wall.png]]",
+        "[[wall.png]] Wall",
+        "[[end.png]] Arrival",
+        "[[start.png]] Start",
+        "Road",
+        "To do this, he has to write a program using the following commands:",
+        "1. AV: Move forward one square along the road",
+        "2. REPETE n AV: Repeat the AV command n times",
+        "3. TD: Turn right",
+        "4. TG: Turn left",
+        "For example, the following program guides the ant-robot from square L6 to square A6:",
+        "REPETE 11 AV",
+        "Beaver's final program looks like this:",
+        "REPETE m AV",
+        "TD",
+        "REPETE n AV"
+      ],
+      "question": "What values must he use for m and n to guide the robot to its destination?",
+      "explain": "Starting at L6 and going 8 squares left along row 6 brings the robot to D6. Turning right and going 5 squares up then reaches the arrival at D1."
+    }
+  ],
+  "options": [
+    "2 and 3",
+    "8 and 5",
+    "9 and 6",
+    "10 and 0"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

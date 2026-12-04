@@ -1,0 +1,51 @@
+{
+  "id": "2018-FR-10-parallel-processing",
+  "year": "2018",
+  "kind": "page",
+  "title": "Parallel Processing",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-10-parallel-processing",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The grid contains 2 robots represented by arrows.",
+        "Each robot is controlled by a program.",
+        "Execute the instructions of the robots, and make robot 1 crash into robot 2.",
+        "To do this, click on the gray buttons in the order of your choice."
+      ],
+      "question": "Click the gray buttons so that robot 1 crashes into robot 2.",
+      "explain": "Robot 2 moves down two cells first. Then robot 1 moves down two cells, turns left and moves right two cells into robot 2, so robot 1 makes the crash.",
+      "grader": "2018-FR-10-parallel-processing",
+      "step": 0
+    },
+    {
+      "body": [
+        "The grid contains 2 robots represented by arrows.",
+        "The robots are all controlled by the same program.",
+        "Execute the instructions of the robots, and make robot 1 crash into robot 2.",
+        "To do this, click on the gray buttons in the order of your choice."
+      ],
+      "question": "Click the gray buttons so that robot 1 crashes into robot 2.",
+      "explain": "Robot 2 moves right two cells. Robot 1 moves down three cells, and its last step goes into the cell where robot 2 stands, so robot 1 makes the crash.",
+      "grader": "2018-FR-10-parallel-processing",
+      "step": 1
+    },
+    {
+      "body": [
+        "The grid contains 4 robots represented by arrows.",
+        "The robots are all controlled by the same program.",
+        "Execute the instructions of the robots to get to a situation where all the robots are stuck before reaching the green cells.",
+        "To do this, click on the gray buttons in the order of your choice."
+      ],
+      "question": "Click the gray buttons so that all the robots get stuck before the green cells.",
+      "explain": "The four robots end up blocking each other in a square, each with another robot in the cell ahead, so none of them can move. None of them stands on a green cell.",
+      "grader": "2018-FR-10-parallel-processing",
+      "step": 2
+    }
+  ],
+  "height": 600,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

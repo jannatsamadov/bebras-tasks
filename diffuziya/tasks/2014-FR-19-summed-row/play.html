@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-FR-19-summed-row (Arthur Chargueraud, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-19-summed-row -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+.lbl{font-size:13px;color:var(--ch-muted);margin:4px 0 2px}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;width:100%;min-width:580px;height:auto}
+</style></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px;max-width:650px;margin:0 auto">
+  <div class="ch-card" style="padding:8px;width:100%;box-sizing:border-box">
+    <div class="lbl">Grid:</div>
+    <div class="scroll"><svg id="ex-grid"></svg></div>
+    <div class="lbl">Positions:</div>
+    <div class="scroll"><svg id="ex-map"></svg></div>
+  </div>
+  <div class="ch-card" style="padding:8px;width:100%;box-sizing:border-box">
+    <div class="lbl">New grid:</div>
+    <div class="scroll"><svg id="grid2"></svg></div>
+    <div class="lbl">New positions:</div>
+    <div class="scroll"><svg id="map2"></svg></div>
+    <div id="cntBox" style="display:none">
+      <div class="lbl">Your count:</div>
+      <div class="scroll"><svg id="cnt"></svg></div>
+    </div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;width:100%"></div>
+</div>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const N=18, W=650, M=1, SIZE=(W-2*M)/N, ROW_H=40;
+const BIG_H=SIZE-4*M, BIG_W=85*(BIG_H/108), BIG_Y=3*M;
+const SMALL_H=BIG_H*3/4, SMALL_W=BIG_W*3/4, SMALL_Y=3*M+(BIG_H-SMALL_H);
+const EASY=ClassHub.step!==1;
+const GIVEN=EASY?[0,0,0,1,0,0,0,1,0,0,1,0,0,1,0,0,0,1]:[0,0,0,1,0,0,0,-1,0,0,1,0,0,1,0,0,0,-1];
+const NEW_GRID=EASY?[0,0,1,1,2,2,2,2,2,2,3,4,4,4,4,4,5,5]:[0,0,1,1,2,2,2,2,2,2,1,2,2,2,2,2,1,1];
+let mine=zeros();
+let locked=false;
+let cells2=[];
+const msgEl=document.getElementById('msg');
+const map2El=document.getElementById('map2');
+const cntBox=document.getElementById('cntBox');
+const cntEl=document.getElementById('cnt');
+
+function zeros(){const a=[];for(let i=0;i<N;i++)a.push(0);return a;}
+function ns(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+function cumulative(vals){
+  const out=[];let c=0;
+  for(const v of vals){c+=v;out.push(c);}
+  return out;
+}
+function clearSvg(svg,h){
+  svg.setAttribute('viewBox','0 0 '+W+' '+h);
+  svg.innerHTML='';
+}
+function cellAt(parent,x,fill){
+  return ns('rect',{x:x*SIZE+M,y:M,width:SIZE,height:SIZE,fill:fill,stroke:ClassHub.color('text'),'stroke-width':2},parent);
+}
+function drawNumbers(svg,values){
+  clearSvg(svg,ROW_H);
+  const texts=[];
+  for(let x=0;x<N;x++){
+    cellAt(svg,x,ClassHub.color('surface'));
+    const t=ns('text',{x:x*SIZE+M+SIZE/2,y:M+SIZE/2,'text-anchor':'middle','dominant-baseline':'central','font-size':16,fill:ClassHub.color('text')},svg);
+    t.textContent=values[x];
+    texts.push(t);
+  }
+  return texts;
+}
+function bindClick(g,x,fn){
+  g.style.cursor='pointer';
+  g.addEventListener('click',function(){fn(x);});
+  g.addEventListener('touchend',function(e){e.preventDefault();fn(x);});
+}
+function drawMap(svg,vals,onClick){
+  clearSvg(svg,ROW_H);
+  const rects=[];
+  for(let x=0;x<N;x++){
+    const g=ns('g',{},svg);
+    rects.push(cellAt(g,x,ClassHub.color('surface')));
+    if(vals[x]===1) ns('image',{href:'beaver.png',x:x*SIZE+M+(SIZE-BIG_W)/2,y:BIG_Y,width:BIG_W,height:BIG_H,'pointer-events':'none'},g);
+    if(vals[x]===-1) ns('image',{href:'beaver_small.png',x:x*SIZE+M+(SIZE-SMALL_W)/2,y:SMALL_Y,width:SMALL_W,height:SMALL_H,'pointer-events':'none'},g);
+    if(onClick) bindClick(g,x,onClick);
+  }
+  return rects;
+}
+function drawAll(){
+  drawNumbers(document.getElementById('ex-grid'),cumulative(GIVEN));
+  drawMap(document.getElementById('ex-map'),GIVEN,null);
+  drawNumbers(document.getElementById('grid2'),NEW_GRID);
+  cells2=drawMap(map2El,mine,onCell);
+}
+function change(){
+  msgEl.textContent='';
+  cntBox.style.display='none';
+  drawAll();
+  ClassHub.canCheck(mine.some(function(v){return v!==0;}));
+}
+function onCell(x){
+  if(locked) return;
+  const old=mine[x];
+  mine[x]=EASY?1-old:((old+3)%3)-1;
+  ClassHub.sound(mine[x]===0?'tap':'place');
+  change();
+}
+
+ClassHub.answer(function(){return mine.slice();});
+ClassHub.restore(function(ans){
+  mine=zeros();
+  if(Array.isArray(ans)&&ans.length===N){
+    for(let x=0;x<N;x++) if(ans[x]===1||ans[x]===-1) mine[x]=ans[x];
+  }
+  change();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  drawAll();
+  const bad=(v.marks&&v.marks.cells)||[];
+  const counts=drawNumbers(cntEl,zeros().map(function(){return '';}));
+  cntBox.style.display='block';
+  let run=0;
+  for(let x=0;x<N;x++){
+    run+=mine[x];
+    const rect=cells2[x];
+    if(mine[x]!==0){
+      if(bad.indexOf(x)>=0){
+        rect.setAttribute('stroke',ClassHub.color('bad'));
+        rect.setAttribute('stroke-width',5);
+        rect.setAttribute('fill',ClassHub.color('bad'));
+        ClassHub.sound('tap');
+      }else{
+        rect.setAttribute('stroke',ClassHub.color('good'));
+        rect.setAttribute('stroke-width',4);
+        rect.setAttribute('fill',ClassHub.color('soft'));
+        ClassHub.sound('pick');
+      }
+    }
+    counts[x].textContent=run;
+    counts[x].setAttribute('fill',run===NEW_GRID[x]?ClassHub.color('good'):ClassHub.color('bad'));
+    await ClassHub.wait(180);
+    rect.setAttribute('fill',ClassHub.color('surface'));
+  }
+  if(v.right){
+    cells2.forEach(function(r){r.setAttribute('stroke',ClassHub.color('good'));r.setAttribute('stroke-width',4);});
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+ClassHub.onTheme(function(){drawAll();});
+drawAll();
+ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

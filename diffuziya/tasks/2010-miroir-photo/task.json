@@ -1,0 +1,31 @@
+{
+  "id": "2010-miroir-photo",
+  "year": "2010",
+  "kind": "card",
+  "title": "Mirror or photo",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-miroir-photo",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Anna and Henry are chatting. Each of them uses a computer with a camera built into the top of the screen, and chat software. When Anna chats with her friend, the software shows two video windows on her screen: a large one in which she sees Henry, and a smaller one in which she sees herself.",
+        "The software can be set so that the video image looks \"like a photograph\" (right eye on the left of the screen) or \"like a mirror\" (right eye on the right of the screen).",
+        "The picture shows Anna chatting with her friend Henry.",
+        "img:enonce.jpg"
+      ],
+      "question": "How is Anna's chat software set up?",
+      "explain": "Answer C is correct: Henri's image on Anna's screen shows him as he looks when seen directly, while Anna's own image is reversed, as in a mirror. We usually see ourselves in a mirror, but we see other people directly, as in a photo."
+    }
+  ],
+  "options": [
+    "Anna's video: like a photo; Henri's video: like a photo",
+    "Anna's video: like a photo; Henri's video: like a mirror",
+    "Anna's video: like a mirror; Henri's video: like a photo",
+    "Anna's video: like a mirror; Henri's video: like a mirror"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

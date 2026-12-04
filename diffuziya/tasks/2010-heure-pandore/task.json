@@ -1,0 +1,36 @@
+{
+  "id": "2010-heure-pandore",
+  "year": "2010",
+  "kind": "card",
+  "title": "Pandora Time",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-heure-pandore",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The spaceship \"Castorprise\" you are on is only a stone's throw from the moon Pandora.",
+        "The captain gives you some useful information:",
+        "- A day on Pandora lasts 36 hours.",
+        "- Yesterday at this same time (Earth time), it was April 1st on Earth and also the 1st of the month of box on Pandora.",
+        "- It is strongly recommended not to open anything that is closed on Pandora.",
+        "- Earth hours and Pandora hours are the same length.",
+        "- The weather on Pandora is fine and warm.",
+        "- The landing on the moon will take place in about seven and a half hours.",
+        "You look at your watch, which shows Earth time: \"2 April, 10:30\"."
+      ],
+      "question": "What will the time be at the space airport on Pandora when you land?",
+      "explain": "Option B is correct. Since the start of the month, 42 hours have passed on Earth. That is one full 36-hour Pandora day plus 6 hours of the second day. So the time on Pandora is 2 box, 6:00."
+    }
+  ],
+  "options": [
+    "2 box, 18:00",
+    "2 box, 6:00",
+    "1st box, 7:30",
+    "It is not possible to convert Earth time into Pandora time exactly."
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

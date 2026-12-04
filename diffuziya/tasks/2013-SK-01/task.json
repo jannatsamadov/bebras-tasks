@@ -1,0 +1,45 @@
+{
+  "id": "2013-SK-01",
+  "year": "2013",
+  "kind": "page",
+  "title": "Walk in the Forest",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SK-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Boris went for a walk in the forest shown below.",
+        "He drew the trees he met as he went along his walk. Retrace his route by clicking on the trees in the forest."
+      ],
+      "question": "Select the trees of Boris's walk.",
+      "explain": "Walk from the entrance along the roads, taking the next tree of the row at each step: the 8 trees you select are the route from the entrance to the exit.",
+      "grader": "2013-SK-01",
+      "step": 0
+    },
+    {
+      "body": [
+        "Boris went for a walk in the forest shown below.",
+        "He drew the trees he met as he went along his walk, but he forgot one of them. Find the missing tree by clicking on the button."
+      ],
+      "question": "Find the missing tree.",
+      "explain": "The missing tree is the 7th: it has roads to both the 6th tree and the 8th tree. Apart from the exit, only one tree has roads to both, and it is the same kind as the 1st tree.",
+      "grader": "2013-SK-01",
+      "step": 1
+    },
+    {
+      "body": [
+        "Boris went for a walk in the forest shown below.",
+        "He drew the trees he met as he went along his walk, but he forgot three of them. Find the missing trees by clicking on the buttons."
+      ],
+      "question": "Find the three missing trees.",
+      "explain": "At the start, two roads lead to a tree of the same kind, so both must be tried: only one route through all 11 trees reaches the exit, and the missing trees are the 3rd, 5th and 7th.",
+      "grader": "2013-SK-01",
+      "step": 2
+    }
+  ],
+  "height": 480,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

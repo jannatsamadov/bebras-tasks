@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2011/2011-JP-01 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-JP-01 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div class="ch-card" style="padding:8px;text-align:center">
+    <div style="font-weight:bold;margin-bottom:4px;font-size:13px;color:var(--ch-text)">Goal</div>
+    <svg id="goal-svg"></svg>
+  </div>
+  <svg id="main-svg"></svg>
+  <div id="count" style="font-size:14px;color:var(--ch-muted)">Moves: 0</div>
+  <div class="ch-row">
+    <button class="ch-btn ghost sm" id="btn-undo">Undo last move</button>
+    <button class="ch-btn ghost sm" id="btn-reset">Start again</button>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const TARGET=['L','A','B','C','D','E'];
+const NOT_CONNECTED='You cannot move these wagons because they are not connected to the locomotive.';
+const mainSvg=document.getElementById('main-svg');
+const goalSvg=document.getElementById('goal-svg');
+const msgEl=document.getElementById('msg');
+const countEl=document.getElementById('count');
+const btnUndo=document.getElementById('btn-undo');
+const btnReset=document.getElementById('btn-reset');
+let log=[];
+let st=null;
+let locked=false;
+
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag)}
+function start(){return {left:['L','D','E','B','C','A'],top:[],bottom:[],sw:'TOP',count:0};}
+function groupOf(s,x){
+  if(s.left.indexOf(x)>=0) return s.left.slice();
+  const inTop=s.top.indexOf(x)>=0;
+  const siding=inTop?s.top:s.bottom;
+  const k=siding.indexOf(x);
+  if(k<0||siding[0]!=='L') return null;
+  return siding.slice(0,k+1);
+}
+function moveWagon(s,x){
+  const g=groupOf(s,x);
+  if(!g) return false;
+  if(s.left.indexOf(x)>=0){
+    if(s.sw==='TOP') s.top=s.left.concat(s.top);
+    else s.bottom=s.left.concat(s.bottom);
+    s.left=[];
+  }else{
+    const inTop=s.top.indexOf(x)>=0;
+    s.sw=inTop?'TOP':'BOTTOM';
+    s.left=s.left.concat(g);
+    if(inTop) s.top=s.top.slice(g.length);
+    else s.bottom=s.bottom.slice(g.length);
+  }
+  s.count++;
+  return true;
+}
+function play(tokens){
+  const s=start();
+  const kept=[];
+  for(const t of tokens){
+    if(t==='S'){
+      s.sw=s.sw==='TOP'?'BOTTOM':'TOP';
+      kept.push('S');
+    }else if(moveWagon(s,t)){
+      kept.push(t);
+    }
+  }
+  return {s:s,log:kept};
+}
+function update(){
+  const p=play(log);
+  st=p.s;
+  log=p.log;
+  render();
+}
+function atTarget(s){
+  return s.left.length===TARGET.length&&s.left.every((w,i)=>w===TARGET[i]);
+}
+
+function track(svg,pts){
+  const p=ns('polyline');
+  p.setAttribute('points',pts.map(q=>q.join(',')).join(' '));
+  p.setAttribute('fill','none');
+  p.setAttribute('stroke',ClassHub.color('line'));
+  p.setAttribute('stroke-width',6);
+  p.setAttribute('stroke-linecap','round');
+  p.setAttribute('stroke-linejoin','round');
+  svg.appendChild(p);
+}
+function wagon(id,x,yc,live){
+  const g=ns('g');
+  g.dataset.w=id;
+  const r=ns('rect');
+  r.setAttribute('x',x);r.setAttribute('y',yc-11);r.setAttribute('width',42);r.setAttribute('height',22);r.setAttribute('rx',3);
+  r.setAttribute('fill',ClassHub.color('soft'));
+  r.setAttribute('stroke',ClassHub.color('primary'));
+  r.setAttribute('stroke-width',2);
+  g.appendChild(r);
+  if(id==='L'){
+    const img=ns('image');
+    img.setAttribute('href','trainL.jpg');
+    img.setAttribute('x',x+3);img.setAttribute('y',yc-8);img.setAttribute('width',36);img.setAttribute('height',16);
+    img.setAttribute('preserveAspectRatio','xMidYMid meet');
+    img.style.pointerEvents='none';
+    g.appendChild(img);
+  }else{
+    const t=ns('text');
+    t.setAttribute('x',x+21);t.setAttribute('y',yc+6);t.setAttribute('text-anchor','middle');
+    t.setAttribute('font-size',16);t.setAttribute('font-weight','bold');t.setAttribute('fill',ClassHub.color('text'));
+    t.style.pointerEvents='none';
+    t.textContent=id;
+    g.appendChild(t);
+  }
+  if(live){
+    const hit=ns('rect');
+    hit.setAttribute('x',x-2);hit.setAttribute('y',yc-16);hit.setAttribute('width',46);hit.setAttribute('height',32);
+    hit.setAttribute('fill','transparent');
+    g.appendChild(hit);
+    g.style.cursor='pointer';
+    g.addEventListener('click',function(){onWagon(id);});
+    g.addEventListener('mouseenter',function(){showGroup(id,true);});
+    g.addEventListener('mouseleave',function(){showGroup(id,false);});
+  }
+  return g;
+}
+function paint(w,color,width){
+  const r=mainSvg.querySelector('[data-w="'+w+'"] rect');
+  if(!r) return;
+  r.setAttribute('stroke',ClassHub.color(color));
+  r.setAttribute('stroke-width',width);
+}
+function switchEl(){
+  const g=ns('g');
+  g.style.cursor='pointer';
+  const img=ns('image');
+  img.setAttribute('href',st.sw==='TOP'?'switchT.jpg':'switchB.jpg');
+  img.setAttribute('x',326);img.setAttribute('y',54);img.setAttribute('width',36);img.setAttribute('height',32);
+  img.setAttribute('preserveAspectRatio','xMidYMid meet');
+  img.style.pointerEvents='none';
+  g.appendChild(img);
+  const hit=ns('rect');
+  hit.setAttribute('x',322);hit.setAttribute('y',50);hit.setAttribute('width',44);hit.setAttribute('height',40);
+  hit.setAttribute('fill','transparent');
+  g.appendChild(hit);
+  g.addEventListener('click',onSwitch);
+  return g;
+}
+function render(){
+  mainSvg.setAttribute('viewBox','0 0 720 140');
+  mainSvg.setAttribute('width','100%');
+  mainSvg.style.maxWidth='720px';
+  mainSvg.innerHTML='';
+  track(mainSvg,[[0,70],[340,70]]);
+  track(mainSvg,[[340,70],[370,30],[720,30]]);
+  track(mainSvg,[[340,70],[370,110],[720,110]]);
+  st.left.forEach((w,i)=>mainSvg.appendChild(wagon(w,10+54*i,70,true)));
+  st.top.forEach((w,i)=>mainSvg.appendChild(wagon(w,712-54*(st.top.length-i),30,true)));
+  st.bottom.forEach((w,i)=>mainSvg.appendChild(wagon(w,712-54*(st.bottom.length-i),110,true)));
+  mainSvg.appendChild(switchEl());
+  countEl.textContent='Moves: '+st.count;
+  btnUndo.disabled=locked||log.length===0;
+  btnReset.disabled=locked||log.length===0;
+  ClassHub.canCheck(log.length>0);
+}
+function showGroup(x,on){
+  if(locked) return;
+  const g=groupOf(st,x)||[];
+  g.forEach(w=>paint(w,on?'text':'primary',on?3:2));
+}
+function showMsg(m){msgEl.textContent=m;}
+function clearMsg(){msgEl.textContent='';}
+function onWagon(x){
+  if(locked) return;
+  if(!groupOf(st,x)){
+    showMsg(NOT_CONNECTED);
+    return;
+  }
+  clearMsg();
+  ClassHub.sound('pick');
+  log=log.concat([x]);
+  update();
+}
+function onSwitch(){
+  if(locked) return;
+  clearMsg();
+  ClassHub.sound('flip');
+  log=log.concat(['S']);
+  update();
+}
+async function blink(w){
+  const r=mainSvg.querySelector('[data-w="'+w+'"] rect');
+  if(!r) return;
+  paint(w,'bad',4);
+  for(let i=0;i<2;i++){
+    r.setAttribute('fill',ClassHub.color('bad'));
+    await ClassHub.wait(220);
+    r.setAttribute('fill',ClassHub.color('soft'));
+    await ClassHub.wait(160);
+  }
+}
+
+btnUndo.addEventListener('click',function(){
+  if(locked) return;
+  clearMsg();
+  log=log.slice(0,-1);
+  update();
+});
+btnReset.addEventListener('click',function(){
+  if(locked) return;
+  clearMsg();
+  log=st.sw==='BOTTOM'?['S']:[];
+  update();
+});
+
+ClassHub.answer(function(){return log.slice();});
+ClassHub.restore(function(ans){
+  clearMsg();
+  log=Array.isArray(ans)?ans.slice():[];
+  update();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  clearMsg();
+  const toks=log.slice();
+  const delay=Math.max(50,Math.min(350,Math.floor(4000/Math.max(1,toks.length))));
+  st=start();
+  render();
+  for(const t of toks){
+    if(t==='S'){
+      ClassHub.sound('flip');
+      st.sw=st.sw==='TOP'?'BOTTOM':'TOP';
+      render();
+      await ClassHub.wait(delay);
+      continue;
+    }
+    const g=groupOf(st,t);
+    if(!g) continue;
+    g.forEach(w=>paint(w,'text',3));
+    await ClassHub.wait(delay/2);
+    ClassHub.sound('pick');
+    moveWagon(st,t);
+    render();
+    await ClassHub.wait(delay);
+  }
+  if(v.right){
+    TARGET.forEach(w=>paint(w,'good',3));
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+    return;
+  }
+  if(atTarget(st)) TARGET.forEach(w=>paint(w,'good',3));
+  if(v.marks&&v.marks.wagon) await blink(v.marks.wagon);
+  showMsg(v.message);
+  locked=false;
+  btnUndo.disabled=log.length===0;
+  btnReset.disabled=log.length===0;
+});
+
+goalSvg.setAttribute('viewBox','0 0 330 50');
+goalSvg.setAttribute('width','100%');
+goalSvg.style.maxWidth='330px';
+track(goalSvg,[[0,25],[330,25]]);
+TARGET.forEach((w,i)=>goalSvg.appendChild(wagon(w,10+54*i,25,false)));
+
+update();
+})();
+</script>
+</body></html>

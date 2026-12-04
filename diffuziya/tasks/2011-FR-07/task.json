@@ -1,0 +1,31 @@
+{
+  "id": "2011-FR-07",
+  "year": "2011",
+  "kind": "page",
+  "title": "Tidy Up the Room",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-FR-07",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "You can't lose points in this task. The closer you get to the best solution, the more points you earn.",
+        "To help him tidy up his room, shown as the grid below, Castor has built a robot, shown as a blue arrow. The robot's moves can be programmed with the following four commands:",
+        "A for Advance: the robot moves forward one square, if it can.",
+        "F for Rush: the robot moves forward until it reaches the edge of the room.",
+        "G for Left: the robot turns a quarter turn to the left.",
+        "D for Right: the robot turns a quarter turn to the right.",
+        "To program the robot, write a list of commands (10 at most) in the text box next to the grid, then click \"Run\". The robot carries out the commands one by one, in order, then starts again from the beginning. It does this ten times in a row before it stops.",
+        "Write a program that makes the robot pass over as many objects as possible (it picks them up). You can try as many times as you like; only your best attempt counts."
+      ],
+      "question": "Write a program of up to 10 commands that picks up as many objects as possible.",
+      "explain": "The program sweeps the room like a snake: each run goes right along one row, then back left along the row above it. Four runs cover all eight rows, so the robot picks up all 14 objects.",
+      "grader": "2011-FR-07",
+      "step": 0
+    }
+  ],
+  "height": 420,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

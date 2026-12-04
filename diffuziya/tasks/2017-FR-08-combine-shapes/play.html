@@ -1,0 +1,285 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2017/2017-FR-08-combine-shapes (Arthur Charguéraud, Mathias Hiron, Nir Lavee, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-08-combine-shapes -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <div class="ch-card" style="padding:8px;text-align:center;width:100%;max-width:560px">
+    <div style="font-weight:bold;margin-bottom:6px;color:var(--ch-text)">Examples</div>
+    <div id="examples" class="ch-row"></div>
+  </div>
+  <div class="ch-card" style="padding:8px;width:100%;max-width:560px">
+    <div id="symbols" class="ch-row"></div>
+    <div id="operators" class="ch-row" style="margin-top:8px"></div>
+    <div id="parens" class="ch-row" style="margin-top:8px"></div>
+    <div id="input" class="ch-input" style="margin-top:10px;font-weight:bold;font-size:16px;text-align:left"></div>
+    <div class="ch-row" style="margin-top:8px"><button type="button" class="ch-btn ghost sm" id="erase">Erase</button></div>
+  </div>
+  <div class="ch-row" style="align-items:flex-start;gap:16px">
+    <div id="user-wrap" style="width:240px;max-width:100%"></div>
+    <div style="width:240px;max-width:100%;text-align:center">
+      <div style="font-weight:bold;margin-bottom:4px;color:var(--ch-text)">Target Shape</div>
+      <div id="target-wrap"></div>
+    </div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var REGIONS = ["m 365.46715,629.30276 c -9.64827,-0.62577 -21.6938,-2.08094 -29.86147,-3.60751 l -3.72308,-0.69579 -1.23512,-8.76716 c -2.11985,-15.0473 -2.34505,-18.59716 -2.34859,-37.02449 -0.003,-17.2121 0.16916,-20.37798 1.79892,-33.02167 0.81596,-6.32997 2.52959,-16.68752 2.9139,-17.61214 0.25514,-0.61383 1.00999,-0.80571 6.78737,-1.72539 22.37019,-3.56097 42.67938,-4.23506 65.47803,-2.17327 7.77128,0.70277 23.07518,2.97668 23.60417,3.50715 0.27367,0.27445 1.43546,6.58052 2.28778,12.41789 2.32447,15.91979 2.92852,25.75774 2.6731,43.53603 -0.19872,13.83069 -0.5674,18.57689 -2.56906,33.07241 l -1.07325,7.77223 -0.99348,0.17266 c -0.54642,0.095 -3.13142,0.54876 -5.74446,1.00843 -5.93985,1.0448 -13.5335,2.01867 -20.96986,2.68928 -6.72218,0.60621 -30.22026,0.89264 -37.0249,0.45134 z","m 302.2422,615.99812 c -4.5545,-1.80792 -13.80279,-6.42923 -17.31614,-8.65276 -6.6263,-4.19365 -12.31195,-9.14627 -15.8321,-13.79091 -2.04811,-2.70236 -4.72207,-8.00359 -5.4804,-10.86509 -0.85495,-3.22607 -0.77573,-9.23298 0.16497,-12.50912 3.62131,-12.61182 16.68778,-23.79778 38.09803,-32.61501 2.13503,-0.87926 3.93615,-1.59865 4.00247,-1.59865 0.0663,0 0.12059,18.3052 0.12059,40.67822 0,22.37302 -0.11027,40.67193 -0.24504,40.66426 -0.13478,-0.008 -1.71535,-0.5976 -3.51238,-1.31094 z","m 341.4942,501.2529 c 1.87387,-5.18976 6.56127,-14.41325 9.97362,-19.6253 8.8004,-13.44179 18.81084,-20.31777 29.57975,-20.31777 10.80122,0 20.76141,6.85982 29.65019,20.42079 3.39663,5.18199 7.89795,14.06099 9.89707,19.52228 l 0.4485,1.22524 -39.99576,0 -39.99577,0 0.4424,-1.22524 z","m 377.5526,697.30096 c -15.02183,-2.36717 -29.38427,-19.53857 -38.18687,-45.65532 l -1.23891,-3.67574 42.92605,0 42.92605,0 -0.34685,1.06188 c -4.5228,13.84661 -10.72153,25.98368 -17.51941,34.30291 -4.12956,5.05373 -10.01102,9.82821 -14.61521,11.8644 -4.29001,1.89725 -9.88845,2.74108 -13.94485,2.10187 z","m 305.86446,519.17449 0,-16.69965 17.4834,0 c 9.61587,0 17.4834,0.0769 17.4834,0.17092 0,0.094 -0.88606,2.83696 -1.96906,6.09537 -1.083,3.25847 -2.73637,8.99794 -3.67414,12.75446 -0.93778,3.75651 -1.73766,6.8627 -1.77747,6.90264 -0.0399,0.0399 -2.17039,0.54074 -4.73455,1.11284 -5.62288,1.25454 -14.0475,3.57878 -18.79755,5.18603 -1.91336,0.64733 -3.59925,1.17704 -3.74642,1.17704 -0.14723,0 -0.26761,-7.51484 -0.26761,-16.69965 z","m 337.02829,645.27422 c -1.7191,-5.58375 -5.08169,-20.28959 -4.72309,-20.65737 0.0739,-0.0761 2.57178,0.29205 5.55098,0.81804 28.07661,4.95761 59.92276,4.89138 87.2017,-0.18135 2.50751,-0.4663 4.63574,-0.76919 4.7295,-0.67309 0.39334,0.40365 -2.85989,14.77559 -4.67986,20.67388 l -0.85828,2.78156 -43.18526,0 -43.18542,0 -0.85027,-2.76167 z","m 333.50341,527.88068 c -0.0253,-0.99762 3.52858,-13.91335 5.20649,-18.92182 l 2.14955,-6.41625 40.18812,0 40.18812,0 2.16684,6.48568 c 1.93965,5.80564 5.43488,18.71669 5.13763,18.97794 -0.064,0.0563 -2.10125,-0.25014 -4.52725,-0.68086 -13.50125,-2.39707 -26.77521,-3.48302 -42.80198,-3.50166 -15.76709,-0.0184 -27.67107,0.89815 -41.41336,3.1884 -3.45928,0.57652 -6.29165,0.96737 -6.29416,0.86857 z","m 430.13088,623.28589 c 1.31827,-7.50741 2.54354,-17.48515 3.21987,-26.2203 0.54103,-6.98754 0.544,-28.29479 0.005,-35.45049 -0.76755,-10.18899 -2.54386,-23.48382 -4.15383,-31.08928 l -0.4467,-2.11014 1.03589,0.20818 c 6.13184,1.23231 14.3819,3.41523 21.24593,5.62155 l 4.70195,1.51135 0,40.93249 0,40.93249 -5.59331,1.80106 c -5.39099,1.73591 -18.30426,5.08834 -19.59985,5.08834 -0.54636,0 -0.60147,-0.1628 -0.41492,-1.22525 z","m 331.31217,624.58018 c -3.20385,-0.57468 -14.99399,-3.68666 -19.64892,-5.18628 l -5.79815,-1.86793 0.0833,-40.83206 0.0833,-40.83206 3.28316,-1.1107 c 5.31248,-1.79721 12.75197,-3.86823 18.41397,-5.12611 2.90473,-0.64532 5.36138,-1.17331 5.45922,-1.17331 0.0978,0 -0.0319,0.99245 -0.2883,2.20545 -0.90336,4.27352 -2.4002,14.03452 -3.04383,19.84901 -1.17113,10.57979 -1.47211,16.48355 -1.47416,28.91584 -0.003,15.9421 0.70578,25.36942 2.97772,39.62601 0.4519,2.83564 0.77383,5.26691 0.71543,5.40282 -0.0584,0.1359 -0.40169,0.1941 -0.76284,0.12932 z","m 455.70599,576.77698 c 0,-22.44572 0.11932,-40.8104 0.26516,-40.8104 0.73333,0 8.35207,3.26117 12.96751,5.5507 8.69101,4.31124 15.32833,8.95767 20.5994,14.42055 4.43553,4.59694 7.06827,8.84297 8.69491,14.02302 0.64829,2.06446 0.76313,3.10983 0.75224,6.84732 -0.012,4.11434 -0.0847,4.61911 -1.08073,7.50803 -0.58734,1.70343 -1.52224,3.90887 -2.07755,4.90099 -5.94086,10.61384 -18.6304,19.87167 -37.4254,27.30423 l -2.69554,1.06596 0,-40.8104 z","m 305.93046,632.59533 c 0,-8.40336 0.0465,-15.27884 0.10323,-15.27884 0.0568,0 1.43243,0.4606 3.05702,1.02352 4.48944,1.55564 12.97195,3.95223 18.31766,5.17543 l 4.78835,1.09558 0.24327,1.13791 c 1.7352,8.11619 2.8275,12.73536 4.02095,17.00429 l 1.43167,5.12094 -15.98108,0 -15.98107,0 0,-15.27883 z","m 425.71482,642.81155 c 1.34917,-4.73644 3.51251,-13.92766 3.96481,-16.84504 l 0.20857,-1.34517 3.64879,-0.76504 c 4.63522,-0.97196 12.06513,-3.01585 17.69325,-4.86731 l 4.37997,-1.44084 0,15.13001 0,15.13 -15.65933,0 -15.65932,0 1.42326,-4.99661 z","m 452.15641,534.85806 c -4.52197,-1.60019 -12.3675,-3.81386 -18.0615,-5.09616 -2.89991,-0.65315 -5.34267,-1.2581 -5.42831,-1.34432 -0.0856,-0.0863 -0.41984,-1.33535 -0.74262,-2.77558 -1.18977,-5.30863 -3.09179,-12.13222 -4.85213,-17.40728 -0.9944,-2.97996 -1.80804,-5.50241 -1.80804,-5.60549 0,-0.10307 7.69824,-0.18738 17.1072,-0.18738 l 17.1072,0 0,16.73288 c 0,9.20306 -0.11213,16.72149 -0.24915,16.70765 -0.13702,-0.0135 -1.51971,-0.47481 -3.07265,-1.02432 z"];
+  var ORANGE = '#ff7f27';
+  var PURPLE = '#803080';
+  var GREEN = '#00e8a2';
+  var PIECES = {
+    A: [ORANGE, null, null, null, ORANGE, ORANGE, ORANGE, ORANGE, ORANGE, null, ORANGE, ORANGE, ORANGE],
+    B: [PURPLE, PURPLE, null, null, null, null, null, PURPLE, PURPLE, PURPLE, null, null, null],
+    C: [GREEN, null, GREEN, GREEN, null, GREEN, GREEN, null, null, null, null, null, null]
+  };
+  var TARGETS = [
+    [null, PURPLE, null, null, null, null, null, null, null, PURPLE, null, null, null],
+    [GREEN, PURPLE, null, null, null, null, null, null, null, PURPLE, null, null, null],
+    [null, null, null, null, null, GREEN, GREEN, PURPLE, PURPLE, null, null, null, null]
+  ];
+  var EXAMPLES = [
+    ['A+C', 'A-B', 'A#C'],
+    ['A+C', 'A-B', 'A#C', 'A-B+C', 'A+B#C'],
+    ['A+C', 'A-B', 'A#C', 'A-B+C', 'A+(B#C)', 'A+B#C']
+  ];
+  var LIMIT = 30;
+  var level = Math.min(ClassHub.step, 2);
+  var target = TARGETS[level];
+  var answer = '';
+  var locked = false;
+
+  var playEl = document.getElementById('play');
+  var msgEl = document.getElementById('msg');
+  var inputEl = document.getElementById('input');
+  var userWrap = document.getElementById('user-wrap');
+  var targetWrap = document.getElementById('target-wrap');
+  var examplesEl = document.getElementById('examples');
+  var symbolsEl = document.getElementById('symbols');
+  var operatorsEl = document.getElementById('operators');
+  var parensEl = document.getElementById('parens');
+
+  function ns(tag) {
+    return document.createElementNS('http://www.w3.org/2000/svg', tag);
+  }
+  function empty() {
+    return REGIONS.map(function () { return null; });
+  }
+  function isSymbol(c) {
+    return c === 'A' || c === 'B' || c === 'C';
+  }
+  function isOperator(c) {
+    return c === '+' || c === '-' || c === '#';
+  }
+  function analyze(s) {
+    var depth = 0;
+    var maxLength = 0;
+    var previous = '+';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === '(') {
+        depth++;
+        if (previous === ')' || isSymbol(previous)) return null;
+      } else if (c === ')') {
+        depth--;
+        if (previous === '(' || isOperator(previous) || depth < 0) return null;
+      } else if (isSymbol(c)) {
+        if (previous === ')' || isSymbol(previous)) return null;
+      } else if (isOperator(c)) {
+        if (previous === '(' || isOperator(previous)) return null;
+      } else {
+        return null;
+      }
+      if (depth === 0 && !isOperator(c)) maxLength = i + 1;
+      previous = c;
+    }
+    return { maxLength: maxLength };
+  }
+  function combine(op, left, right) {
+    return left.map(function (x, i) {
+      var y = right[i];
+      if (op === '+') return y !== null ? y : x;
+      if (op === '-') return y !== null ? null : x;
+      return x !== null && y !== null ? x : null;
+    });
+  }
+  function evaluate(s) {
+    var pos = 0;
+    function term() {
+      if (s.charAt(pos) === '(') {
+        pos++;
+        var inner = expr();
+        pos++;
+        return inner;
+      }
+      return PIECES[s.charAt(pos++)].slice();
+    }
+    function expr() {
+      var result = term();
+      while (pos < s.length && isOperator(s.charAt(pos))) {
+        var op = s.charAt(pos++);
+        result = combine(op, result, term());
+      }
+      return result;
+    }
+    return expr();
+  }
+  function configOf(s) {
+    var info = analyze(s);
+    var prefix = info ? s.slice(0, info.maxLength) : '';
+    return prefix ? evaluate(prefix) : empty();
+  }
+  function display(s) {
+    return s.replace(/[-+#]/g, function (op) { return ' ' + op; });
+  }
+  // the original's Raphael coordinates: the shapes are centred on (381, 579)
+  function shape(size, scale) {
+    var svg = ns('svg');
+    var half = size / 2;
+    svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = size + 'px';
+    svg.style.display = 'block';
+    svg.style.margin = '0 auto';
+    var g = ns('g');
+    g.setAttribute('transform', 'translate(' + half + ' ' + half + ') scale(' + scale + ') translate(-381 -579)');
+    svg.appendChild(g);
+    var paths = REGIONS.map(function (d) {
+      var p = ns('path');
+      p.setAttribute('d', d);
+      g.appendChild(p);
+      return p;
+    });
+    return {
+      svg: svg,
+      paths: paths,
+      show: function (cfg) {
+        paths.forEach(function (p, i) {
+          p.setAttribute('fill', cfg[i] || 'none');
+          p.setAttribute('stroke', cfg[i] || 'none');
+          p.setAttribute('stroke-width', '1');
+        });
+      }
+    };
+  }
+  function paint(paths, i, colour, width) {
+    paths[i].setAttribute('stroke', colour);
+    paths[i].setAttribute('stroke-width', String(width));
+  }
+  function key(label) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ch-tile';
+    b.style.flexDirection = 'column';
+    b.textContent = label;
+    b.onclick = function () { press(label); };
+    return b;
+  }
+
+  var userShape = shape(240, 0.95);
+  var targetShape = shape(240, 0.95);
+  userWrap.appendChild(userShape.svg);
+  targetWrap.appendChild(targetShape.svg);
+  targetShape.show(target);
+
+  EXAMPLES[level].forEach(function (expr) {
+    var box = document.createElement('div');
+    box.style.width = '80px';
+    var label = document.createElement('div');
+    label.style.fontWeight = 'bold';
+    label.textContent = display(expr);
+    var s = shape(70, 0.27);
+    s.show(configOf(expr));
+    box.appendChild(label);
+    box.appendChild(s.svg);
+    examplesEl.appendChild(box);
+  });
+
+  Object.keys(PIECES).forEach(function (sym) {
+    var b = key(sym);
+    var s = shape(70, 0.27);
+    s.show(PIECES[sym]);
+    b.appendChild(s.svg);
+    symbolsEl.appendChild(b);
+  });
+  ['+', '-', '#'].forEach(function (op) {
+    operatorsEl.appendChild(key(op));
+  });
+  if (level === 2) {
+    ['(', ')'].forEach(function (p) {
+      parensEl.appendChild(key(p));
+    });
+  }
+  document.getElementById('erase').onclick = function () { press('erase'); };
+
+  function draw() {
+    userShape.show(configOf(answer));
+    inputEl.textContent = display(answer);
+    ClassHub.canCheck(answer.length > 0);
+  }
+
+  function press(k) {
+    if (locked) return;
+    msgEl.textContent = '';
+    if (k === 'erase') {
+      answer = answer.slice(0, -1);
+    } else if (answer.length < LIMIT) {
+      var next = answer + k;
+      if (analyze(next)) {
+        answer = next;
+      } else {
+        msgEl.textContent = PIECES[k]
+          ? 'You can not place a shape here, use another button.'
+          : 'You can not place any "' + k + '" at this point, use another button.';
+      }
+    }
+    draw();
+  }
+
+  ClassHub.answer(function () { return answer; });
+  ClassHub.restore(function (a) {
+    answer = typeof a === 'string' && analyze(a) ? a : '';
+    msgEl.textContent = '';
+    draw();
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    msgEl.textContent = '';
+    var full = answer;
+    var delay = Math.min(300, Math.floor(4000 / full.length));
+    for (var n = 1; n <= full.length; n++) {
+      var part = full.slice(0, n);
+      userShape.show(configOf(part));
+      inputEl.textContent = display(part);
+      ClassHub.sound('tap');
+      await ClassHub.wait(delay);
+    }
+    draw();
+    var mine = configOf(full);
+    var bad = v.marks && Array.isArray(v.marks.regions) ? v.marks.regions : [];
+    for (var i = 0; i < mine.length; i++) {
+      if (mine[i] === null) continue;
+      if (bad.indexOf(i) >= 0) paint(userShape.paths, i, ClassHub.color('bad'), 7);
+      else paint(userShape.paths, i, ClassHub.color('good'), 5);
+    }
+    if (v.right) {
+      for (var j = 0; j < target.length; j++) {
+        if (target[j] !== null) paint(targetShape.paths, j, ClassHub.color('good'), 5);
+      }
+      ClassHub.pop(playEl);
+      await ClassHub.wait(600);
+    } else {
+      ClassHub.shake(userWrap);
+      msgEl.textContent = v.message;
+    }
+    locked = false;
+  });
+  draw();
+})();
+</script>
+</body></html>

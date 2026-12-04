@@ -1,0 +1,28 @@
+{
+  "id": "2012-SK-03",
+  "year": "2012",
+  "kind": "card",
+  "title": "Animation",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-SK-03",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Alice wants to illustrate her website with an animation of a moving car. She has prepared 4 images."
+      ],
+      "question": "In what order should the images be shown to make the car look like it is moving to the right?",
+      "explain": "Only the series of images shown in the order 1, 2, 3, 4 has the car in the 3rd image further right than the car in the 2nd image, so the car appears to move right. The other series do not show this movement."
+    }
+  ],
+  "options": [
+    "1.[[2012-SK-03-1.png]]  2.[[2012-SK-03-1.png]]  3.[[2012-SK-03-1.png]]  4.[[2012-SK-03-1.png]]",
+    "1.[[2012-SK-03-1.png]]  2.[[2012-SK-03-4.png]]  3.[[2012-SK-03-2.png]]  4.[[2012-SK-03-3.png]]",
+    "1.[[2012-SK-03-4.png]]  2.[[2012-SK-03-3.png]]  3.[[2012-SK-03-2.png]]  4.[[2012-SK-03-1.png]]",
+    "1.[[2012-SK-03-1.png]]  2.[[2012-SK-03-2.png]]  3.[[2012-SK-03-3.png]]  4.[[2012-SK-03-4.png]]"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

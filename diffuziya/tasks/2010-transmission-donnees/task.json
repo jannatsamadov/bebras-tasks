@@ -1,0 +1,34 @@
+{
+  "id": "2010-transmission-donnees",
+  "year": "2010",
+  "kind": "card",
+  "title": "Data transmission",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-transmission-donnees",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Popeye the sailor has found treasure on an island in the Caribbean, and he wants to tell his friends on the mainland. Everyone knows that as soon as Popeye eats spinach, he becomes super-strong and can make huge waves on the surface of the ocean.",
+        "His friends know what these waves mean:",
+        "img:exemple1.jpg | I found the treasure.",
+        "img:exemple2.jpg | I am waiting on the island.",
+        "img:exemple3.jpg | Hurry up.",
+        "Popeye eats a huge tin of spinach and sends his friends a message by making these waves:",
+        "[[exemple3.jpg]] [[exemple3.jpg]] [[exemple1.jpg]] [[exemple2.jpg]]"
+      ],
+      "question": "What does this message mean?",
+      "explain": "Option C is the only message made of four parts. Its wave heights are also correct: low - low - medium - high."
+    }
+  ],
+  "options": [
+    "I found the treasure. I am waiting on the island.",
+    "Hurry up. I found the treasure. I am waiting on the island.",
+    "Hurry up. Hurry up. I found the treasure. I am waiting on the island.",
+    "I am waiting on the island. Hurry up."
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

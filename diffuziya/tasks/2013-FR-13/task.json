@@ -1,0 +1,45 @@
+{
+  "id": "2013-FR-13",
+  "year": "2013",
+  "kind": "page",
+  "title": "Sort by Weight",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-13",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Castor has 3 frisbees of different colours and weights. He wants to put them on his shelf from the lightest (on the left) to the heaviest (on the right).",
+        "Help Castor arrange his frisbees. To compare the weight of two frisbees, drag one onto the other. The scale will then tell you which of the two is lighter."
+      ],
+      "question": "Drag the frisbees into order, from the lightest on the left to the heaviest on the right.",
+      "explain": "The scale shows that A is lighter than B, so A goes before B. Then C is lighter than A, so C goes to the far left: C, A, B.",
+      "grader": "2013-FR-13",
+      "step": 0
+    },
+    {
+      "body": [
+        "Castor has 4 frisbees of different colours and weights. He wants to put them on his shelf from the lightest (on the left) to the heaviest (on the right).",
+        "Help Castor arrange his frisbees. To compare the weight of two frisbees, drag one onto the other. The scale will then tell you which of the two is lighter."
+      ],
+      "question": "Drag the frisbees into order, from the lightest on the left to the heaviest on the right.",
+      "explain": "B is lighter than A, so B goes first. C is heavier than A, so it goes last: B, A, C. Then D is heavier than B but lighter than A, so it goes between them: B, D, A, C.",
+      "grader": "2013-FR-13",
+      "step": 1
+    },
+    {
+      "body": [
+        "Castor has 6 frisbees of different colours and weights. He wants to put them on his shelf from the lightest (on the left) to the heaviest (on the right).",
+        "Help Castor arrange his frisbees. To compare the weight of two frisbees, drag one onto the other. The scale will then tell you which of the two is lighter."
+      ],
+      "question": "Drag the frisbees into order, from the lightest on the left to the heaviest on the right.",
+      "explain": "A, C and B are already in order, and D is lighter than A, so it goes to the far left. F is lighter than D, so it goes even further left, and E is heavier than B, so it goes last: F, D, A, C, B, E.",
+      "grader": "2013-FR-13",
+      "step": 2
+    }
+  ],
+  "height": 360,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

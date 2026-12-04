@@ -1,0 +1,31 @@
+{
+  "id": "2010-couverture-maximale",
+  "year": "2010",
+  "kind": "card",
+  "title": "Maximum Coverage",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-couverture-maximale",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Each of the two tube assemblies below is made of eight identical tubes, arranged in different ways.",
+        "img:enonce.jpg",
+        "The arrangement of the tubes cannot be changed, but each assembly can be rotated or moved as a whole.",
+        "You want to rotate and move one of the assemblies so that it covers as many consecutive tubes of the other assembly as possible."
+      ],
+      "question": "What is the maximum number of consecutive tubes that can overlap?",
+      "explain": "The longest sequence of consecutive tubes common to both assemblies is 5 tubes. You can find it by encoding each assembly as a string of turns and comparing the two strings. If you rotate the left assembly 90 degrees clockwise and move it slightly down and to the right, these five tubes overlap."
+    }
+  ],
+  "options": [
+    "3 tubes",
+    "4 tubes",
+    "5 tubes",
+    "6 tubes"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

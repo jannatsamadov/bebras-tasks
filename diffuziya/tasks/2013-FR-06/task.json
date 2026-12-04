@@ -1,0 +1,59 @@
+{
+  "id": "2013-FR-06",
+  "year": "2013",
+  "kind": "page",
+  "title": "Flower petals",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-06",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "To choose a name for the kitten she has just adopted, Julie wrote names on the petals of a flower. Then she made up the following game.",
+        "She starts by removing the petal at the very top. Then she removes every second petal, going clockwise. When she has gone all the way around, she keeps removing every second petal among the ones left, and so on, until only one petal is left on the flower.",
+        "If this game is played on a flower with five petals, this is what happens:",
+        "img:example.png",
+        "On Julie's big flower, what will be the name written on the last petal left?",
+        "To help you, you can click the petals to mark or unmark them."
+      ],
+      "question": "Click the name written on the last petal left.",
+      "explain": "Julie removes the top petal (Yuki), then every second petal going clockwise, round after round, and the last petal left is the fourth one from the top: Nino.",
+      "grader": "2013-FR-06",
+      "step": 0
+    },
+    {
+      "body": [
+        "To choose a name for the kitten she has just adopted, Julie wrote names on the petals of a flower. Then she made up the following game.",
+        "She starts by removing one petal. Then she removes every second petal, going clockwise. When she has gone all the way around, she keeps removing every second petal among the ones left, and so on, until only one petal is left on the flower.",
+        "If this game is played on a flower with five petals, this is what happens:",
+        "img:example.png",
+        "Julie played this game on her flower with 10 petals. The last petal left was the one with the name Pirate. Which name was on the first petal that Julie removed?",
+        "To help you, you can click the petals to mark or unmark them."
+      ],
+      "question": "Click the name on the first petal Julie removed.",
+      "explain": "Counting clockwise from Yuki, the petals are Nino, Calin, then Pirate: the last petal is three petals after the first one removed, so the first one was Yuki.",
+      "grader": "2013-FR-06",
+      "step": 1
+    },
+    {
+      "body": [
+        "To choose a name for the kitten she has just adopted, Julie wrote names on the petals of a flower. Then she made up the following game.",
+        "She starts by removing one petal. Then she follows the instructions below until only one petal is left on the flower:",
+        "1. Remove the next white petal.",
+        "2. Remove the previous petal.",
+        "3. Remove the previous purple petal.",
+        "4. Go back to line 1.",
+        "The first petal that Julie removed is the one with the name Yuki. What will be the name written on the last petal left?",
+        "To help you, you can click the petals to mark or unmark them."
+      ],
+      "question": "Click the name written on the last petal left.",
+      "explain": "After Yuki, the instructions remove Bijou, Pirate, Demon, Calin, Tigris, Nino, Perle and Fripon in turn, so the last petal left is Mini.",
+      "grader": "2013-FR-06",
+      "step": 2
+    }
+  ],
+  "height": 470,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

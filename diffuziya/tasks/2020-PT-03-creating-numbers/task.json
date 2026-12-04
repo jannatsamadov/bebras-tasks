@@ -1,0 +1,46 @@
+{
+  "id": "2020-PT-03-creating-numbers",
+  "year": "2020",
+  "kind": "page",
+  "title": "Flipper",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-PT-03-creating-numbers",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Click on one of the two arrows at the top of the flipper, to launch each ball.",
+        "Your goal is to create the largest possible number."
+      ],
+      "question": "Launch the balls to make the largest number.",
+      "explain": "Launch 1 and 4 to the left, 2 and 0 to the right, and 5 to the left: the bottom row reads 5 4 1 2 0, which makes 54120.",
+      "grader": "2020-PT-03-creating-numbers",
+      "step": 0
+    },
+    {
+      "body": [
+        "Click on one of the two arrows at the top of the flipper, to launch each ball.",
+        "Your goal is to create the largest possible number."
+      ],
+      "question": "Launch the balls to make the largest number.",
+      "explain": "The balls with 1, 2, 2, 3 and 3 go to the left end and the 0, 0, 2, 1 and 2 go to the right end, so the bottom row reads 3322100212.",
+      "grader": "2020-PT-03-creating-numbers",
+      "step": 1
+    },
+    {
+      "body": [
+        "Click on one of the three arrows at the top of the flipper, to launch each ball.",
+        "Using the middle arrow, you will need to place exactly 3 balls in the center hole.",
+        "Your goal is to create the largest possible 12 digits number."
+      ],
+      "question": "Put 3 balls in the hole and make the largest 12-digit number.",
+      "explain": "Put the 3 (2nd ball), the 2 (4th ball) and the 1 (7th ball) in the hole; the other 12 balls make the bottom row 555544204132.",
+      "grader": "2020-PT-03-creating-numbers",
+      "step": 2
+    }
+  ],
+  "height": 600,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

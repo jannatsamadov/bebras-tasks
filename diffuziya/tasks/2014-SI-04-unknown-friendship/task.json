@@ -1,0 +1,48 @@
+{
+  "id": "2014-SI-04-unknown-friendship",
+  "year": "2014",
+  "kind": "page",
+  "title": "The Friends",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SI-04-unknown-friendship",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A Beaver entered in a new class. He quickly spotted who is a friend with whom:",
+        "To see more clearly, Beaver drew the diagram below, Where each rectangle represents a friend and each line connects two friends. However, he forgot to write the names of the people in the rectangles. Can help him?",
+        "Drag the names to the corresponding rectangles."
+      ],
+      "question": "Drag each name to its rectangle.",
+      "explain": "Julie has only 1 friend (Marc), and Bob has 4 (Marc, Léa, Paul and Anna), so Julie goes in the rectangle with one line and Bob in the one with four lines.",
+      "grader": "2014-SI-04-unknown-friendship",
+      "step": 0
+    },
+    {
+      "body": [
+        "A Beaver entered in a new class. He quickly spotted who is a friend with whom:",
+        "To see more clearly, Beaver drew the diagram below, Where each rectangle represents a friend and each line connects two friends. However, he forgot to write the names of the people in the rectangles. Can help him?",
+        "Drag the names to the corresponding rectangles."
+      ],
+      "question": "Drag each name to its rectangle.",
+      "explain": "Théo has only 1 friend (Yann), and Julie has 4 (Yann, Noé, Éva and Sam), so Théo goes in the rectangle with one line and Julie in the one with four lines.",
+      "grader": "2014-SI-04-unknown-friendship",
+      "step": 1
+    },
+    {
+      "body": [
+        "A Beaver entered in a new class. He quickly spotted who is a friend with whom:",
+        "To see more clearly, Beaver drew the diagram below, Where each rectangle represents a friend and each line connects two friends. However, he forgot to write the names of the people in the rectangles. Can help him?",
+        "Drag the names to the corresponding rectangles."
+      ],
+      "question": "Drag each name to its rectangle.",
+      "explain": "Théo is the only one with 5 friends (Mehdi, Anna, Léa, Sam and Bob), so he goes in the rectangle with five lines.",
+      "grader": "2014-SI-04-unknown-friendship",
+      "step": 2
+    }
+  ],
+  "height": 700,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

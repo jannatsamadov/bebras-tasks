@@ -1,0 +1,54 @@
+{
+  "id": "2012-AT-04",
+  "year": "2012",
+  "kind": "page",
+  "title": "Pixelated image",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-AT-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Castor wants to draw a fish on his computer.",
+        "img:fish.png",
+        "However, his computer is quite old and can only save a small number of \"pixels\" (the tiny squares that make up a digital image).",
+        "Help Castor create his image. To do this, blacken every cell of the grid that contains a piece of the fish's black line. The other cells must stay white."
+      ],
+      "question": "Click the cells that contain the fish's black line to blacken them.",
+      "explain": "The fish's black line runs through 37 of the 60 cells (12 columns, 5 rows), so those 37 are blackened and the other 23 stay white.",
+      "grader": "2012-AT-04",
+      "step": 0
+    },
+    {
+      "body": [
+        "Castor wants to draw a fish on his computer.",
+        "img:fish.png",
+        "However, his computer is quite old and can only save a small number of \"pixels\" (the tiny squares that make up a digital image).",
+        "Help Castor create his image. To do this, blacken every cell of the grid that contains a piece of the fish's black line. The other cells must stay white."
+      ],
+      "question": "Click the cells that contain the fish's black line to blacken them.",
+      "explain": "The fish is drawn bigger on this grid: its black line runs through 91 of the 240 cells (24 columns, 10 rows), and only those are blackened.",
+      "grader": "2012-AT-04",
+      "step": 1
+    },
+    {
+      "body": [
+        "Castor wants to draw a fish on his computer.",
+        "img:fish.png",
+        "However, his computer is quite old and can only save a small number of \"pixels\" (the tiny squares that make up a digital image).",
+        "Help Castor create his image. To do this, fill in the cells that contain a piece of the drawing using the following rules:",
+        "If more than 2 thirds of the cell is blue, colour it black.",
+        "If more than a third but less than 2 thirds of the cell is blue, colour it grey.",
+        "The other cells must stay white."
+      ],
+      "question": "Click a cell to change it: white, grey, black, white.",
+      "explain": "A cell that is more than 2 thirds blue is black (86 cells), a cell that is between a third and 2 thirds blue is grey (25 cells), and the other 189 cells stay white.",
+      "grader": "2012-AT-04",
+      "step": 2
+    }
+  ],
+  "height": 500,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

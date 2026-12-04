@@ -1,0 +1,32 @@
+{
+  "id": "2011-AT-14",
+  "year": "2011",
+  "kind": "card",
+  "title": "Password",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-AT-14",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "To use the computers at his school, Beaver has to make up a password for his user account. He can use lowercase letters without accents, uppercase letters and the digits 0 to 9. His password will also only be accepted if it follows the rule shown in the diagram below.",
+        "img:2011-AT-14.jpg",
+        "Here is how to read the diagram: start at the arrow \"START\", then follow any path to the arrow \"ARRIVAL\". Each time you cross an arrow, add a lowercase letter if the arrow is labelled \"a-z\", an uppercase letter if it is labelled \"A-Z\", or a digit if it is labelled \"0-9\".",
+        "For example, the password \"Castor2m\" follows the rule. From the start, you get \"C\" by crossing the \"A-Z\" arrow that points up and to the right. Then you get \"a\", \"s\", \"t\", \"o\" and \"r\" by going around the \"a-z\" loop 5 times. Then you get \"2\" by crossing the vertical \"0-9\" arrow. Finally, you get \"m\" by crossing the \"a-z\" arrow that points to the arrival.",
+        "Beaver can't decide between 4 passwords. But one of them does NOT follow the rule shown in the diagram."
+      ],
+      "question": "Which one?",
+      "explain": "The diagram shows that \"bENNOZzz\" cannot be built, because the final lowercase \"z\" cannot be added after the uppercase letters. The other three passwords can all be built by following the diagram from start to arrival."
+    }
+  ],
+  "options": [
+    "123aNNa",
+    "Peter3ABCd",
+    "2010Castor4EVEr",
+    "bENNOZzz"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

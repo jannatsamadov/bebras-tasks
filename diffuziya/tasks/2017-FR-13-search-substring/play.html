@@ -1,0 +1,332 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2017/2017-FR-13-search-substring (Arthur Charguéraud, Mathias Hiron, Nir Lavee, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-13-search-substring -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+.wd{display:flex;align-items:center;justify-content:flex-start;width:100%;height:36px;min-height:0;min-width:0;margin:2px 0;padding:0 10px;font-size:15px;font-weight:700;text-align:left}
+.wd.sel{border-color:var(--ch-primary);background:var(--ch-primary-soft)}
+.wd.c-found{background:var(--ch-warn);border-color:var(--ch-warn);color:#fff}
+.wd.c-miss{background:var(--ch-bad);border-color:var(--ch-bad);color:#fff}
+.wd.c-good{background:var(--ch-good);border-color:var(--ch-good);color:#fff}
+</style></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div class="ch-prompt" style="margin:0">Here is the poem:</div>
+  <div class="ch-row" style="align-items:flex-start;gap:12px">
+    <div id="words" style="width:232px"></div>
+    <svg id="bars" width="216" height="0" style="flex:none"></svg>
+    <div class="ch-card" style="width:230px;padding:0.75rem;display:flex;flex-direction:column;gap:8px">
+      <div style="font-weight:900">Search tool in the library</div>
+      <div id="feedback" style="min-height:120px;font-size:15px"></div>
+      <div id="history" style="font-weight:800"></div>
+      <button id="hideSearches" class="ch-btn ghost sm" type="button">Hide searches</button>
+      <div id="restartBox" style="display:none;background:var(--ch-bad-soft);color:var(--ch-bad-text);border-radius:12px;padding:8px;font-size:14px">
+        If you start again, the library will change.
+        <div><button id="restart" class="ch-btn bad sm" type="button" style="margin-top:6px">Start again</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+'use strict';
+var step = Math.min(2, ClassHub.step || 0);
+var N = [6, 8, 12][step];
+var EASY = step === 0;
+var HARD = step === 2;
+var BASE = ['Excellent swimmer', 'And a good builder', 'Thanks to my teeth', 'Wonderful tools', 'I cut without a worry'];
+var TAIL = HARD
+  ? ['The trees that I choose', 'In the middle of the river', 'And I am very proud of it', 'I have built a shelter', 'For all my little ones', 'So they are not afraid', 'Far from predators']
+  : ['The trees for my shelter', 'In the middle of the river', 'And I am very proud of it'];
+var LINES = BASE.concat(TAIL).slice(0, N);
+var ROW = 40;
+var COLS = 18;
+
+var seed = Math.floor(Math.random() * 1000000);
+var searches = [];
+var vals = [];
+var firstVisible = 0;
+var shown = 0;
+var sel = { i1: null, i2: null };
+var paint = -1;
+var badIdx = -1;
+var goodAll = false;
+var locked = false;
+
+var wordsEl = document.getElementById('words');
+var barsEl = document.getElementById('bars');
+var feedEl = document.getElementById('feedback');
+var histEl = document.getElementById('history');
+var msgEl = document.getElementById('msg');
+var hideBtn = document.getElementById('hideSearches');
+var restartBox = document.getElementById('restartBox');
+var restartBtn = document.getElementById('restart');
+var playEl = document.getElementById('play');
+
+function ns(tag) { return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+
+function library(list) {
+  var n = N;
+  var T = [];
+  for (var r = 0; r < n; r++) {
+    T.push([]);
+    for (var c = 0; c < n; c++) T[r].push(null);
+  }
+  var minLen = EASY ? 3 : 2;
+  var maxLen = EASY ? 3 : n;
+  for (var col = 0; col < n; col++) {
+    for (var row = 0; row <= col; row++) {
+      var len0 = col - row + 1;
+      if (len0 < minLen) T[row][col] = 1;
+      if (len0 > maxLen) T[row][col] = 0;
+    }
+  }
+  var a32 = seed >>> 0;
+  function rnd() {
+    a32 = (a32 + 0x6d2b79f5) >>> 0;
+    var t = a32;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function visit(r0, c0, down, left, fn) {
+    var y0 = down ? r0 : 0;
+    var y1 = down ? n - 1 : r0;
+    var x0 = left ? 0 : c0;
+    var x1 = left ? c0 : n - 1;
+    for (var y = y0; y <= y1; y++) {
+      for (var x = Math.max(x0, y); x <= x1; x++) fn(y, x);
+    }
+  }
+  function nulls(r0, c0, down, left, limit) {
+    var k = 0;
+    visit(r0, c0, down, left, function (y, x) {
+      if (T[y][x] === null && x - y + 1 > limit) k++;
+    });
+    return k;
+  }
+  var best = 0;
+  function proc(row, col) {
+    if (T[row][col] !== null) return T[row][col];
+    var allWinners = nulls(0, 0, true, false, best);
+    var rem0 = allWinners - nulls(row, col, false, false, best);
+    var rem1 = nulls(0, 0, true, false, col - row + 1);
+    var v;
+    if (rem0 > rem1) v = 0;
+    else if (rem0 < rem1 || rem0 === 0) v = 1;
+    else v = Math.floor(rnd() * 2);
+    if (v === 0) {
+      visit(row, col, false, false, function (y, x) { T[y][x] = 0; });
+    } else {
+      best = Math.max(best, col - row + 1);
+      visit(row, col, true, true, function (y, x) { T[y][x] = 1; });
+    }
+    return v;
+  }
+  return list.map(function (q) { return proc(q[0], q[1]); });
+}
+
+function hidden(i, upto) {
+  var q = searches[i];
+  if (EASY && q[1] - q[0] + 1 !== 3) return true;
+  for (var j = i + 1; j < upto; j++) {
+    if (searches[j][0] === q[0] && searches[j][1] === q[1]) return true;
+  }
+  return false;
+}
+
+function countVisible(upto) {
+  var k = 0;
+  for (var i = 0; i < upto; i++) if (!hidden(i, upto)) k++;
+  return k;
+}
+
+function clearVerdict() {
+  badIdx = -1;
+  goodAll = false;
+  msgEl.style.color = 'var(--ch-bad)';
+  msgEl.textContent = '';
+}
+
+function covers(q, i) {
+  return i >= q[0] && i <= q[1];
+}
+
+function resultText(i) {
+  var q = searches[i];
+  var t;
+  if (vals[i] !== 1) t = 'Result: NO. This piece is in no book in the library.';
+  else if (EASY && q[1] - q[0] + 1 !== 3) t = 'This piece is in a book, but it does not have 3 lines.';
+  else t = 'Result: YES. This piece is in a book.';
+  return t + ' Try another search.';
+}
+
+function render() {
+  if (wordsEl.children.length !== N) {
+    wordsEl.innerHTML = '';
+    for (var w = 0; w < N; w++) {
+      var tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'wd ch-tile';
+      tile.textContent = LINES[w];
+      tile.dataset.i = w;
+      tile.addEventListener('click', onWord);
+      wordsEl.appendChild(tile);
+    }
+  }
+  for (var i = 0; i < N; i++) {
+    var cls = 'wd ch-tile';
+    if (sel.i1 === i && sel.i2 === null) cls += ' sel';
+    if (goodAll) {
+      for (var k = 0; k < shown; k++) {
+        if (vals[k] === 1 && !hidden(k, shown) && covers(searches[k], i)) cls += ' c-good';
+      }
+    } else if (paint >= 0 && paint < shown && covers(searches[paint], i)) {
+      cls += vals[paint] === 1 ? ' c-found' : ' c-miss';
+    }
+    if (badIdx >= 0 && covers(searches[badIdx], i)) cls = cls.replace(/ c-\w+/g, '') + ' c-miss';
+    wordsEl.children[i].className = cls;
+  }
+
+  var from = Math.max(firstVisible, shown - COLS);
+  var cols = [];
+  for (var s = from; s < shown; s++) {
+    if (!hidden(s, shown)) cols.push(s);
+  }
+  barsEl.setAttribute('height', N * ROW);
+  barsEl.innerHTML = '';
+  cols.forEach(function (idx, col) {
+    var q = searches[idx];
+    var x = 4 + col * 12;
+    var y = q[0] * ROW + 4;
+    var h = (q[1] - q[0] + 1) * ROW - 8;
+    var p = ns('path');
+    p.setAttribute('d', 'M' + (x + 8) + ' ' + y + ' L' + x + ' ' + y + ' L' + x + ' ' + (y + h) + ' L' + (x + 8) + ' ' + (y + h));
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke-width', 3);
+    var found = vals[idx] === 1;
+    var colour = goodAll ? 'good' : idx === badIdx ? 'bad' : found ? 'warn' : 'bad';
+    p.setAttribute('stroke', ClassHub.color(colour));
+    if (!found && !goodAll) p.setAttribute('stroke-dasharray', '4 3');
+    barsEl.appendChild(p);
+  });
+
+  if (paint >= 0 && (sel.i2 !== null || locked)) feedEl.textContent = resultText(paint);
+  else if (sel.i1 === null) feedEl.textContent = 'Click the first line of the piece to search for.';
+  else feedEl.textContent = 'Now click the last line of the piece to search for.';
+
+  histEl.textContent = HARD ? 'Number of tries: ' + countVisible(shown) : '';
+  hideBtn.style.display = HARD ? 'none' : '';
+  restartBox.style.display = HARD ? '' : 'none';
+  ClassHub.canCheck(searches.length > 0);
+}
+
+function onWord() {
+  if (locked) return;
+  var i = parseInt(this.dataset.i, 10);
+  clearVerdict();
+  if (sel.i1 === null || sel.i2 !== null) {
+    sel = { i1: i, i2: null };
+    paint = -1;
+    ClassHub.sound('pick');
+  } else {
+    searches.push([Math.min(sel.i1, i), Math.max(sel.i1, i)]);
+    sel.i2 = i;
+    paint = searches.length - 1;
+    vals = library(searches);
+    ClassHub.sound('place');
+  }
+  shown = searches.length;
+  render();
+}
+
+playEl.addEventListener('click', function (e) {
+  if (locked) return;
+  if (e.target.closest('.wd') || e.target.closest('button')) return;
+  if (sel.i1 === null && paint < 0) return;
+  sel = { i1: null, i2: null };
+  paint = -1;
+  clearVerdict();
+  render();
+});
+
+hideBtn.addEventListener('click', function () {
+  if (locked) return;
+  firstVisible = searches.length;
+  render();
+});
+
+restartBtn.addEventListener('click', function () {
+  if (locked) return;
+  seed = Math.floor(Math.random() * 1000000);
+  searches = [];
+  vals = [];
+  sel = { i1: null, i2: null };
+  paint = -1;
+  firstVisible = 0;
+  shown = 0;
+  clearVerdict();
+  render();
+});
+ClassHub.answer(function () {
+  return { seed: seed, searches: searches.map(function (q) { return [q[0], q[1]]; }) };
+});
+
+ClassHub.restore(function (ans) {
+  if (!ans || typeof ans !== 'object' || Math.floor(ans.seed) !== ans.seed || !Array.isArray(ans.searches)) return;
+  seed = ans.seed;
+  searches = ans.searches
+    .filter(function (q) { return Array.isArray(q) && q.length === 2 && q[0] >= 0 && q[0] <= q[1] && q[1] < N; })
+    .map(function (q) { return [q[0], q[1]]; });
+  vals = library(searches);
+  shown = searches.length;
+  firstVisible = 0;
+  sel = { i1: null, i2: null };
+  paint = searches.length - 1;
+  clearVerdict();
+  render();
+});
+
+ClassHub.onVerdict(async function (v) {
+  locked = true;
+  clearVerdict();
+  sel = { i1: null, i2: null };
+  var total = searches.length;
+  var delay = Math.max(60, Math.min(350, Math.floor(4000 / Math.max(1, total))));
+  for (var i = 0; i < total; i++) {
+    shown = i + 1;
+    paint = i;
+    render();
+    ClassHub.sound('tap');
+    await ClassHub.wait(delay);
+  }
+  var idx = -1;
+  if (!v.right && v.marks && v.marks.piece) {
+    for (var k = 0; k < total && idx < 0; k++) {
+      if (searches[k][0] === v.marks.piece[0] && searches[k][1] === v.marks.piece[1]) idx = k;
+    }
+  }
+  paint = total - 1;
+  goodAll = !!v.right;
+  badIdx = idx;
+  locked = false;
+  render();
+  if (v.right && v.score === 1) {
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+  } else if (v.right) {
+    msgEl.style.color = 'var(--ch-warn)';
+    msgEl.textContent = v.message;
+  } else {
+    if (idx >= 0) ClassHub.shake(wordsEl.children[v.marks.piece[0]]);
+    msgEl.textContent = v.message;
+  }
+});
+
+render();
+})();
+</script>
+</body></html>

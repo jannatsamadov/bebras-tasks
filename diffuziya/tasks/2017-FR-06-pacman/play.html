@@ -1,0 +1,282 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2017/2017-FR-06-pacman (Arthur Charguéraud, Mathias Hiron, Nir Lavee, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-06-pacman -->
+<!-- ai: model=claude-haiku-5-5; client=port.mjs; at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="board" style="display:block"></svg>
+  <div class="ch-row" style="gap:8px">
+    <button class="ch-btn ghost sm" id="undo" type="button">Undo</button>
+    <button class="ch-btn ghost sm" id="restart" type="button">Restart</button>
+  </div>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;color:var(--ch-bad)"></div>
+</div>
+<script>
+(function(){
+  // Grids from task.js: I = Beaver start, T = target, X = blocked, 1 and 2 = ghosts.
+  var GRIDS = [
+    ["I......", "..XXX..", "..X....", "..XXX..", ".......", ".....XX", ".....1T"],
+    ["IX......", "...X.X..", "...X.X.X", ".XXX....", "...X....", "...XXX..", "XX.X....", "...X..XX", "......1T"],
+    ["I.........X.2", "....X........", "....X.X......", "....X.X....X.", ".XXXX.XXX..X.", ".............", "..X...XXXX...", "..X...X......", "..X...X......", "..XXX.X...X..", "..X...X..XX..", ".............", ".........X.1T"]
+  ];
+  var BEAVER_DIRS = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+  var GHOST_DIRS = [[0, 1], [-1, 0], [0, -1], [1, 0], [-1, 1], [-1, -1], [1, 1], [1, -1]];
+  var PAPER = 500, PAD = 5, GRID_SIZE = 490;
+  var NS = "http://www.w3.org/2000/svg";
+
+  var step = (typeof ClassHub.step === "number" && ClassHub.step >= 0 && ClassHub.step <= 2) ? ClassHub.step : 0;
+  var G = GRIDS[step];
+  var ROWS = G.length, COLS = G[0].length;
+  var CW = GRID_SIZE / COLS, CH = GRID_SIZE / ROWS;
+
+  // Image sizes as in task.js: scaled down to fit inside a cell.
+  function imgScale(w, h) {
+    return Math.min(Math.min(1, (CW - 8) / w), Math.min(1, (CH - 8) / h));
+  }
+  var bS = imgScale(75, 67), BW = bS * 75, BH = bS * 67;
+  var gS = imgScale(37, 38), GW_IMG = gS * 37, GH_IMG = gS * 38;
+  var tS = imgScale(40, 40), TR = tS * 20;
+
+  var START = null, TARGET = null, GHOST0 = [];
+  for (var r0 = 0; r0 < ROWS; r0++) {
+    for (var c0 = 0; c0 < COLS; c0++) {
+      var ch = G[r0].charAt(c0);
+      if (ch === "I") { START = {r: r0, c: c0}; }
+      else if (ch === "T") { TARGET = {r: r0, c: c0}; }
+      else if (ch >= "1" && ch <= "9") { GHOST0.push({id: ch, r: r0, c: c0}); }
+    }
+  }
+  GHOST0.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+
+  function free(row, col) {
+    return row >= 0 && row < ROWS && col >= 0 && col < COLS && G[row].charAt(col) !== "X";
+  }
+  function dist(a, b) {
+    var dr = a.r - b.r, dc = a.c - b.c;
+    return dr * dr + dc * dc;
+  }
+  function nearest(src, tgt, dirs) {
+    var best = dist(src, tgt), pos = null;
+    for (var i = 0; i < dirs.length; i++) {
+      var p = {r: src.r + dirs[i][0], c: src.c + dirs[i][1]};
+      if (!free(p.r, p.c)) { continue; }
+      var d = dist(p, tgt);
+      if (d <= best) { best = d; pos = p; }
+    }
+    return pos;
+  }
+  function same(a, b) { return a.r === b.r && a.c === b.c; }
+
+  // State of the game, the same rules as the grader.
+  function fresh() {
+    return {
+      b: {r: START.r, c: START.c}, prev: null, lives: 1, outcome: null,
+      gs: GHOST0.map(function (g) { return {id: g.id, r: g.r, c: g.c}; })
+    };
+  }
+  function checkOutcome(st) {
+    if (same(st.b, TARGET)) { st.outcome = "win"; }
+    else if (st.lives <= 0) { st.lives = 0; st.outcome = "lose"; }
+  }
+  // One click on cell m. Returns true when the Beaver moved (the click counts).
+  function applyMove(st, m) {
+    if (st.outcome !== null) { return false; }
+    var next = nearest(st.b, m, BEAVER_DIRS);
+    if (!next) { return false; }
+    st.prev = {r: st.b.r, c: st.b.c};
+    st.b = next;
+    var lost = 0;
+    for (var g0 = 0; g0 < st.gs.length; g0++) {
+      if (same(st.gs[g0], st.b)) { lost++; }
+    }
+    if (lost > 0) { st.lives = Math.max(0, st.lives - lost); }
+    checkOutcome(st);
+    if (st.outcome !== null) { return true; }
+    for (var g1 = 0; g1 < st.gs.length && st.outcome === null; g1++) {
+      var gh = st.gs[g1];
+      var old = {r: gh.r, c: gh.c};
+      var to = same(gh, st.b) ? st.prev : nearest(gh, st.b, GHOST_DIRS);
+      if (!to) { continue; }
+      gh.r = to.r;
+      gh.c = to.c;
+      if (same(gh, st.b)) {
+        st.lives--;
+        checkOutcome(st);
+        if (st.outcome === null) { gh.r = old.r; gh.c = old.c; }
+      }
+    }
+    return true;
+  }
+  function replay(list) {
+    var st = fresh();
+    for (var i = 0; i < list.length; i++) {
+      applyMove(st, {r: list[i][0], c: list[i][1]});
+    }
+    return st;
+  }
+  function isCell(r, c) {
+    return typeof r === "number" && typeof c === "number" && Math.floor(r) === r && Math.floor(c) === c && free(r, c);
+  }
+  function cellCenter(r, c) {
+    return {x: PAD + c * CW + CW / 2, y: PAD + r * CH + CH / 2};
+  }
+
+  var svg = document.getElementById("board");
+  var msgEl = document.getElementById("msg");
+  var undoBtn = document.getElementById("undo");
+  var restartBtn = document.getElementById("restart");
+  var answer = [];
+  var locked = false;
+  var view = {};
+
+  function el(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) { e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+
+  // view: {good: true} green board, {bad: [r, c]} red cell (where the Beaver is caught).
+  function draw(st, v) {
+    v = v || {};
+    svg.innerHTML = "";
+    svg.setAttribute("viewBox", "0 0 " + PAPER + " " + PAPER);
+    svg.setAttribute("width", "100%");
+    svg.style.maxWidth = PAPER + "px";
+    svg.appendChild(el("rect", {x: PAD, y: PAD, width: GRID_SIZE, height: GRID_SIZE, fill: ClassHub.color("soft")}));
+    var lineColor = v.good ? ClassHub.color("good") : ClassHub.color("line");
+    var lineWidth = v.good ? 2 : 1;
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var x = PAD + c * CW, y = PAD + r * CH;
+        if (G[r].charAt(c) === "X") {
+          svg.appendChild(el("rect", {x: x + 1, y: y + 1, width: CW - 2, height: CH - 2, fill: ClassHub.color("muted")}));
+        } else {
+          svg.appendChild(el("rect", {x: x, y: y, width: CW, height: CH, fill: "none", stroke: lineColor, "stroke-width": lineWidth}));
+        }
+      }
+    }
+    var tc = cellCenter(TARGET.r, TARGET.c);
+    svg.appendChild(el("circle", {cx: tc.x, cy: tc.y, r: TR, fill: ClassHub.color("warn")}));
+    var bc = cellCenter(st.b.r, st.b.c);
+    svg.appendChild(el("image", {href: "castor.png", x: bc.x - BW / 2, y: bc.y - BH / 2, width: BW, height: BH}));
+    for (var i = 0; i < st.gs.length; i++) {
+      var gc = cellCenter(st.gs[i].r, st.gs[i].c);
+      svg.appendChild(el("image", {href: "ghost" + st.gs[i].id + ".png", x: gc.x - GW_IMG / 2, y: gc.y - GH_IMG / 2, width: GW_IMG, height: GH_IMG}));
+    }
+    if (v.bad) {
+      svg.appendChild(el("rect", {x: PAD + v.bad[1] * CW + 1, y: PAD + v.bad[0] * CH + 1, width: CW - 2, height: CH - 2,
+        fill: "none", stroke: ClassHub.color("bad"), "stroke-width": 5}));
+    }
+    // Clicks: one transparent cell per free square, on top of the drawing.
+    for (var rr = 0; rr < ROWS; rr++) {
+      for (var cc = 0; cc < COLS; cc++) {
+        if (!free(rr, cc)) { continue; }
+        var hit = el("rect", {x: PAD + cc * CW, y: PAD + rr * CH, width: CW, height: CH, fill: "transparent"});
+        hit.style.cursor = "pointer";
+        hit.addEventListener("click", makeClick(rr, cc));
+        svg.appendChild(hit);
+      }
+    }
+  }
+  function makeClick(r, c) {
+    return function () { onCell(r, c); };
+  }
+
+  function refresh() {
+    draw(replay(answer), view);
+    ClassHub.canCheck(answer.length > 0);
+    undoBtn.disabled = answer.length === 0;
+  }
+  function clearView() {
+    view = {};
+    msgEl.textContent = "";
+  }
+  function showMsg(text, kind) {
+    msgEl.style.color = kind === "warn" ? "var(--ch-warn)" : "var(--ch-bad)";
+    msgEl.textContent = text;
+  }
+
+  function onCell(r, c) {
+    if (locked) { return; }
+    var st = replay(answer);
+    if (st.outcome !== null || !free(r, c)) { return; }
+    clearView();
+    if (applyMove(st, {r: r, c: c})) {
+      answer.push([r, c]);
+      ClassHub.sound("place");
+    }
+    refresh();
+  }
+
+  undoBtn.addEventListener("click", function () {
+    if (locked || answer.length === 0) { return; }
+    answer.pop();
+    clearView();
+    refresh();
+  });
+  restartBtn.addEventListener("click", function () {
+    if (locked) { return; }
+    answer = [];
+    clearView();
+    refresh();
+  });
+
+  ClassHub.answer(function () {
+    return answer.map(function (m) { return [m[0], m[1]]; });
+  });
+  ClassHub.restore(function (ans) {
+    answer = [];
+    if (Array.isArray(ans)) {
+      ans.forEach(function (m) {
+        if (Array.isArray(m) && m.length === 2 && isCell(m[0], m[1])) { answer.push([m[0], m[1]]); }
+      });
+    }
+    clearView();
+    refresh();
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    clearView();
+    var n = answer.length;
+    var pause = Math.max(60, Math.min(400, Math.round(4000 / Math.max(1, n))));
+    var caughtAt = (v.marks && typeof v.marks.move === "number") ? v.marks.move : -1;
+    var st = fresh();
+    draw(st, {});
+    for (var i = 0; i < answer.length && st.outcome === null; i++) {
+      applyMove(st, {r: answer[i][0], c: answer[i][1]});
+      draw(st, {});
+      await ClassHub.wait(pause);
+      if (i === caughtAt) { break; }
+    }
+    if (v.right) {
+      draw(st, {good: true});
+      if (v.score >= 1) {
+        await ClassHub.wait(600);
+        ClassHub.pop(document.getElementById("play"));
+      } else {
+        showMsg(v.message, "warn");
+      }
+    } else {
+      if (v.marks && v.marks.cell) {
+        for (var k = 0; k < 2; k++) {
+          draw(st, {bad: v.marks.cell});
+          await ClassHub.wait(180);
+          draw(st, {});
+          await ClassHub.wait(120);
+        }
+        draw(st, {bad: v.marks.cell});
+      } else {
+        draw(st, {});
+      }
+      showMsg(v.message, "bad");
+    }
+    locked = false;
+  });
+
+  refresh();
+})();
+</script>
+</body></html>

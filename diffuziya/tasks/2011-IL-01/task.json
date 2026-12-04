@@ -1,0 +1,30 @@
+{
+  "id": "2011-IL-01",
+  "year": "2011",
+  "kind": "card",
+  "title": "Balance",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-IL-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "We know that:",
+        "img:2011-IL-01_A.png",
+        "img:2011-IL-01_B.png"
+      ],
+      "question": "Which of these statements is true?",
+      "explain": "The balances show that the beaver is heavier than the computer and the phone is heavier than the beaver. So the true statement is the one where both comparisons say \"heavier\"."
+    }
+  ],
+  "options": [
+    "[[2011-IL-01_beaver.png]] is heavier than [[2011-IL-01_computer.png]] AND [[2011-IL-01_phone.png]] is heavier than [[2011-IL-01_beaver.png]]",
+    "[[2011-IL-01_beaver.png]] is heavier than [[2011-IL-01_computer.png]] AND [[2011-IL-01_phone.png]] is lighter than [[2011-IL-01_beaver.png]]",
+    "[[2011-IL-01_beaver.png]] is lighter than [[2011-IL-01_computer.png]] AND [[2011-IL-01_phone.png]] is heavier than [[2011-IL-01_beaver.png]]",
+    "[[2011-IL-01_beaver.png]] is lighter than [[2011-IL-01_computer.png]] AND [[2011-IL-01_phone.png]] is lighter than [[2011-IL-01_beaver.png]]"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

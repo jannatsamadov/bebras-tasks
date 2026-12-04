@@ -1,0 +1,45 @@
+{
+  "id": "2020-CH-07-trade",
+  "year": "2020",
+  "kind": "page",
+  "title": "Trade",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-CH-07-trade",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Each of the Beavers below is willing to make a trade. They will accept the item drawn on their sign, and give in exchange the item they hold in their left hand.",
+        "Drag the beavers here, to form a sequence of Beavers, so that when visiting them in that order starting with a carrot, you will end up with a gem."
+      ],
+      "question": "Drag the beavers into the grey area, in order.",
+      "explain": "The carrot goes to a fish, the fish to a leaf, the leaf to a cake, the cake to an icecream and the icecream to a gem: five beavers, in this order.",
+      "grader": "2020-CH-07-trade",
+      "step": 0
+    },
+    {
+      "body": [
+        "Each of the Beavers below is willing to make a trade. They will accept the item drawn on their sign, and give in exchange the item they hold in their left hand.",
+        "Drag the beavers here, to form a sequence of Beavers, so that when visiting them in that order starting with a carrot, you will end up with an apple."
+      ],
+      "question": "Drag the beavers into the grey area, in order.",
+      "explain": "A carrot gives an icecream, the icecream gives a gem and the gem gives an apple: these three beavers, in this order, do it.",
+      "grader": "2020-CH-07-trade",
+      "step": 1
+    },
+    {
+      "body": [
+        "Each of the Beavers below is willing to make a trade. They will accept the item drawn on their sign, and give in exchange the item they hold in their left hand.",
+        "Drag as few Beavers below, so that no matter what item you are initially given, you will be able to trade it for an apple, trading only with these Beavers."
+      ],
+      "question": "Make a small team, press My team is ready, then drag a trade into the grey area.",
+      "explain": "An apple comes only from a gem and a gem only from a carrot, so every item except the gem must reach a carrot first; these seven beavers do that, and no team of six can.",
+      "grader": "2020-CH-07-trade",
+      "step": 2
+    }
+  ],
+  "height": 620,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

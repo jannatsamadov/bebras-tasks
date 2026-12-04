@@ -1,0 +1,48 @@
+{
+  "id": "2013-FR-12",
+  "year": "2013",
+  "kind": "page",
+  "title": "Choosing the Guests",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-12",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Julie wants to organize a small party with as many people as possible who don't know each other.",
+        "On the diagram, each person is shown as a circle, and people who know each other are joined by a line.",
+        "Help Julie choose as many people as possible who don't know each other, by clicking the circles to select or deselect them."
+      ],
+      "question": "Choose as many guests as possible who do not know each other.",
+      "explain": "Seven of the 13 guests can be chosen with no lines between them, and no eight can. Each of these seven has exactly three lines, and none of those lines joins two of them.",
+      "grader": "2013-FR-12",
+      "step": 0
+    },
+    {
+      "body": [
+        "Julie wants to organize a small party with as many people as possible who don't know each other.",
+        "On the diagram, each person is shown as a circle, and people who know each other are joined by a line.",
+        "Help Julie choose as many people as possible who don't know each other, by clicking the circles to select or deselect them."
+      ],
+      "question": "Choose as many guests as possible who do not know each other.",
+      "explain": "Seven of the 13 guests can be chosen with no lines between them, and no eight can. The two guests with only two lines each are both in this group.",
+      "grader": "2013-FR-12",
+      "step": 1
+    },
+    {
+      "body": [
+        "Julie wants to organize a small party with as many people as possible who don't know each other.",
+        "On the diagram, each person is shown as a circle, and people who know each other are joined by a line.",
+        "Help Julie choose as many people as possible who don't know each other, by clicking the circles to select or deselect them."
+      ],
+      "question": "Choose as many guests as possible who do not know each other.",
+      "explain": "Only one group of 8 guests works, and no group of 9 does. It starts with the five guests who have just two lines each, since they are the least likely to know anyone else; three more guests complete it.",
+      "grader": "2013-FR-12",
+      "step": 2
+    }
+  ],
+  "height": 380,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

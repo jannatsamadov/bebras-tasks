@@ -1,0 +1,50 @@
+{
+  "id": "2020-FR-03-waiting-room",
+  "year": "2020",
+  "kind": "page",
+  "title": "Waiting Room",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-03-waiting-room",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "When a beaver arrives from the top, you are asked to place it into one of the cells of the waiting room.",
+        "From time to time, you are asked to remove the beaver who entered first among those that are still in the waiting room.",
+        "Get organized well so that you don't make any mistake!"
+      ],
+      "question": "Place each arriving beaver in the room, and when asked, drag the correct beaver to the blue box.",
+      "explain": "In this version you always remove the beaver that entered first. After placing beavers 0 and 1, beaver 0 entered first so it goes to the blue box. Then beavers 2, 3, 4 enter; beaver 1 is now the oldest, so it leaves next, then 2, then 3.",
+      "grader": "2020-FR-03-waiting-room",
+      "step": 0
+    },
+    {
+      "body": [
+        "When a beaver arrives from the top, you are asked to place it into one of the cells of the waiting room.",
+        "From time to time, you are asked to remove the beaver who entered first among those that are still in the waiting room.",
+        "Sometimes, on the other hand, you are asked to remove the beaver who was the last to enter.",
+        "Get organized well so that you don't make any mistake!"
+      ],
+      "question": "Place each arriving beaver in the room, and when asked, drag the correct beaver to the blue or green box.",
+      "explain": "After placing beavers 0, 1, 2, beaver 0 entered first so it goes to the blue box. Later beavers 3, 4, 5, 6 are added; beaver 6 entered last so it goes to the green box, then beaver 1 (first) to blue, beaver 5 (last) to green, beaver 2 (first) to blue, and finally beavers 7, 8, 9 enter with removals of 3 (first), 9 (last), and 4 (first).",
+      "grader": "2020-FR-03-waiting-room",
+      "step": 1
+    },
+    {
+      "body": [
+        "When a beaver arrives from the top, you are asked to place it into one of the cells of the waiting room.",
+        "From time to time, you are asked to remove the beaver who entered first among those that are still in the waiting room.",
+        "Sometimes, on the other hand, you are asked to remove the beaver who was the last to enter.",
+        "Get organized well so that you don't make any mistake!"
+      ],
+      "question": "Place each arriving beaver in the room, and when asked, drag the correct beaver to the blue or green box.",
+      "explain": "Beavers 0 through 4 enter, then 0 (first) goes to blue, 4 (last) to green, 1 (first) to blue. Beavers 5 through 9 enter, then 9 (last) to green, 2 (first) to blue, 8 (last) to green, 3 (first) to blue. Beavers 10 through 13 enter, then 5 (first) to blue, beaver 14 enters, 14 (last) to green, and 6 (first) to blue.",
+      "grader": "2020-FR-03-waiting-room",
+      "step": 2
+    }
+  ],
+  "height": 420,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

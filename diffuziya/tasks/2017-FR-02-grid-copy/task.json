@@ -1,0 +1,47 @@
+{
+  "id": "2017-FR-02-grid-copy",
+  "year": "2017",
+  "kind": "page",
+  "title": "Fast Copying",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-02-grid-copy",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Paint the white boxes containing a circle with black, and leave the other boxes in white.",
+        "First click on the \"Copy Black Boxes\" button, then move the copied pattern with the arrows, then paste this pattern as needed with the \"Paste Pattern\" button."
+      ],
+      "question": "Fill all the circled boxes without coloring any other box.",
+      "explain": "The starting pattern is copied once. It is pasted 3 rows down and 7 columns right, and 7 rows down and 1 column left, exactly onto the two other outlines.",
+      "grader": "2017-FR-02-grid-copy",
+      "step": 0
+    },
+    {
+      "body": [
+        "Paint the white boxes containing a circle with black, and leave the other boxes in white.",
+        "First click on the \"Copy Black Boxes\" button, then move the copied pattern with the arrows, then paste this pattern as needed with the \"Paste Pattern\" button, before using the \"Copy Black Boxes\" button again.",
+        "You can use the \"Paste Pattern\" button for 7 times only."
+      ],
+      "question": "Fill all the circled boxes in 7 pastes or fewer.",
+      "explain": "Copy the single box and paste it below-left, below and below-right. Copy that triangle, paste it down-left and down-right. Copy the bigger pattern and paste it down-left and down-right: 7 pastes in all.",
+      "grader": "2017-FR-02-grid-copy",
+      "step": 1
+    },
+    {
+      "body": [
+        "Paint the white boxes containing a circle with black, and leave the other boxes in white.",
+        "First click on the \"Copy Black Boxes\" button, then move the copied pattern with the arrows, then paste this pattern as needed with the \"Paste Pattern\" button, before using the \"Copy Black Boxes\" button again.",
+        "You can use the \"Paste Pattern\" button for 7 times only."
+      ],
+      "question": "Fill all the circled checkerboard boxes in 7 pastes or fewer.",
+      "explain": "Copy the single box, then paste seven times, copying again before each paste. The offsets (1,1), (2,0), (0,2), (4,0), (0,4), (8,0) and (0,8) make 128 copies, filling every circled checkerboard square.",
+      "grader": "2017-FR-02-grid-copy",
+      "step": 2
+    }
+  ],
+  "height": 700,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "2017-FR-10-building-lights",
+  "year": "2017",
+  "kind": "page",
+  "title": "Building Lights",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-10-building-lights",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Turn on the building lights as in the objective figure. To do this, click a grey card and then a white box to form a sequence of instructions, then run it.",
+        "Each card turns on all lights in a row or column."
+      ],
+      "question": "Drag the cards into the boxes so that running them makes the building match the objective.",
+      "explain": "Turning on columns B and C and rows 4 and 3 lights exactly the windows shown in the objective. Row 4 is the third row from the top, and row 3 is the fourth row from the top, matching the two middle bands of light in the target.",
+      "grader": "2017-FR-10-building-lights",
+      "step": 0
+    },
+    {
+      "body": [
+        "Turn on the building lights as in the objective figure. To do this, click a grey card and then a white box to form a sequence of instructions, then run it.",
+        "Each card except the last turns on all lights in a row or column.",
+        "The last card allows you to invert all the boxes."
+      ],
+      "question": "Drag the cards into the boxes so that running them makes the building match the objective.",
+      "explain": "First invert to turn everything off, turn on columns A and D, invert so B and C are on, turn on rows 5 and 2, then invert once more. This gives exactly the pattern in the objective.",
+      "grader": "2017-FR-10-building-lights",
+      "step": 1
+    },
+    {
+      "body": [
+        "Turn on the building lights as in the objective figure. To do this, click a grey card and then a white box to form a sequence of instructions, then run it.",
+        "Each card except the last turns on all lights in a row or column.",
+        "The last card allows you to invert all the boxes."
+      ],
+      "question": "Drag the cards into the boxes so that running them makes the building match the objective.",
+      "explain": "First invert, turn on row 2, invert again to switch off the one extra light. Then turn on rows 5 and 3 and columns A and D, invert, turn on rows 6, 1 and 0, and invert once more to get the exact pattern.",
+      "grader": "2017-FR-10-building-lights",
+      "step": 2
+    }
+  ],
+  "height": 580,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

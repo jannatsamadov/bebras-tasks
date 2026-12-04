@@ -1,0 +1,309 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-SK-09ab (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SK-09ab -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div class="ch-card" style="padding:8px"><svg id="target-svg" width="90" height="90" viewBox="0 0 90 90"></svg></div>
+  <svg id="main-svg" width="100%" viewBox="0 0 500 300" style="max-width:500px;touch-action:none;user-select:none"></svg>
+  <button id="run" class="ch-btn" type="button">Run the sequence</button>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var LEVELS = [{ target: 4, nbMax: 6 }, { target: 3, nbMax: 6 }, { target: 5, nbMax: 5 }];
+  var PATTERNS = [
+    [[0, 0, 0], [0, 1, 0], [0, 0, 0]],
+    [[0, 0, 1], [0, 0, 0], [1, 0, 0]],
+    [[0, 0, 0], [1, 0, 1], [0, 0, 0]],
+    [[1, 0, 1], [1, 0, 1], [1, 0, 1]],
+    [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    [[1, 1, 1], [1, 0, 1], [1, 1, 1]]
+  ];
+  var lv = LEVELS[Math.min(ClassHub.step, 2)];
+  var NS = 'http://www.w3.org/2000/svg';
+  var CELL = 60, DOT_R = 6, GAP = 20, DIE_X = 250, DIE_Y = 260, SRC_Y = 50, SEQ_Y = 150;
+  var SRC_X = [100, 200, 300, 400];
+  var svgEl = document.getElementById('main-svg');
+  var targetEl = document.getElementById('target-svg');
+  var msgEl = document.getElementById('msg');
+  var runBtn = document.getElementById('run');
+  var playEl = document.getElementById('play');
+
+  var seq = [];
+  var busy = false;
+  var dragging = null;
+  var die = null;
+  var dieNode = null;
+  var activeSlot = -1;
+  var good = false;
+
+  function colour(name) {
+    return ClassHub.color(name);
+  }
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function empty() {
+    return [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  }
+  function add(a, b) {
+    var n = empty();
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) n[r][c] = a[r][c] | b[r][c];
+    return n;
+  }
+  function rotate(p) {
+    var n = empty();
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) n[r][c] = p[c][2 - r];
+    return n;
+  }
+  function isCommand(c) {
+    return c === 0 || c === 1 || c === 2 || c === 3;
+  }
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function slotX(i) {
+    return DIE_X + (i - (lv.nbMax - 1) / 2) * CELL;
+  }
+  function seqLeft() {
+    return DIE_X - lv.nbMax * CELL / 2;
+  }
+  function inSeqRow(p) {
+    return p.y > SEQ_Y - 40 && p.y < SEQ_Y + 40 && p.x > seqLeft() - 15 && p.x < seqLeft() + lv.nbMax * CELL + 15;
+  }
+  function inSourceRow(p) {
+    return p.y > SRC_Y - 35 && p.y < SRC_Y + 35 && p.x > SRC_X[0] - 35 && p.x < SRC_X[3] + 35;
+  }
+  function seqGap(p) {
+    return clamp(Math.round((p.x - seqLeft()) / CELL), 0, seq.length);
+  }
+  function isMarked(marks, r, c) {
+    return !!marks && marks.some(function (m) { return m[0] === r && m[1] === c; });
+  }
+
+  function dotsOf(parent, pattern, cx, cy, fillOf) {
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 3; c++) {
+        if (pattern[r][c]) el('circle', { cx: cx + (c - 1) * GAP, cy: cy + (r - 1) * GAP, r: DOT_R, fill: fillOf(r, c) }, parent);
+      }
+    }
+  }
+  function drawDie(parent, pattern, cx, cy, frame) {
+    var g = el('g', {}, parent);
+    if (frame.angle) g.setAttribute('transform', 'rotate(' + frame.angle + ' ' + cx + ' ' + cy + ')');
+    el('rect', { x: cx - 30, y: cy - 30, width: 60, height: 60, rx: 8, fill: colour('surface'), stroke: frame.stroke, 'stroke-width': frame.width }, g);
+    dotsOf(g, pattern, cx, cy, function (r, c) {
+      return isMarked(frame.marks, r, c) ? colour('bad') : frame.dot;
+    });
+    return g;
+  }
+  function drawCommand(parent, id, cx, cy, attrs) {
+    var g = el('g', attrs, parent);
+    el('rect', { x: cx - 30, y: cy - 30, width: 60, height: 60, rx: 8, fill: colour('surface'), stroke: colour('text'), 'stroke-width': 2 }, g);
+    if (id === 3) {
+      el('path', { d: 'M ' + (cx + 17) + ' ' + (cy - 17) + ' Q ' + cx + ' ' + (cy - 42) + ' ' + (cx - 17) + ' ' + (cy - 17), fill: 'none', stroke: colour('text'), 'stroke-width': 3, 'marker-end': 'url(#turn-arrow)' }, g);
+      el('text', { x: cx, y: cy + 9, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 'bold', fill: colour('text') }, g).textContent = '90';
+    } else {
+      dotsOf(g, PATTERNS[id], cx, cy, function () { return colour('primary'); });
+    }
+    return g;
+  }
+  function drawTarget() {
+    targetEl.innerHTML = '';
+    drawDie(targetEl, PATTERNS[lv.target], 45, 45, { stroke: colour('text'), width: 2, dot: colour('primary') });
+  }
+
+  function render() {
+    svgEl.innerHTML = '';
+    var defs = el('defs', {}, svgEl);
+    var marker = el('marker', { id: 'turn-arrow', markerWidth: 6, markerHeight: 6, refX: 5, refY: 3, orient: 'auto' }, defs);
+    el('path', { d: 'M0,0 L6,3 L0,6 z', fill: colour('text') }, marker);
+    for (var k = 0; k < 4; k++) drawCommand(svgEl, k, SRC_X[k], SRC_Y, { 'data-src': k });
+    for (var i = 0; i < lv.nbMax; i++) {
+      el('rect', { x: slotX(i) - 30, y: SEQ_Y - 30, width: 60, height: 60, rx: 8, fill: colour('soft'), stroke: good ? colour('good') : colour('primary'), 'stroke-width': i === activeSlot ? 5 : 2 }, svgEl);
+    }
+    for (var j = 0; j < seq.length; j++) {
+      var lifted = dragging && dragging.kind === 'seq' && dragging.idx === j;
+      drawCommand(svgEl, seq[j], slotX(j), SEQ_Y, { 'data-idx': j, opacity: lifted ? 0.35 : 1 });
+    }
+    dieNode = null;
+    if (die) {
+      dieNode = drawDie(svgEl, die.pattern, DIE_X, DIE_Y, {
+        angle: die.angle,
+        stroke: good ? colour('good') : die.bad ? colour('bad') : colour('text'),
+        width: good || die.bad ? 4 : 2,
+        dot: good ? colour('good') : colour('primary'),
+        marks: good ? null : die.marks
+      });
+    }
+    if (dragging) {
+      if (inSeqRow(dragging) && (dragging.kind === 'seq' || seq.length < lv.nbMax)) {
+        var x = seqLeft() + seqGap(dragging) * CELL;
+        el('line', { x1: x, y1: SEQ_Y - 40, x2: x, y2: SEQ_Y + 40, stroke: colour('primary'), 'stroke-width': 5, 'stroke-linecap': 'round', 'pointer-events': 'none' }, svgEl);
+      }
+      drawCommand(svgEl, dragging.id, dragging.x, dragging.y, { 'pointer-events': 'none', opacity: 0.9 });
+    }
+    drawTarget();
+  }
+
+  function toSvg(e) {
+    var pt = svgEl.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(svgEl.getScreenCTM().inverse());
+  }
+  function commit(next, sound) {
+    seq = next;
+    die = null;
+    good = false;
+    msgEl.textContent = '';
+    ClassHub.sound(sound);
+    ClassHub.canCheck(seq.length > 0);
+  }
+  function drop(p) {
+    var d = dragging;
+    dragging = null;
+    if (!d) return;
+    if (inSeqRow(p)) {
+      var g = seqGap(p);
+      var next = seq.slice();
+      if (d.kind === 'src') {
+        if (next.length >= lv.nbMax) return;
+        next.splice(g, 0, d.id);
+        commit(next, 'place');
+      } else {
+        next.splice(d.idx, 1);
+        var at = g > d.idx ? g - 1 : g;
+        next.splice(at, 0, d.id);
+        if (at !== d.idx) commit(next, 'place');
+      }
+    } else if (d.kind === 'seq' && !inSourceRow(p)) {
+      commit(seq.filter(function (_, i) { return i !== d.idx; }), 'tap');
+    }
+  }
+  function finishDrag() {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+  }
+  function onMove(e) {
+    if (!dragging) return;
+    var p = toSvg(e);
+    dragging.x = p.x;
+    dragging.y = p.y;
+    render();
+  }
+  function onUp(e) {
+    finishDrag();
+    drop(toSvg(e));
+    render();
+  }
+  function onCancel() {
+    finishDrag();
+    dragging = null;
+    render();
+  }
+  svgEl.addEventListener('pointerdown', function (e) {
+    if (busy) return;
+    var hit = e.target.closest ? e.target.closest('[data-src],[data-idx]') : null;
+    if (!hit) return;
+    e.preventDefault();
+    var p = toSvg(e);
+    if (hit.hasAttribute('data-src')) {
+      dragging = { kind: 'src', id: Number(hit.getAttribute('data-src')) };
+    } else {
+      var i = Number(hit.getAttribute('data-idx'));
+      dragging = { kind: 'seq', idx: i, id: seq[i] };
+    }
+    dragging.x = p.x;
+    dragging.y = p.y;
+    ClassHub.sound('pick');
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    render();
+  });
+
+  async function playSeq() {
+    die = { pattern: empty(), angle: 0, marks: null, bad: false };
+    for (var i = 0; i < seq.length; i++) {
+      activeSlot = i;
+      render();
+      await ClassHub.wait(200);
+      if (seq[i] === 3) {
+        ClassHub.sound('flip');
+        for (var s = 1; s <= 5; s++) {
+          die.angle = -18 * s;
+          render();
+          await ClassHub.wait(80);
+        }
+        die.pattern = rotate(die.pattern);
+        die.angle = 0;
+        render();
+        await ClassHub.wait(150);
+      } else {
+        ClassHub.sound('place');
+        die.pattern = add(die.pattern, PATTERNS[seq[i]]);
+        render();
+        await ClassHub.wait(300);
+      }
+    }
+    activeSlot = -1;
+    render();
+  }
+
+  runBtn.addEventListener('click', async function () {
+    if (busy || seq.length === 0) return;
+    busy = true;
+    msgEl.textContent = '';
+    await playSeq();
+    await ClassHub.wait(500);
+    die = null;
+    render();
+    busy = false;
+  });
+
+  ClassHub.answer(function () {
+    return seq.slice();
+  });
+  ClassHub.restore(function (ans) {
+    var list = Array.isArray(ans) ? ans : [];
+    seq = list.slice(0, lv.nbMax).filter(isCommand);
+    die = null;
+    good = false;
+    msgEl.textContent = '';
+    ClassHub.canCheck(seq.length > 0);
+    render();
+  });
+  ClassHub.onVerdict(async function (v) {
+    while (busy) await ClassHub.wait(100);
+    busy = true;
+    msgEl.textContent = '';
+    await playSeq();
+    if (v.right) {
+      good = true;
+      render();
+      await ClassHub.wait(600);
+      ClassHub.pop(playEl);
+    } else {
+      die.marks = v.marks && Array.isArray(v.marks.dots) ? v.marks.dots : [];
+      die.bad = true;
+      render();
+      if (dieNode) ClassHub.shake(dieNode);
+      msgEl.textContent = v.message || '';
+    }
+    busy = false;
+  });
+  ClassHub.onTheme(render);
+
+  ClassHub.canCheck(false);
+  render();
+})();
+</script>
+</body></html>

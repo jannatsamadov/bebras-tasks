@@ -1,0 +1,253 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-FR-04-gattaca (Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-04-gattaca -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
+  <div class="ch-card" style="padding:8px;width:100%;box-sizing:border-box">
+    <div id="wrap" style="overflow-x:auto;width:100%">
+      <svg id="board" style="display:block;margin:0 auto"></svg>
+    </div>
+  </div>
+  <div id="status" style="color:var(--ch-text);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;color:var(--ch-bad)"></div>
+</div>
+<script>
+(function () {
+  var LEVELS = [
+    { cols: 20, lines: 1, target: 'CATS' },
+    { cols: 30, lines: 1, target: 'CATS' },
+    { cols: 30, lines: 2, target: 'SATTACA' }
+  ];
+  var D = LEVELS[ClassHub.step || 0];
+  var LETTERS = 'ACTS';
+  var CELL = 32, ROW = 40, PAD = 8;
+  var NS = 'http://www.w3.org/2000/svg';
+  var board = document.getElementById('board');
+  var wrap = document.getElementById('wrap');
+  var statusEl = document.getElementById('status');
+  var msgEl = document.getElementById('msg');
+  var play = document.getElementById('play');
+  var seed = Math.floor(Math.random() * 1000);
+  var cells = [];
+  var sim = { letters: [], win: null };
+  var locked = false;
+
+  function simulate(list) {
+    var a = seed;
+    var len = D.target.length;
+    var possible = D.lines * (D.cols - len + 1);
+    var grid = [];
+    var imp = [];
+    for (var l = 0; l < D.lines; l++) { grid.push([]); imp.push([]); }
+    var letters = [];
+    var win = null;
+    for (var k = 0; k < list.length; k++) {
+      var line = list[k][0];
+      var col = list[k][1];
+      var removed = [0, 0, 0, 0];
+      var s, i;
+      for (s = Math.max(0, col - len - 1); s <= Math.min(col, D.cols - len); s++) {
+        if (imp[line][s]) continue;
+        for (i = 0; i < 4; i++) if (LETTERS[i] !== D.target.charAt(col - s)) removed[i]++;
+      }
+      var order = [0, 1, 2, 3].sort(function (x, y) { return removed[y] - removed[x]; });
+      var m = 0;
+      while (possible <= removed[order[m]] && m < 3) m++;
+      if (possible === 1) m = 3;
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), a | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      var r = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      var letter = LETTERS[order[Math.min(3, Math.floor(r * 3) + m)]];
+      grid[line][col] = letter;
+      letters.push(letter);
+      if (possible !== 1) {
+        for (var s2 = Math.max(0, col - (len - 1)); s2 <= Math.min(col, D.cols - len); s2++) {
+          if (!imp[line][s2] && letter !== D.target.charAt(col - s2)) {
+            imp[line][s2] = true;
+            possible--;
+          }
+        }
+      }
+      if (!win) win = windowAt(grid, line, col);
+    }
+    return { letters: letters, win: win };
+  }
+
+  function windowAt(grid, line, col) {
+    var len = D.target.length;
+    for (var s = Math.max(0, col - len - 1); s <= Math.min(col, D.cols - len); s++) {
+      var ok = true;
+      for (var i = 0; i < len; i++) {
+        if (grid[line][s + i] !== D.target.charAt(i)) { ok = false; break; }
+      }
+      if (ok) {
+        var found = [];
+        for (i = 0; i < len; i++) found.push([line, s + i]);
+        return found;
+      }
+    }
+    return null;
+  }
+
+  function ns(tag) { return document.createElementNS(NS, tag); }
+
+  function draw(n, paint, current) {
+    var W = D.cols * CELL;
+    var H = D.lines * ROW + 2 * PAD;
+    var shown = {};
+    for (var i = 0; i < n && i < cells.length; i++) shown[cells[i][0] * D.cols + cells[i][1]] = sim.letters[i];
+    board.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    board.setAttribute('width', W);
+    board.setAttribute('height', H);
+    while (board.firstChild) board.removeChild(board.firstChild);
+    for (var l = 0; l < D.lines; l++) {
+      for (var c = 0; c < D.cols; c++) {
+        var key = l * D.cols + c;
+        var x = c * CELL;
+        var y = PAD + l * ROW;
+        var fill = ClassHub.color('surface');
+        if (paint && paint[key] === 'good') fill = ClassHub.color('good');
+        if (paint && paint[key] === 'bad') fill = ClassHub.color('bad');
+        var rect = ns('rect');
+        rect.setAttribute('x', x);
+        rect.setAttribute('y', y);
+        rect.setAttribute('width', CELL);
+        rect.setAttribute('height', ROW);
+        rect.setAttribute('fill', fill);
+        rect.setAttribute('stroke', key === current ? ClassHub.color('primary') : ClassHub.color('text'));
+        rect.setAttribute('stroke-width', key === current ? 4 : 1.5);
+        rect.style.cursor = 'pointer';
+        rect.addEventListener('click', pickFor(l, c));
+        rect.addEventListener('touchend', touchFor(l, c));
+        board.appendChild(rect);
+        if (shown[key] !== undefined) {
+          var t = ns('text');
+          t.setAttribute('x', x + CELL / 2);
+          t.setAttribute('y', y + ROW / 2 + 7);
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('font-size', 20);
+          t.setAttribute('font-weight', 'bold');
+          t.setAttribute('fill', ClassHub.color('text'));
+          t.style.pointerEvents = 'none';
+          t.textContent = shown[key];
+          board.appendChild(t);
+        }
+      }
+    }
+  }
+
+  function pickFor(l, c) {
+    return function () { pick(l, c); };
+  }
+
+  function touchFor(l, c) {
+    return function (e) {
+      e.preventDefault();
+      pick(l, c);
+    };
+  }
+
+  function refresh() {
+    sim = simulate(cells);
+  }
+
+  function showCount() {
+    statusEl.textContent = cells.length
+      ? 'Number of letters: ' + cells.length + '.'
+      : 'Click on the boxes to show the letters.';
+  }
+
+  function pick(l, c) {
+    if (locked || sim.win) return;
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i][0] === l && cells[i][1] === c) return;
+    }
+    cells.push([l, c]);
+    refresh();
+    msgEl.textContent = '';
+    ClassHub.sound('flip');
+    ClassHub.canCheck(true);
+    draw(cells.length);
+    showCount();
+  }
+
+  ClassHub.answer(function () {
+    return { seed: seed, cells: cells.map(function (x) { return [x[0], x[1]]; }) };
+  });
+
+  ClassHub.restore(function (ans) {
+    if (ans && Number.isInteger(ans.seed)) seed = ans.seed;
+    cells = [];
+    if (ans && Array.isArray(ans.cells)) {
+      var seen = {};
+      ans.cells.forEach(function (cell) {
+        if (!Array.isArray(cell) || !Number.isInteger(cell[0]) || !Number.isInteger(cell[1])) return;
+        if (cell[0] < 0 || cell[0] >= D.lines || cell[1] < 0 || cell[1] >= D.cols) return;
+        var key = cell[0] * D.cols + cell[1];
+        if (seen[key]) return;
+        seen[key] = true;
+        cells.push([cell[0], cell[1]]);
+      });
+    }
+    refresh();
+    msgEl.textContent = '';
+    draw(cells.length);
+    showCount();
+    ClassHub.canCheck(cells.length > 0);
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    msgEl.textContent = '';
+    var n = cells.length;
+    var paint = {};
+    var delay = Math.min(350, Math.floor(4000 / Math.max(1, n)));
+    var winShown = false;
+    for (var i = 0; i < n; i++) {
+      var key = cells[i][0] * D.cols + cells[i][1];
+      var upTo = simulate(cells.slice(0, i + 1));
+      if (!winShown && upTo.win) {
+        winShown = true;
+        upTo.win.forEach(function (w) { paint[w[0] * D.cols + w[1]] = 'good'; });
+      }
+      draw(i + 1, paint, key);
+      statusEl.textContent = 'Number of letters: ' + (i + 1) + '.';
+      ClassHub.sound('flip');
+      wrap.scrollLeft = Math.max(0, cells[i][1] * CELL - wrap.clientWidth / 2);
+      await ClassHub.wait(delay);
+    }
+    draw(n, paint, -1);
+    if (v.right) {
+      for (var j = 0; j < n; j++) paint[cells[j][0] * D.cols + cells[j][1]] = 'good';
+      draw(n, paint, -1);
+      msgEl.style.color = v.score < 1 ? 'var(--ch-warn)' : 'var(--ch-good)';
+      msgEl.textContent = v.message || '';
+      if (v.score < 1) {
+        locked = false;
+        return;
+      }
+      await ClassHub.wait(900);
+      ClassHub.pop(play);
+    } else {
+      var marked = v.marks && Array.isArray(v.marks.cells) ? v.marks.cells : [];
+      if (marked.length) {
+        marked.forEach(function (m) { paint[m[0] * D.cols + m[1]] = 'bad'; });
+        draw(n, paint, -1);
+        await ClassHub.wait(400);
+      }
+      msgEl.style.color = 'var(--ch-bad)';
+      msgEl.textContent = v.message || '';
+    }
+    locked = false;
+  });
+
+  draw(0);
+  showCount();
+  ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

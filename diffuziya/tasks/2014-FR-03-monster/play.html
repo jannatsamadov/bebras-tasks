@@ -1,0 +1,243 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-FR-03-monster (Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-03-monster -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" class="ch-card" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div id="status" style="font-weight:800;text-align:center;min-height:1.4em"></div>
+  <div id="board-wrap" style="width:100%;overflow-x:auto">
+    <svg id="board" style="display:block;margin:0 auto;max-width:none"></svg>
+  </div>
+  <button id="undo" class="ch-btn ghost sm" type="button">Cancel last step</button>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;color:var(--ch-bad)"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var NB_COLUMNS = 17;
+  var NB_LINES = [3, 5, 17];
+  var MAX_RANK = [14, 30, 126];
+  var CELL = 25, MARGIN = 10, TOWER = 7, SHOW = 570;
+  var step = Math.min(2, ClassHub.step);
+  var nbLines = NB_LINES[step];
+  var maxRank = MAX_RANK[step];
+  var W = 2 * MARGIN + NB_COLUMNS * CELL;
+  var H = 2 * MARGIN + nbLines * CELL;
+  var NS = 'http://www.w3.org/2000/svg';
+  var playEl = document.getElementById('play');
+  var wrapEl = document.getElementById('board-wrap');
+  var boardEl = document.getElementById('board');
+  var statusEl = document.getElementById('status');
+  var msgEl = document.getElementById('msg');
+  var undoBtn = document.getElementById('undo');
+  var answer = [];
+  var locked = false;
+  var cellRects = {};
+  var cellAt = {};
+
+  function cellRank(iLig, iCol) {
+    if (iLig === 0 || iLig === nbLines - 1 || iCol === 0 || iCol === NB_COLUMNS - 1) return -1;
+    if (step === 0) return iCol - 1;
+    var k = Math.floor(iLig / 4);
+    if (iLig % 4 === 0 && iCol === 1) return k * 32 - 1;
+    if (iLig % 4 === 2 && iCol === NB_COLUMNS - 2) return 16 + k * 32 - 1;
+    if (iLig % 4 === 1) return k * 32 + (iCol - 1);
+    if (iLig % 4 === 3) return k * 32 + 16 + (NB_COLUMNS - iCol - 2);
+    return -1;
+  }
+
+  for (var a = 0; a < nbLines; a++) {
+    for (var b = 0; b < NB_COLUMNS; b++) {
+      var rk = cellRank(a, b);
+      if (rk >= 0) cellAt[rk] = [a, b];
+    }
+  }
+
+  function play(ans) {
+    var lo = 0, hi = maxRank, walls = {};
+    for (var i = 0; i < ans.length; i++) {
+      var r = ans[i];
+      walls[r] = true;
+      if (r >= lo && r <= hi) {
+        if (r - lo >= hi - r) hi = r - 1;
+        else lo = r + 1;
+      }
+    }
+    return { lo: lo, hi: hi, walls: walls, n: ans.length, trapped: lo >= hi };
+  }
+
+  function clean(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (Number.isInteger(r) && r >= 0 && r <= maxRank && out.indexOf(r) < 0) out.push(r);
+    }
+    return out;
+  }
+
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  function towerPositions() {
+    var pos = [];
+    for (var dir = 0; dir < 2; dir++) {
+      var n = dir === 0 ? nbLines : NB_COLUMNS;
+      if (n <= 3) pos[dir] = [0, n - 1];
+      else if (n < 9) pos[dir] = [0, Math.floor(n / 2), n - 1];
+      else if (n < 13) pos[dir] = [0, Math.floor(n / 3), Math.floor(n * 2 / 3), n - 1];
+      else pos[dir] = [Math.floor(n / 4), Math.floor(n / 2), Math.floor(n * 3 / 4), 0, n - 1];
+    }
+    return pos;
+  }
+
+  function drawTowers(pos) {
+    for (var dir = 0; dir < 2; dir++) {
+      var n = dir === 1 ? nbLines : NB_COLUMNS;
+      for (var t = 0; t < pos[dir].length; t++) {
+        var p = pos[dir][t];
+        var x1 = dir === 1 ? MARGIN + p * CELL : MARGIN - TOWER;
+        var y1 = dir === 1 ? MARGIN - TOWER : MARGIN + p * CELL;
+        var x2 = dir === 1 ? x1 : MARGIN + n * CELL;
+        var y2 = dir === 1 ? MARGIN + n * CELL : y1;
+        var w = dir === 1 ? CELL : TOWER;
+        var h = dir === 1 ? TOWER : CELL;
+        var attr = { fill: ClassHub.color('bad'), 'fill-opacity': 0.5, stroke: ClassHub.color('text'), 'stroke-width': 1 };
+        attr.x = x1; attr.y = y1; attr.width = w; attr.height = h;
+        boardEl.appendChild(svgEl('rect', attr));
+        attr.x = x2; attr.y = y2;
+        boardEl.appendChild(svgEl('rect', attr));
+      }
+    }
+  }
+
+  function fillFor(rank, s) {
+    if (rank < 0) return ClassHub.color('line');
+    if (s.walls[rank]) return ClassHub.color('bad');
+    if (rank >= s.lo && rank <= s.hi) return ClassHub.color('primary');
+    return ClassHub.color('surface');
+  }
+
+  function draw(s) {
+    boardEl.innerHTML = '';
+    boardEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    boardEl.setAttribute('width', SHOW);
+    boardEl.setAttribute('height', Math.round(SHOW * H / W));
+    cellRects = {};
+    for (var iLig = 0; iLig < nbLines; iLig++) {
+      for (var iCol = 0; iCol < NB_COLUMNS; iCol++) {
+        var rank = cellRank(iLig, iCol);
+        var rect = svgEl('rect', {
+          x: MARGIN + iCol * CELL, y: MARGIN + iLig * CELL, width: CELL, height: CELL,
+          stroke: ClassHub.color('text'), 'stroke-width': 1, fill: fillFor(rank, s)
+        });
+        if (rank >= 0) {
+          cellRects[rank] = rect;
+          rect.style.cursor = 'pointer';
+          rect.addEventListener('click', onCell.bind(null, rank));
+        }
+        boardEl.appendChild(rect);
+      }
+    }
+    drawTowers(towerPositions());
+    if (s.lo === s.hi) {
+      var p = cellAt[s.lo];
+      boardEl.appendChild(svgEl('image', {
+        href: 'monster.png', x: MARGIN + 1 + p[1] * CELL, y: MARGIN + 1 + p[0] * CELL + 2,
+        width: CELL - 2, height: CELL - 6, 'pointer-events': 'none'
+      }));
+    }
+  }
+
+  function showState(ans) {
+    var s = play(ans);
+    statusEl.textContent = s.n > 0 ? 'Number of dams used: ' + s.n + '.' : 'Click to place dams.';
+    draw(s);
+    return s;
+  }
+
+  function update() {
+    showState(answer);
+    ClassHub.canCheck(answer.length > 0);
+  }
+
+  function showMsg(text, tone) {
+    msgEl.style.color = tone === 'warn' ? 'var(--ch-warn)' : 'var(--ch-bad)';
+    msgEl.textContent = text;
+  }
+
+  function clearMsg() {
+    msgEl.textContent = '';
+  }
+
+  function onCell(rank) {
+    if (locked || play(answer).trapped || answer.indexOf(rank) >= 0) return;
+    answer.push(rank);
+    clearMsg();
+    ClassHub.sound('place');
+    update();
+  }
+
+  undoBtn.addEventListener('click', function () {
+    if (locked || answer.length === 0) return;
+    answer.pop();
+    clearMsg();
+    ClassHub.sound('tap');
+    update();
+  });
+
+  function paintAll(colour) {
+    for (var rank in cellRects) cellRects[rank].setAttribute('fill', colour);
+  }
+
+  ClassHub.answer(function () {
+    return answer.slice();
+  });
+  ClassHub.restore(function (list) {
+    answer = clean(list);
+    clearMsg();
+    update();
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    clearMsg();
+    var played = answer.slice();
+    var gap = Math.min(500, 4000 / Math.max(1, played.length));
+    showState([]);
+    await ClassHub.wait(300);
+    for (var k = 1; k <= played.length; k++) {
+      showState(played.slice(0, k));
+      ClassHub.sound('place');
+      await ClassHub.wait(gap);
+    }
+    showState(played);
+    if (v.right) {
+      paintAll(ClassHub.color('good'));
+      if (v.score < 1) {
+        showMsg(v.message, 'warn');
+      } else {
+        await ClassHub.wait(600);
+        ClassHub.pop(playEl);
+        await ClassHub.wait(350);
+      }
+    } else {
+      var zone = v.marks && Array.isArray(v.marks.zone) ? v.marks.zone : [];
+      zone.forEach(function (r) {
+        if (cellRects[r]) cellRects[r].setAttribute('fill', ClassHub.color('bad'));
+      });
+      ClassHub.shake(wrapEl);
+      showMsg(v.message, 'bad');
+      await ClassHub.wait(400);
+    }
+    locked = false;
+  });
+
+  update();
+})();
+</script>
+</body></html>

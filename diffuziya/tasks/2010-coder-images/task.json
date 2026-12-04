@@ -1,0 +1,34 @@
+{
+  "id": "2010-coder-images",
+  "year": "2010",
+  "kind": "card",
+  "title": "Coding Images",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-coder-images",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A program has coded this multicoloured image. On the right, you can see the code, which is made up of strings of letters.",
+        "X | X | O | O | O | X | X | bxcobx",
+        "X | O | O | O | O | O | X | axeoax",
+        "O | O | I | I | I | I | O | ...",
+        "X | O | X | I | X | O | X | axaoaxaiaxaoax",
+        "X | X | O | O | O | X | X | bxcobx",
+        "Unfortunately, the code for the third line has been lost."
+      ],
+      "question": "Which string of letters is the correct code for the lost third line?",
+      "explain": "The code is built line by line. Each run of identical cells is written as a letter for the count (a = 1, b = 2, c = 3, etc.) followed by a letter for the colour (x = yellow, O = red, i = blue). Line 3 is 2 red, 4 blue, then 1 red, so the code is bo, di, ao, which gives bodiao."
+    }
+  ],
+  "options": [
+    "aobobicio",
+    "bocibo",
+    "bodiao",
+    "oociaio"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

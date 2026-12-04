@@ -1,0 +1,33 @@
+{
+  "id": "2012-CZ-04",
+  "year": "2012",
+  "kind": "card",
+  "title": "Bébrocarina",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-CZ-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The Bébrocarina is a musical instrument. After you play a note, the next note can only be the same note, or a note one tone lower or one tone higher. A Bébrocarina score uses only three different symbols:",
+        "= means “play the same note as before”,",
+        "– means “play the note one tone lower”,",
+        "+ means “play the note one tone higher.”",
+        "The score does not say which note to play first. It only describes the sequence of notes.",
+        "For example, the score “– +” means: play any first note, then play a note one tone lower than the first note, then play a note one tone higher than the second note (so the last note is the same as the first)."
+      ],
+      "question": "Given that a Bébrocarina can only play six different notes, which of these scores cannot be played?",
+      "explain": "Counting the first note as zero, the fourth score goes down from 0 to −6, so it uses 7 different notes, which is more than the 6 the Bébrocarina can play. The other three scores stay within 6 different notes."
+    }
+  ],
+  "options": [
+    "+ = = = + = = = + = = = + = = = +",
+    "– – – = + – = – – = = = +",
+    "– – – – – = + + + + + = – – – – –",
+    "– – + – – + – – = – + – –"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

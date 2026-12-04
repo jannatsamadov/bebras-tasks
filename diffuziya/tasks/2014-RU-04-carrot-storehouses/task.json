@@ -1,0 +1,48 @@
+{
+  "id": "2014-RU-04-carrot-storehouses",
+  "year": "2014",
+  "kind": "page",
+  "title": "Gold Coins",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-RU-04-carrot-storehouses",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver places his gold coins in boxes arranged in a special way. The Beaver arranges that each box can hold the coins of the two boxes below it. For example, The green box in the image contains the same number of pieces as the two boxes located in the black frame.",
+        "The boxes below are arranged according to the same principle, except that you do not see the numbers because they are closed.",
+        "Select the minimum number of boxes such that if you opened them, you could determine the total number of pieces in the black frame."
+      ],
+      "question": "Select the minimum number of boxes that let you find the total in the black frame.",
+      "explain": "The black frame covers the first 10 boxes of the bottom row. The second-row box on the left covers the first 8 of them, and the fifth box of the fourth row covers the next 2, so these 2 boxes give the total.",
+      "grader": "2014-RU-04-carrot-storehouses",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver places his gold coins in boxes arranged in a special way. The Beaver arranges that each box can hold the coins of the two boxes below it. For example, The green box in the image contains the same number of pieces as the two boxes located in the black frame.",
+        "The boxes below are arranged according to the same principle, except that you do not see the numbers because they are closed.",
+        "Select the minimum number of boxes such that if you opened them, you could determine the total number of pieces in the black frame."
+      ],
+      "question": "Select the minimum number of boxes that let you find the total in the black frame.",
+      "explain": "The black frame holds 14 of the 16 bottom boxes. The top box holds all 16, so take it and subtract the first and the last bottom box: 3 boxes.",
+      "grader": "2014-RU-04-carrot-storehouses",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver places his gold coins in boxes arranged in a special way. The Beaver arranges that each box can hold the coins of the two boxes below it. For example, The green box in the image contains the same number of pieces as the two boxes located in the black frame.",
+        "The boxes below are arranged according to the same principle, except that you do not see the numbers because they are closed.",
+        "Select the minimum number of boxes such that if you opened them, you could determine the total number of pieces in the black frame."
+      ],
+      "question": "Select the minimum number of boxes that let you find the total in the black frame.",
+      "explain": "The black frame covers 18 bottom boxes. Add the 14th bottom box, the box over the 15th and 16th, and the right half of the second row, then take away the last bottom box: 4 boxes.",
+      "grader": "2014-RU-04-carrot-storehouses",
+      "step": 2
+    }
+  ],
+  "height": 570,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

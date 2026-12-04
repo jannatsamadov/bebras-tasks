@@ -1,0 +1,25 @@
+{
+  "id": "2013-CZ-05",
+  "year": "2013",
+  "kind": "page",
+  "title": "Puzzle Piece",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-CZ-05",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver is making a puzzle on his computer. When he clicks on a piece, the piece turns a quarter turn to the right.",
+        "What is the minimum number of times that Beaver must click on the piece below before he can slide it into its place?"
+      ],
+      "question": "Type the number of clicks.",
+      "explain": "Each click turns the piece a quarter turn to the right. The piece must be turned 3 times to the right before it fits its place, so the minimum is 3 clicks.",
+      "grader": "2013-CZ-05",
+      "step": 0
+    }
+  ],
+  "height": 560,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

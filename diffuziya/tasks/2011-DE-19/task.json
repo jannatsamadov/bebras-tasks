@@ -1,0 +1,41 @@
+{
+  "id": "2011-DE-19",
+  "year": "2011",
+  "kind": "card",
+  "title": "Marble Boxes",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-DE-19",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "There are three boxes marked with the symbols [[2011-DE-19_moon.png]], [[2011-DE-19_star.png]] and [[2011-DE-19_heart.png]]. Each box can hold marbles.",
+        "Here are some examples of actions:",
+        "[[2011-DE-19_moon.png]] := 0; | means: take all the marbles out of the box marked with the symbol [[2011-DE-19_moon.png]]",
+        "[[2011-DE-19_star.png]] := 3; | means: change the number of marbles in the box marked with the symbol [[2011-DE-19_star.png]] so that it holds exactly 3.",
+        "[[2011-DE-19_heart.png]] := [[2011-DE-19_moon.png]]; | means: change the number of marbles in the box marked with the symbol [[2011-DE-19_heart.png]] so that it holds exactly as many as the box marked with [[2011-DE-19_moon.png]].",
+        "For example, if we start with the situation on the left and carry out the operations in the middle, we get the situation on the right.",
+        "img:2011-DE-19-config4.png|Initial situation",
+        "img:2011-DE-19_exemple.png|The operations",
+        "img:2011-DE-19-config3.png|Final situation",
+        "The situation went through these intermediate steps:",
+        "img:2011-DE-19_exemple_etats_intermediaires.png",
+        "img:2011-DE-19-config2.png|Initial situation",
+        "?|The operations",
+        "img:2011-DE-19-config1.png|Final situation"
+      ],
+      "question": "In the following example, which of these sequences of operations changes the situation on the left into the situation on the right?",
+      "explain": "If you apply the operations of the correct sequence one after the other to the left situation, each box ends up with exactly the number of marbles shown in the right situation. Each of the other sequences leaves at least one box with the wrong number of marbles."
+    }
+  ],
+  "options": [
+    "img:2011-DE-19_question1.png",
+    "img:2011-DE-19_question2.png",
+    "img:2011-DE-19_question3.png",
+    "img:2011-DE-19_question4.png"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

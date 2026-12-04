@@ -1,0 +1,34 @@
+{
+  "id": "2012-AT-20",
+  "year": "2012",
+  "kind": "card",
+  "title": "Sorting Sticks",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-AT-20",
+  "ai": [
+    "model=qwen3.7-plus; client=castor/port-qwen.mjs"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Robin the Robot works as follows:",
+        "1. Robin picks up one of the logs at point A, following a rule (described below).",
+        "2. Robin puts this log at the top of the ramp at point B.",
+        "3. The log then rolls down and stacks up at the bottom of the ramp.",
+        "4. Robin repeats this until all the logs are on the ramp.",
+        "img:2012-AT-20_Robbie.png",
+        "img:2012-AT-20.png"
+      ],
+      "question": "The final result looks like the picture shown here. Which rule did Robin use each time to choose the log to pick up?",
+      "explain": "With this rule, the longest log is only picked up at the very end. This results in the situation shown in the task image."
+    }
+  ],
+  "options": [
+    "Always take the longest.",
+    "Always take the second longest; if only one is left, take that one.",
+    "Always take the shortest.",
+    "Always take the second shortest; if only one is left, take that one."
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

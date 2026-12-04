@@ -1,0 +1,31 @@
+{
+  "id": "2010-chemin-plus-court",
+  "year": "2010",
+  "kind": "card",
+  "title": "The Shortest Path",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-chemin-plus-court",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A trip planning program uses a function \"Shortest path (A, B)\". This function calculates the shortest path between city A and city B.",
+        "For example, \"Shortest path (Bonn, Vienna)\" gives the result \"850 kilometres\".",
+        "Consider the following inequality (\"<\" means \"is less than\"):",
+        "Shortest path (Berlin, Bonn) + Shortest path (Bonn, Bern) < Shortest path (Berlin, Vienna) + Shortest path (Vienna, Bern)"
+      ],
+      "question": "What conclusion can be drawn from the inequality above?",
+      "explain": "Option C is just the inequality put into words: the route via Bonn is shorter than the route via Vienna. Options A and B cannot be concluded, because the inequality compares only two routes, not all possible routes."
+    }
+  ],
+  "options": [
+    "The shortest path from Berlin to Bern goes through Bonn.",
+    "The shortest path from Berlin to Bern goes through Vienna.",
+    "The shortest path from Berlin to Bern via Bonn is shorter than the shortest path from Berlin to Bern via Vienna.",
+    "The shortest path from Berlin to Vienna is shorter than the shortest path from Vienna to Bern."
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

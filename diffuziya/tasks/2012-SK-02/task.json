@@ -1,0 +1,34 @@
+{
+  "id": "2012-SK-02",
+  "year": "2012",
+  "kind": "card",
+  "title": "Text machine",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-SK-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "There are two types of machines for working with text:",
+        "- The \"Glue\" machine takes two pieces of text and sticks them together.",
+        "- The \"Reverse\" machine takes one piece of text and reverses it.",
+        "img:2012-SK-02_1.png | img:2012-SK-02_3.png",
+        "img:2012-SK-02_2.png",
+        "Combining two \"Glue\" machines and one \"Reverse\" machine makes a bigger, more complicated machine (see the right side of the picture).",
+        "We want the result at the very bottom to be the word \"QUESTION\"."
+      ],
+      "question": "Which three texts must be placed in the grey ovals, from left to right?",
+      "explain": "The answer is 3: gluing I and TSEUQ gives ITSEUQ, and the Reverse machine turns that into QUESTI. Gluing ON onto the end gives QUESTION."
+    }
+  ],
+  "options": [
+    "EUQ   TS   NOI",
+    "TSE   UQ   INO",
+    "I   TSEUQ   ON",
+    "QU   EST   ION"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

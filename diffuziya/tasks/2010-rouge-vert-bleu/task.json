@@ -1,0 +1,30 @@
+{
+  "id": "2010-rouge-vert-bleu",
+  "year": "2010",
+  "kind": "card",
+  "title": "Red, Green, Blue",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-rouge-vert-bleu",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The RGB colour model is used to show colours on screens. Each colour is made by mixing the three primary colours, red, green and blue, at different intensities.",
+        "The picture shows the primary colours and some of the colours made by mixing them.",
+        "img:enonce.jpg"
+      ],
+      "question": "Which colour do you get when red, green and blue are each mixed at maximum intensity?",
+      "explain": "The correct answer is White. Mixing red, green and blue, each at maximum intensity, gives the brightest colour, one with no hue, which is white."
+    }
+  ],
+  "options": [
+    "Black",
+    "Yellow",
+    "White",
+    "Blue"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

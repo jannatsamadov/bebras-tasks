@@ -1,0 +1,31 @@
+{
+  "id": "2011-CH-10",
+  "year": "2011",
+  "kind": "card",
+  "title": "The Missing Piece",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-CH-10",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver received a secret message in the form of a grid of white and black squares. Unfortunately, 4 squares of the grid have been destroyed.",
+        "img:2011-CH-10-gris.png",
+        "Luckily, this kind of loss was planned for, and the message contains extra information to help repair it. Each square in the rightmost column (column 6) is coloured so that every row has an even number of black squares. In the same way, each square in the bottom row (row 6) is coloured so that every column has an even number of black squares.",
+        "For example, in row 1, if we ignore the square in column 6, there is an odd number (3) of black squares. So the square in column 6 had to be coloured black, to make an even total (4) of black squares."
+      ],
+      "question": "Below are 4 ways to fill in the destroyed area. Only one of them follows the rule for column 6 and row 6. Which one?",
+      "explain": "Only the second picture fills in the destroyed squares so that every row and every column of the grid has an even number of black squares, including column 6 and row 6. The other three pictures leave at least one row or column with an odd number of black squares."
+    }
+  ],
+  "options": [
+    "img:2011-CH-10-answerA.png",
+    "img:2011-CH-10-answerB.png",
+    "img:2011-CH-10-answerC.png",
+    "img:2011-CH-10-answerD.png"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

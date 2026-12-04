@@ -1,0 +1,37 @@
+{
+  "id": "2011-FR-01",
+  "year": "2011",
+  "kind": "card",
+  "title": "Print Window",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-FR-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has created a simplified word-processing program that lets you print the documents you write.",
+        "In the program, when you choose the \"print\" command, the following window appears, where you can set the printing options you want.",
+        "PRINT [[2011-FR-1-croix.png]]",
+        "Enter the values you want for each option:",
+        "Print double-sided: | yes / no",
+        "Number of pages per side: | 1 / 2",
+        "Pages to print: | all / from page [ ] to [ ]",
+        "[Start printing]",
+        "Double-sided printing means printing on both sides of a sheet of paper. Printing two pages per side means that the two pages are printed side by side on the sheet.",
+        "One of the 4 printing requests described below cannot be made in the print window of Beaver's program."
+      ],
+      "question": "Which one?",
+      "explain": "The print window only lets you select one continuous range of pages, from a first page to a last page. Pages 3, 5, 12 and 25 are scattered, so they cannot be selected together."
+    }
+  ],
+  "options": [
+    "Print the whole document, with 2 pages per side, double-sided.",
+    "Print pages No. 15 to No. 20, single-sided only.",
+    "Print pages No. 3, No. 5, No. 12 and No. 25, double-sided.",
+    "Print the first 10 pages of the document, single-sided only."
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

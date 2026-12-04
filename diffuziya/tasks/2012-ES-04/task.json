@@ -1,0 +1,35 @@
+{
+  "id": "2012-ES-04",
+  "year": "2012",
+  "kind": "card",
+  "title": "Pipes",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-ES-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "img:2012-ES-04.png",
+        "Pipes of different diameters (measured in centimetres) are joined together as shown in the picture. Beaver has a ball with a diameter of 1.5 cm. He drops it into the pipes.",
+        "If the ball comes out of the pipes, where could it come out?"
+      ],
+      "question": "Select all the possible exits.",
+      "explain": "The correct answers are D and E. Only the exits that are wide enough for the 1.5 cm ball to pass through are possible."
+    }
+  ],
+  "options": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "many": true,
+  "answer": [
+    3,
+    4
+  ],
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

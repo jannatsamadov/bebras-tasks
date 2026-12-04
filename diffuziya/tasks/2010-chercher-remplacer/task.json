@@ -1,0 +1,35 @@
+{
+  "id": "2010-chercher-remplacer",
+  "year": "2010",
+  "kind": "card",
+  "title": "Find and replace",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-chercher-remplacer",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver used his computer to write an essay. But he forgot that it had to be in the future tense, not the present, so now he has to change his text in many places. For example, instead of \"Castor défait parfaitement les noeuds\", he should write \"Castor défera parfaitement les noeuds\". Since the word \"défait\" appears often, there are many changes to make.",
+        "His word processor can do a \"find and replace\" on the whole text. But he has to use the \"find and replace\" function correctly.",
+        "For example, the command:",
+        "a | i | t",
+        "img:down_arrow.png",
+        "e | r | a",
+        "find and replace \"ait\" with \"era\"",
+        "produces the wrong result \"Castor défera parferaement les noeuds\"."
+      ],
+      "question": "Which command would change the verb \"nage\" into \"nagera\" in the sentence \"Castor est bon nageur. Il nage avec courage.\" WITHOUT changing any other words? Be careful: spaces are treated like any other letter.",
+      "explain": "Replacing \"nage \" (with a space after it) with \"nagera \" changes only the verb, because in \"nageur\" the \"nage\" is not followed by a space, so it is left alone. The result is \"Castor est bon nageur. Il nagera avec courage.\""
+    }
+  ],
+  "options": [
+    "n | a | g | e | [space] ↓ n | a | g | e | r | a | [space] — find and replace 'nage ' with 'nagera '",
+    "a | g | e ↓ a | g | e | r | a — find and replace 'age' with 'agera'",
+    "n | a | g | e ↓ n | a | g | e | r | a — find and replace 'nage ' with 'nagera '",
+    "None of these three commands"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

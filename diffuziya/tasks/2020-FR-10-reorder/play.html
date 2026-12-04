@@ -1,0 +1,297 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2020/2020-FR-10-reorder (Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-10-reorder -->
+<!-- ai: model=claude-haiku-5-5; client=port.mjs; at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="main-svg" style="touch-action:none;display:block;width:100%"></svg>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center">
+    <button id="undo" class="ch-btn primary sm" type="button"><img src="undo.png" alt="" style="width:15px;height:15px;vertical-align:middle;margin-right:4px">Undo</button>
+    <span id="counter" class="ch-badge" style="color:var(--ch-text)"></span>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const DATA=[
+  {seq:[0,0,1,0,0,1,1,1,0,0,1,0]},
+  {seq:[0,3,0,1,1,0,0,3,1,0,1,1]},
+  {seq:[0,2,1,0,3,0,2,3,1,2,1,1,3,0,3]}
+];
+// Shape ids: 0 hexagon, 1 star, 2 pentagon, 3 reverse triangle.
+const FILL=['primary','warn','text','good'];
+const CELL=50, SR=18, PAPER_W=770, ANIM=500;
+const step=ClassHub.step||0;
+const base=DATA[step].seq.slice();
+const N=base.length;
+const PAPER_H=N*CELL*0.7;
+const X0=(PAPER_W-CELL*N)/2;
+const Y0=(PAPER_H-CELL)/2;
+const cx=c=>X0+c*CELL+CELL/2;
+const cy=()=>Y0+CELL/2;
+
+const svg=document.getElementById('main-svg');
+const msgEl=document.getElementById('msg');
+const counterEl=document.getElementById('counter');
+const undoBtn=document.getElementById('undo');
+svg.setAttribute('viewBox','0 '+(Y0-20)+' '+PAPER_W+' '+(CELL+40));
+svg.setAttribute('width','100%');
+svg.style.maxWidth=PAPER_W+'px';
+
+function ns(t){return document.createElementNS('http://www.w3.org/2000/svg',t);}
+function el(t,attrs,parent){
+  const e=ns(t);
+  for(const k in attrs){e.setAttribute(k,attrs[k]);}
+  if(parent){parent.appendChild(e);}
+  return e;
+}
+function polyPts(angles,r){
+  return angles.map(a=>{const q=a*Math.PI/180;return (r*Math.cos(q)).toFixed(2)+','+(r*Math.sin(q)).toFixed(2);}).join(' ');
+}
+function starPts(){
+  const out=[];
+  for(let k=0;k<10;k++){
+    const q=(-90+36*k)*Math.PI/180;
+    const r=(k%2===0)?SR:SR*0.5;
+    out.push((r*Math.cos(q)).toFixed(2)+','+(r*Math.sin(q)).toFixed(2));
+  }
+  return out.join(' ');
+}
+const PTS=[
+  polyPts([0,60,120,180,240,300],SR),
+  starPts(),
+  polyPts([-90,-18,54,126,198],SR),
+  polyPts([90,210,330],SR)
+];
+function drawShape(id,x,y,parent){
+  return el('polygon',{points:PTS[id],transform:'translate('+x+' '+y+')',fill:ClassHub.color(FILL[id])},parent);
+}
+
+function flip(s,a,b){
+  const t=s.slice();
+  for(let i=a,j=b;i<j;i++,j--){const x=t[i];t[i]=t[j];t[j]=x;}
+  return t;
+}
+function replay(h){
+  let s=base.slice();
+  h.forEach(m=>{s=flip(s,m[0],m[1]);});
+  return s;
+}
+
+let seq=base.slice();
+let history=[];
+let busy=false;
+let locked=false;
+let drag=null;      // {anchor, cur}
+let selRange=null;  // [lo, hi] while dragging
+let marks=[];       // cells circled in red after a wrong verdict
+let marksOn=false;
+
+function render(o){
+  o=o||{};
+  const skip=o.skip||{};
+  const extra=o.extra||[];
+  svg.innerHTML='';
+  for(let c=0;c<N;c++){
+    const hi=selRange&&c>=selRange[0]&&c<=selRange[1];
+    el('rect',{x:X0+c*CELL,y:Y0,width:CELL,height:CELL,
+      fill:hi?ClassHub.color('soft'):ClassHub.color('surface'),
+      stroke:o.edge?ClassHub.color(o.edge):ClassHub.color('line'),
+      'stroke-width':o.edge?3:1},svg);
+  }
+  if(selRange&&selRange[0]<selRange[1]){
+    el('rect',{x:X0+selRange[0]*CELL-4,y:Y0-4,width:(selRange[1]-selRange[0]+1)*CELL+8,height:CELL+8,rx:4,
+      fill:'none',stroke:ClassHub.color('primary'),'stroke-width':3,opacity:0.5},svg);
+  }
+  for(let c=0;c<N;c++){
+    if(!skip[c]){drawShape(seq[c],cx(c),cy(),svg);}
+  }
+  extra.forEach(e=>drawShape(e.id,e.x,e.y,svg));
+  if(marksOn){
+    marks.forEach(c=>el('circle',{cx:cx(c),cy:cy(),r:CELL/2-1,fill:'none',
+      stroke:ClassHub.color('bad'),'stroke-width':3},svg));
+  }
+}
+
+function setCounter(n){counterEl.textContent='Number of operations done: '+n;}
+function updateUi(){
+  setCounter(history.length);
+  undoBtn.disabled=busy||locked||history.length===0;
+  ClassHub.canCheck(history.length>0);
+}
+function clearAll(){
+  marks=[];
+  marksOn=false;
+  msgEl.textContent='';
+  msgEl.style.color='var(--ch-bad)';
+}
+function showMsg(text,kind){
+  msgEl.textContent=text;
+  msgEl.style.color=kind==='warn'?'var(--ch-warn)':'var(--ch-bad)';
+}
+
+// The shapes of one flip move along a curve, like the original's trajectories.
+function pathPoint(m,t){
+  const xi=cx(m.from), xf=cx(m.to), yS=cy();
+  const xMid=(xi+xf)/2;
+  const yC=yS+m.dir*Math.abs(xi-xMid);
+  const u=1-t;
+  return [
+    u*u*u*xi+3*u*u*t*xi+3*u*t*t*xf+t*t*t*xf,
+    u*u*u*yS+3*u*u*t*yC+3*u*t*t*yC+t*t*t*yS
+  ];
+}
+async function flipAnim(before,a,b,dur){
+  const mid=(a+b)/2;
+  const movers=[];
+  for(let i=a;i<mid;i++){
+    const j=a+b-i;
+    movers.push({id:before[i],from:i,to:j,dir:-1});
+    movers.push({id:before[j],from:j,to:i,dir:1});
+  }
+  const skip={};
+  movers.forEach(m=>{skip[m.from]=true;});
+  const frames=10;
+  for(let f=1;f<=frames;f++){
+    const t=f/frames;
+    const extra=movers.map(m=>{
+      const p=pathPoint(m,t);
+      return {id:m.id,x:p[0],y:p[1]};
+    });
+    render({skip:skip,extra:extra});
+    await ClassHub.wait(dur/frames);
+  }
+}
+
+async function doMove(a,b){
+  busy=true;
+  clearAll();
+  updateUi();
+  const before=seq.slice();
+  await flipAnim(before,a,b,ANIM);
+  history.push([a,b]);
+  seq=flip(before,a,b);
+  busy=false;
+  ClassHub.sound('place');
+  render();
+  updateUi();
+}
+
+// Pointer position in board units; the grid row plus a 10 px margin counts as the grid.
+function svgPoint(e){
+  const pt=svg.createSVGPoint();
+  pt.x=e.clientX;
+  pt.y=e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function colAt(p){
+  if(p.y<Y0-10||p.y>Y0+CELL+10){return null;}
+  if(p.x<X0-10||p.x>X0+N*CELL+10){return null;}
+  let c=Math.floor((p.x-X0)/CELL);
+  return Math.max(0,Math.min(N-1,c));
+}
+
+svg.addEventListener('pointerdown',function(e){
+  if(busy||locked){return;}
+  const c=colAt(svgPoint(e));
+  if(c===null){return;}
+  clearAll();
+  drag={anchor:c,cur:c};
+  selRange=[c,c];
+  svg.setPointerCapture(e.pointerId);
+  ClassHub.sound('pick');
+  render();
+});
+svg.addEventListener('pointermove',function(e){
+  if(!drag){return;}
+  const c=colAt(svgPoint(e));
+  drag.cur=c;
+  selRange=(c===null)?null:[Math.min(drag.anchor,c),Math.max(drag.anchor,c)];
+  render();
+});
+function endDrag(e){
+  if(!drag){return;}
+  const d=drag;
+  drag=null;
+  selRange=null;
+  if(d.cur===null||d.cur===d.anchor){
+    render();
+    return;
+  }
+  doMove(Math.min(d.anchor,d.cur),Math.max(d.anchor,d.cur));
+}
+svg.addEventListener('pointerup',endDrag);
+svg.addEventListener('pointercancel',endDrag);
+
+undoBtn.addEventListener('click',function(){
+  if(busy||locked||history.length===0){return;}
+  clearAll();
+  history.pop();
+  seq=replay(history);
+  ClassHub.sound('tap');
+  render();
+  updateUi();
+});
+
+ClassHub.answer(()=>history.map(m=>[m[0],m[1]]));
+ClassHub.restore(function(ans){
+  clearAll();
+  const ok=Array.isArray(ans)&&ans.every(m=>Array.isArray(m)&&m.length===2&&
+    Number.isInteger(m[0])&&Number.isInteger(m[1])&&m[0]>=0&&m[1]<=N-1&&m[0]<m[1]);
+  history=ok?ans.map(m=>[m[0],m[1]]):[];
+  seq=replay(history);
+  render();
+  updateUi();
+});
+
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  clearAll();
+  updateUi();
+  const moves=history.slice();
+  const dur=Math.max(60,Math.min(450,Math.floor(3000/Math.max(1,moves.length))));
+  let cur=base.slice();
+  seq=cur;
+  setCounter(0);
+  render();
+  for(let k=0;k<moves.length;k++){
+    await flipAnim(cur,moves[k][0],moves[k][1],dur);
+    cur=flip(cur,moves[k][0],moves[k][1]);
+    seq=cur;
+    setCounter(k+1);
+    ClassHub.sound('place');
+    render();
+  }
+  if(v.right){
+    render({edge:'good'});
+    await ClassHub.wait(600);
+    if(v.score<1){
+      showMsg(v.message,'warn');
+    }else{
+      ClassHub.pop(document.getElementById('play'));
+    }
+  }else{
+    marks=(v.marks&&Array.isArray(v.marks.cells))?v.marks.cells.filter(c=>Number.isInteger(c)&&c>=0&&c<N):[];
+    for(let r=0;r<2;r++){
+      marksOn=true;
+      render();
+      await ClassHub.wait(250);
+      marksOn=false;
+      render();
+      await ClassHub.wait(150);
+    }
+    marksOn=true;
+    render();
+    showMsg(v.message,'bad');
+  }
+  locked=false;
+  updateUi();
+});
+
+render();
+updateUi();
+})();
+</script>
+</body></html>

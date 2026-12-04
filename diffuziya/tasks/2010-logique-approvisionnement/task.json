@@ -1,0 +1,33 @@
+{
+  "id": "2010-logique-approvisionnement",
+  "year": "2010",
+  "kind": "card",
+  "title": "Water Supply Logic",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-logique-approvisionnement",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has built a system of pipes to water its tree. Each valve can be opened or closed separately, to let water through or to block it. The valves are numbered 1, 2, 3 and 4.",
+        "img:enonce.jpg",
+        "Beaver uses the following logical formulas to describe the state of its watering system.",
+        "V1, V2, V3, V4 are four variables, each with the value either \"true\" or \"false\".",
+        "A variable is \"true\" if the matching valve is open.",
+        "A variable is \"false\" if the matching valve is closed."
+      ],
+      "question": "Which of the following logical formulas describes the system correctly? That is, which one is evaluated as true if the tree is watered and false if it is not, for all possible combinations of valve positions?",
+      "explain": "Option A is correct: the tree is watered when V1 is closed and V2 is open, and also when V3 and V4 are both open. Each of the other options gives the wrong result for some valve positions."
+    }
+  ],
+  "options": [
+    "((not V1) and V2) or (V3 and V4)",
+    "V2 and (V3 and V4)",
+    "(not V1) and V2",
+    "not (V1 and V2) or (V3 and V4)"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

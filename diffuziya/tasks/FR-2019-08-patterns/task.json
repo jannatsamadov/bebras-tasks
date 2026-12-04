@@ -1,0 +1,46 @@
+{
+  "id": "FR-2019-08-patterns",
+  "year": "2019",
+  "kind": "page",
+  "title": "Repeated patterns",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-08-patterns",
+  "ai": [
+    "model=claude-haiku-5-5; client=port.mjs; at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Place the 4 blue shapes on the grid.",
+        "The content of every shape should be the same."
+      ],
+      "question": "Place all 4 shapes so they all have the same content.",
+      "explain": "Every shape covers a Bluetooth sign, then a USB sign beside it, then a Wi-Fi sign under that USB sign. The first shape covers the Bluetooth sign in the second column of the top row, the USB sign next to it and the Wi-Fi sign under it.",
+      "grader": "FR-2019-08-patterns",
+      "step": 0
+    },
+    {
+      "body": [
+        "Place the 5 blue shapes on the grid.",
+        "The content of every shape should be the same."
+      ],
+      "question": "Place all 5 shapes so they all have the same content.",
+      "explain": "Every shape covers a USB, a Bluetooth and a Wi-Fi sign going down one column, with a USB sign beside the bottom Wi-Fi sign. The first shape covers USB, Bluetooth and Wi-Fi in the second column and a USB sign in the third column, next to the Wi-Fi sign.",
+      "grader": "FR-2019-08-patterns",
+      "step": 1
+    },
+    {
+      "body": [
+        "Place the 5 blue shapes on the grid.",
+        "The content of every shape should be the same.",
+        "You can turn the shapes at each step."
+      ],
+      "question": "Place all 5 shapes so they all have the same content.",
+      "explain": "Every shape covers Wi-Fi, USB, Bluetooth and Bluetooth in the same order, even when it is turned. The shape in the top right corner of the grid, turned three quarters, covers the Bluetooth sign in that corner.",
+      "grader": "FR-2019-08-patterns",
+      "step": 2
+    }
+  ],
+  "height": 480,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

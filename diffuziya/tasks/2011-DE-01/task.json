@@ -1,0 +1,39 @@
+{
+  "id": "2011-DE-01",
+  "year": "2011",
+  "kind": "card",
+  "title": "A Plant's Life",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-DE-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver loves plants. He has invented a programming language for simulating the growth of an imaginary plant.",
+        "Each picture starts with a square shape called \"a\". Any shape can be changed with three operations:",
+        "1. pousser: this operation doubles the size of the shape. You must give the direction in parentheses: droite, gauche, haut, or bas. For example, a.pousser(droite) doubles the width of the shape a, towards the right.",
+        "img:2011-DE-01_enonce.png",
+        "2. se_séparer: this operation splits the shape into two identical shapes by cutting it through the middle of its longest side. A square shape cannot be split into two. You must give 2 letters to name the new shapes.",
+        "For example, [b,c] = a.se_séparer() cuts the shape a into two smaller, identical shapes b and c. The first letter (here, b) names the new shape at the bottom or on the left, and the second letter (here, c) names the other one.",
+        "img:2011-DE-01_enonce2.png",
+        "3. mourir: this operation destroys the shape. For example, b.mourir() destroys the shape b.",
+        "img:2011-DE-01_enonce3.png",
+        "Beaver wants to write a program that changes picture 1 below into picture 2 below. The shape in picture 2 has no letter given; it can be any letter.",
+        "img:2011-DE-01_question.png",
+        "Below are 4 possible beginnings of a program. Three of them won't work, because they produce shapes that cannot be changed into the picture Beaver wants."
+      ],
+      "question": "Which one can be used to begin Beaver's program?",
+      "explain": "Pushing the square to the right twice gives a shape 4 wide and 1 high. Cutting it in the middle and keeping one half leaves a 2-by-1 shape, which can be transformed into the picture Beaver wants. The other beginnings end either with a 2x2 square, which cannot be turned into it, or with no shape at all."
+    }
+  ],
+  "options": [
+    "a.pousser(droite)\na.pousser(droite)\n[b,c] = a.se_séparer()\nb.mourir()",
+    "a.pousser(haut)\na.pousser(droite)\na.pousser(droite)\n[b,c] = a.se_séparer()\nb.mourir()",
+    "a.pousser(droite)\na.pousser(droite)\na.pousser(haut)\na.mourir()",
+    "a.pousser(droite)\n[b,c] = a.se_séparer()\nc.pousser(haut)\nc.pousser(droite)\nb.mourir()"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

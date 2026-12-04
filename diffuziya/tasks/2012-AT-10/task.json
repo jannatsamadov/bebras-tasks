@@ -1,0 +1,30 @@
+{
+  "id": "2012-AT-10",
+  "year": "2012",
+  "kind": "card",
+  "title": "Trendy Bikes",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-AT-10",
+  "ai": [
+    "model=qwen3.7-plus; client=castor/port-qwen.mjs"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A new trend has appeared in Beaver Town: having a bike with different shapes and colors. But to be trendy, you have to choose the parts carefully and, above all, combine them well.",
+        "The diagram below shows the trendy combinations. Start at the two wheels at the top and follow the lines down, going either left or right, to see which parts you can choose and combine.",
+        "img:2012-AT-10_image.png"
+      ],
+      "question": "Which of the bikes below does NOT follow the part combinations shown in the diagram?",
+      "explain": "Three of the bikes match a path that starts at the wheels and goes down the diagram. The second bike is not valid, because after going left and then right, there is no matching seat."
+    }
+  ],
+  "options": [
+    "img:2012-AT-10_imageA.png",
+    "img:2012-AT-10_imageB.png",
+    "img:2012-AT-10_imageC.png",
+    "img:2012-AT-10_imageD.png"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

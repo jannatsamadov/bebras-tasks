@@ -1,0 +1,25 @@
+{
+  "id": "2013-FR-14",
+  "year": "2013",
+  "kind": "page",
+  "title": "Parity Game",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-14",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver challenges you to his new board game. The goal is to make every row and every column of the board contain an even number of black pieces.",
+        "You can flip a square piece by clicking on it, which turns it from black to white, or the other way around. Note: flipping the piece with the red frame would be enough to win, but it is round, so you can't change its color."
+      ],
+      "question": "Flip square pieces so that every row and every column has an even number of black pieces.",
+      "explain": "Only the red piece's row and column have an odd number of black pieces. Flip a chain of 5 squares that leads from that row to that column, where each square shares a row or a column with the next one, and every row and column will be even again.",
+      "grader": "2013-FR-14",
+      "step": 0
+    }
+  ],
+  "height": 480,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

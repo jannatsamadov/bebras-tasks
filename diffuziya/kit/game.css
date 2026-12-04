@@ -1,0 +1,308 @@
+/*
+ * ClassHub mini-game kit: the platform's look for games written by AI as one HTML page
+ * (game "mini", src/games/MiniGame.tsx). Same font, colours and buttons as the app; dark mode follows the app.
+ * Classes and variables are listed for the AI in shared/lessonSpec.ts → MINI_FORMAT — keep both in step.
+ */
+@import url('theme.css');
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('nunito-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('nunito-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* the colours themselves: theme.css (the app and every kit page share it) */
+:root {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+body {
+  padding: 4px 2px 8px;
+  font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ch-text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+p {
+  margin: 0 0 0.75rem;
+}
+svg,
+canvas {
+  max-width: 100%;
+}
+
+/* ---------- text ---------- */
+.ch-prompt {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ch-muted);
+}
+.ch-muted {
+  color: var(--ch-muted);
+}
+.ch-good-text {
+  color: var(--ch-good-text);
+  font-weight: 900;
+}
+.ch-bad-text {
+  color: var(--ch-bad-text);
+  font-weight: 900;
+}
+.ch-big {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+.ch-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--ch-soft);
+  color: var(--ch-muted);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+/* ---------- layout ---------- */
+.ch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.5rem;
+}
+.ch-card {
+  padding: 1rem;
+  border: 2px solid var(--ch-line);
+  border-radius: 1.5rem;
+  background: var(--ch-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+.ch-panel {
+  padding: 0.75rem;
+  border-radius: 1.5rem;
+  background: var(--ch-primary-soft);
+}
+.ch-stack > * + * {
+  margin-top: 0.75rem;
+}
+
+/* ---------- buttons (like .btn in the app) ---------- */
+.ch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  border: 0;
+  border-bottom: 4px solid var(--ch-line-strong);
+  border-radius: 1rem;
+  background: var(--ch-surface);
+  color: var(--ch-text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, transform 0.1s, opacity 0.15s;
+}
+.ch-btn:hover {
+  background: var(--ch-soft);
+}
+.ch-btn:active {
+  transform: translateY(2px);
+}
+.ch-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.ch-btn.primary {
+  border-color: var(--ch-primary-edge);
+  background: var(--ch-primary);
+  color: #fff;
+}
+.ch-btn.primary:hover {
+  background: var(--ch-primary-hover);
+}
+.ch-btn.good {
+  border-color: var(--ch-good-edge);
+  background: var(--ch-good);
+  color: #fff;
+}
+.ch-btn.good:hover {
+  background: var(--ch-good-hover);
+}
+.ch-btn.bad {
+  border-color: var(--ch-bad-edge);
+  background: var(--ch-bad);
+  color: #fff;
+}
+.ch-btn.bad:hover {
+  background: var(--ch-bad-hover);
+}
+.ch-btn.ghost {
+  border: 2px solid var(--ch-line-strong);
+  border-bottom-width: 4px;
+}
+.ch-btn.sm {
+  min-height: 36px;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* ---------- tiles: things to tap, choose or drag ---------- */
+.ch-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--ch-line);
+  border-bottom-width: 4px;
+  border-radius: 1rem;
+  background: var(--ch-surface);
+  color: var(--ch-text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.12s, border-color 0.12s, background-color 0.12s;
+}
+button.ch-tile:hover,
+.ch-tile[draggable='true']:hover {
+  transform: translateY(-3px);
+  border-color: var(--ch-primary-line);
+}
+.ch-tile.selected {
+  border-color: var(--ch-primary);
+  background: var(--ch-primary-soft);
+  transform: translateY(-3px);
+}
+.ch-tile.right {
+  border-color: var(--ch-good);
+  background: var(--ch-good-soft);
+}
+.ch-tile.wrong {
+  border-color: var(--ch-bad-line);
+  background: var(--ch-bad-soft);
+  opacity: 0.6;
+}
+.ch-tile:disabled {
+  cursor: default;
+  transform: none;
+}
+.ch-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  border: 2px dashed var(--ch-primary-line);
+  border-radius: 1rem;
+  background: var(--ch-primary-soft);
+  color: var(--ch-primary-text);
+  font-weight: 800;
+}
+
+/* ---------- inputs ---------- */
+.ch-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ch-line);
+  border-radius: 0.75rem;
+  background: var(--ch-surface);
+  color: var(--ch-text);
+  font: inherit;
+  outline: none;
+}
+.ch-input:focus {
+  border-color: var(--ch-primary-line);
+}
+input[type='range'] {
+  accent-color: var(--ch-primary);
+}
+
+/* ---------- animations (as in the app) ---------- */
+@keyframes ch-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ch-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.ch-pop {
+  animation: ch-pop 0.35s ease-out both;
+}
+.ch-shake {
+  animation: ch-shake 0.4s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-pop,
+  .ch-shake {
+    animation: none;
+  }
+}

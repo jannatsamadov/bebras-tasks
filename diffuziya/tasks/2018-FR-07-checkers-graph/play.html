@@ -1,0 +1,276 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2018/2018-FR-07-checkers-graph (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-07-checkers-graph -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px">
+    <svg id="board"></svg>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div class="ch-card" style="padding:8px;text-align:center">
+        <div style="font-weight:bold;margin-bottom:4px;font-size:13px;color:var(--ch-text)">Objective:</div>
+        <svg id="target"></svg>
+      </div>
+      <div id="current-wrap" class="ch-card" style="padding:8px;text-align:center">
+        <div style="font-weight:bold;margin-bottom:4px;font-size:13px;color:var(--ch-text)">Your diagram:</div>
+        <svg id="current"></svg>
+      </div>
+    </div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var LETTERS = 'ABCDEFGH';
+  var N = 7, CELL = 50, OX = 15, OY = 15;
+  var LEVELS = [
+    { n: 4, start: [[1, 1], [4, 2], [1, 5], [5, 4]], pos: [[20, 30], [120, 50], [40, 130], [140, 150]], edges: ['AB', 'BC', 'CD'] },
+    { n: 5, start: [[1, 1], [6, 0], [5, 4], [1, 5], [4, 2]], pos: [[55, 30], [145, 30], [30, 115], [170, 115], [100, 160]], edges: ['AB', 'AC', 'BC', 'BD', 'CE', 'DE'] },
+    { n: 8, start: [[5, 1], [3, 3], [4, 6], [1, 5], [6, 2], [1, 1], [3, 0], [5, 5]], pos: [[20, 60], [20, 120], [140, 170], [70, 20], [70, 170], [180, 120], [180, 60], [140, 20]], edges: ['AD', 'AG', 'DG', 'DF', 'CD', 'CF', 'CH', 'EH', 'CE', 'EB', 'BF'] }
+  ];
+  var L = LEVELS[ClassHub.step] || LEVELS[0];
+  var start = L.start.map(function (p) { return p.slice(); });
+  var tokens = start.map(function (p) { return p.slice(); });
+
+  function pairKey(i, j) { return LETTERS.charAt(Math.min(i, j)) + LETTERS.charAt(Math.max(i, j)); }
+  var TARGET = {};
+  L.edges.forEach(function (e) { TARGET[pairKey(LETTERS.indexOf(e.charAt(0)), LETTERS.indexOf(e.charAt(1)))] = true; });
+
+  var boardSvg = document.getElementById('board');
+  var targetSvg = document.getElementById('target');
+  var currentSvg = document.getElementById('current');
+  var currentWrap = document.getElementById('current-wrap');
+  var msgEl = document.getElementById('msg');
+  var playEl = document.getElementById('play');
+  boardSvg.style.touchAction = 'none';
+
+  var drag = null, locked = false, lastMoved = -1, paint = {}, tokenPaint = {}, targetGood = false, msgText = '', canOn = null;
+
+  function el(parent, tag, attrs) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  function cx(c) { return OX + c * CELL + CELL / 2; }
+  function cy(r) { return OY + r * CELL + CELL / 2; }
+  function toBoard(e) {
+    var pt = boardSvg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(boardSvg.getScreenCTM().inverse());
+  }
+  function currentEdges() {
+    var out = [];
+    for (var a = 0; a < L.n; a++) {
+      for (var b = a + 1; b < L.n; b++) {
+        if (tokens[a][0] === tokens[b][0] || tokens[a][1] === tokens[b][1]) out.push([a, b]);
+      }
+    }
+    return out;
+  }
+  function colorOf(p) {
+    return p === 'good' ? ClassHub.color('good') : p === 'bad' ? ClassHub.color('bad') : ClassHub.color('text');
+  }
+
+  function tokenNode(parent, i, x, y) {
+    var g = el(parent, 'g', {});
+    g.style.cursor = 'grab';
+    el(g, 'circle', { cx: x, cy: y, r: 24, fill: 'transparent' });
+    var linked = lastMoved >= 0 && i !== lastMoved && (tokens[i][0] === tokens[lastMoved][0] || tokens[i][1] === tokens[lastMoved][1]);
+    var tp = tokenPaint[i];
+    el(g, 'circle', {
+      cx: x, cy: y, r: 18,
+      fill: linked ? ClassHub.color('primary') : ClassHub.color('surface'),
+      'fill-opacity': linked ? 0.35 : 1,
+      stroke: tp ? colorOf(tp) : ClassHub.color('text'),
+      'stroke-width': tp ? 4 : 1.5
+    });
+    var t = el(g, 'text', { x: x, y: y + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 'bold', fill: ClassHub.color('text') });
+    t.textContent = LETTERS.charAt(i);
+    t.style.pointerEvents = 'none';
+    g.addEventListener('pointerdown', function (e) {
+      if (locked || e.button > 0) return;
+      e.preventDefault();
+      var p = toBoard(e);
+      boardSvg.setPointerCapture(e.pointerId);
+      drag = { i: i, dx: p.x - cx(tokens[i][0]), dy: p.y - cy(tokens[i][1]), x: 0, y: 0 };
+      paint = {};
+      tokenPaint = {};
+      msgText = '';
+      ClassHub.sound('pick');
+      updateAll();
+    });
+  }
+
+  function renderBoard() {
+    boardSvg.innerHTML = '';
+    boardSvg.setAttribute('viewBox', '0 0 380 380');
+    boardSvg.setAttribute('width', '100%');
+    boardSvg.style.maxWidth = '380px';
+    el(boardSvg, 'rect', { x: 5, y: 5, width: 370, height: 370, rx: 10, fill: ClassHub.color('line') });
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        el(boardSvg, 'rect', { x: OX + c * CELL, y: OY + r * CELL, width: CELL, height: CELL, fill: ClassHub.color('surface'), stroke: ClassHub.color('line'), 'stroke-width': 1 });
+      }
+    }
+    if (lastMoved >= 0) {
+      var lc = tokens[lastMoved][0], lr = tokens[lastMoved][1];
+      el(boardSvg, 'rect', { x: cx(lc) - 17, y: OY, width: 34, height: N * CELL, fill: ClassHub.color('primary'), 'fill-opacity': 0.3 });
+      el(boardSvg, 'rect', { x: OX, y: cy(lr) - 17, width: N * CELL, height: 34, fill: ClassHub.color('primary'), 'fill-opacity': 0.3 });
+    }
+    for (var i = 0; i < L.n; i++) {
+      if (drag && drag.i === i) continue;
+      tokenNode(boardSvg, i, cx(tokens[i][0]), cy(tokens[i][1]));
+    }
+    if (drag) tokenNode(boardSvg, drag.i, drag.x, drag.y);
+  }
+
+  function drawGraph(svg, list) {
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', '0 0 200 190');
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = '200px';
+    list.forEach(function (e) {
+      el(svg, 'line', { x1: L.pos[e.i][0], y1: L.pos[e.i][1], x2: L.pos[e.j][0], y2: L.pos[e.j][1], stroke: e.color, 'stroke-width': e.w, 'stroke-linecap': 'round' });
+    });
+    for (var i = 0; i < L.n; i++) {
+      var x = L.pos[i][0], y = L.pos[i][1];
+      el(svg, 'circle', { cx: x, cy: y, r: 18, fill: ClassHub.color('surface'), stroke: ClassHub.color('text'), 'stroke-width': 2 });
+      var t = el(svg, 'text', { x: x, y: y + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 'bold', fill: ClassHub.color('text') });
+      t.textContent = LETTERS.charAt(i);
+    }
+  }
+  function renderCurrent() {
+    drawGraph(currentSvg, currentEdges().map(function (e) {
+      var p = paint[pairKey(e[0], e[1])];
+      return { i: e[0], j: e[1], color: colorOf(p), w: p ? 5 : 2.5 };
+    }));
+  }
+  function renderTarget() {
+    drawGraph(targetSvg, L.edges.map(function (e) {
+      return {
+        i: LETTERS.indexOf(e.charAt(0)), j: LETTERS.indexOf(e.charAt(1)),
+        color: targetGood ? ClassHub.color('good') : ClassHub.color('text'), w: targetGood ? 5 : 2.5
+      };
+    }));
+  }
+
+  function updateAll() {
+    renderBoard();
+    renderCurrent();
+    renderTarget();
+    msgEl.textContent = msgText;
+    var changed = tokens.some(function (p, i) { return p[0] !== start[i][0] || p[1] !== start[i][1]; });
+    if (changed !== canOn) {
+      canOn = changed;
+      ClassHub.canCheck(changed);
+    }
+  }
+
+  boardSvg.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var p = toBoard(e);
+    drag.x = p.x - drag.dx;
+    drag.y = p.y - drag.dy;
+    renderBoard();
+  });
+  boardSvg.addEventListener('pointerup', function (e) {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    var p = toBoard(e);
+    var x = p.x - d.dx, y = p.y - d.dy;
+    var c = Math.floor((x - OX) / CELL), r = Math.floor((y - OY) / CELL);
+    var inside = c >= 0 && c < N && r >= 0 && r < N;
+    var free = !tokens.some(function (q, k) { return k !== d.i && q[0] === c && q[1] === r; });
+    if (inside && free && (c !== tokens[d.i][0] || r !== tokens[d.i][1])) {
+      tokens[d.i] = [c, r];
+      lastMoved = d.i;
+      ClassHub.sound('place');
+    }
+    updateAll();
+  });
+  boardSvg.addEventListener('pointercancel', function () {
+    if (!drag) return;
+    drag = null;
+    updateAll();
+  });
+
+  function validAnswer(ans) {
+    if (!Array.isArray(ans) || ans.length !== L.n) return false;
+    var seen = {};
+    return ans.every(function (p) {
+      if (!Array.isArray(p) || p.length !== 2) return false;
+      var c = p[0], r = p[1];
+      if (!Number.isInteger(c) || !Number.isInteger(r) || c < 0 || c >= N || r < 0 || r >= N) return false;
+      var k = c + ',' + r;
+      if (seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+  }
+
+  ClassHub.answer(function () { return tokens.map(function (p) { return [p[0], p[1]]; }); });
+  ClassHub.restore(function (ans) {
+    tokens = validAnswer(ans) ? ans.map(function (p) { return [p[0], p[1]]; }) : start.map(function (p) { return p.slice(); });
+    drag = null;
+    lastMoved = -1;
+    paint = {};
+    tokenPaint = {};
+    targetGood = false;
+    msgText = '';
+    updateAll();
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    drag = null;
+    lastMoved = -1;
+    paint = {};
+    tokenPaint = {};
+    targetGood = false;
+    msgText = '';
+    updateAll();
+    var marked = v.marks && Array.isArray(v.marks.edges) ? v.marks.edges : [];
+    var mine = currentEdges();
+    for (var m = 0; m < mine.length; m++) {
+      var i = mine[m][0], j = mine[m][1];
+      var k = pairKey(i, j);
+      if (marked.indexOf(k) >= 0) {
+        paint[k] = 'bad';
+        tokenPaint[i] = 'bad';
+        tokenPaint[j] = 'bad';
+        updateAll();
+        ClassHub.sound('tap');
+        await ClassHub.wait(450);
+      } else if (TARGET[k]) {
+        paint[k] = 'good';
+        if (tokenPaint[i] !== 'bad') tokenPaint[i] = 'good';
+        if (tokenPaint[j] !== 'bad') tokenPaint[j] = 'good';
+        updateAll();
+        ClassHub.sound('place');
+        await ClassHub.wait(300);
+      } else {
+        await ClassHub.wait(300);
+      }
+    }
+    if (v.right) {
+      targetGood = true;
+      for (var t = 0; t < L.n; t++) tokenPaint[t] = 'good';
+      updateAll();
+      await ClassHub.wait(500);
+      ClassHub.pop(playEl);
+      return;
+    }
+    if (marked.length) ClassHub.shake(currentWrap);
+    msgText = v.message || '';
+    updateAll();
+    locked = false;
+  });
+
+  updateAll();
+})();
+</script>
+</body></html>

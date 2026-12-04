@@ -1,0 +1,30 @@
+{
+  "id": "2010-t9",
+  "year": "2010",
+  "kind": "card",
+  "title": "T9",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-t9",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "On Beaver's mobile phone, the keys numbered 2 to 9 also stand for three or four letters each. So you can type a word by pressing the matching number key for each letter.",
+        "The T9 software (\"text on 9 keys\") searches a dictionary for the words that match the digits entered. For example, if Beaver types \"7243\", T9 offers him the words \"pages\", \"rages\", \"raid\", \"raie\" and \"scie\".",
+        "img:enonce.jpg"
+      ],
+      "question": "Which sequence of words would T9 offer if Beaver typed \"7647\" \"666\" \"764\"?",
+      "explain": "On the keypad, \"Sois mon roi\" gives 7647 (S, O, I, S), 666 (M, O, N) and 764 (R, O, I). Each of the other sequences contains a word whose first letter is on a different key."
+    }
+  ],
+  "options": [
+    "Bois mon roi",
+    "Sois mon toi",
+    "Quel nom toi",
+    "Sois mon roi"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

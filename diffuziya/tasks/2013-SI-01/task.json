@@ -1,0 +1,48 @@
+{
+  "id": "2013-SI-01",
+  "year": "2013",
+  "kind": "page",
+  "title": "Absent Student",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SI-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "At school, beavers love spreading rumors. The diagram shows who repeats rumors to whom.",
+        "This morning, Farid shared a rumor that quickly spread among the beavers. But at noon, Mounira and Boris, who had heard the rumor, met Kevin, who had not heard it.",
+        "They figured out that one of the beavers is absent today. Who is it?"
+      ],
+      "question": "Choose the name of the absent beaver.",
+      "explain": "Farid's rumor reaches Nathan, and Nathan is the only one who passes it on to Kevin. Kevin did not hear it, so Nathan must be the beaver who is away.",
+      "grader": "2013-SI-01",
+      "step": 0
+    },
+    {
+      "body": [
+        "At school, beavers love spreading rumors. The diagram shows who repeats rumors to whom.",
+        "This morning, Mounira shared a rumor that quickly spread among the beavers. But at noon, Nicolas and Hasna, who had heard the rumor, met Boris and Nathan, who had not heard it.",
+        "They figured out that one of the beavers is absent today. Who is it?"
+      ],
+      "question": "Choose the name of the absent beaver.",
+      "explain": "Every path from Mounira to Boris and to Nathan goes through Angela. Boris and Nathan did not hear the rumor, so Angela must be the beaver who is away.",
+      "grader": "2013-SI-01",
+      "step": 1
+    },
+    {
+      "body": [
+        "At school, beavers love spreading rumors. The diagram shows who repeats rumors to whom.",
+        "This morning, Anna shared a rumor that quickly spread among the beavers. But at noon, Yamina and Farid, who had heard the rumor, met Angela and Daniela, who had not heard it.",
+        "They figured out that one of the beavers is absent today. Who is it?"
+      ],
+      "question": "Choose the name of the absent beaver.",
+      "explain": "Yamina and Farid hear it from Anna by paths that do not pass through Mounira (Anna to Boris to Nathan to Yamina). Angela and Daniela can only get it through Mounira, so Mounira must be the one who is away.",
+      "grader": "2013-SI-01",
+      "step": 2
+    }
+  ],
+  "height": 700,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

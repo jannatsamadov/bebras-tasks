@@ -1,0 +1,35 @@
+{
+  "id": "2012-DE-05",
+  "year": "2012",
+  "kind": "card",
+  "title": "Let's Plant Flowers",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-DE-05",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A small beaver and a big beaver are planting flowers in a garden. The small beaver takes smaller steps and plants the flowers closer to him than the big beaver does.",
+        "img:2012-DE-05_image.png",
+        "At the start, the two beavers stand back to back, so they face in opposite directions. Then each one follows these instructions:",
+        "Repeat twice:",
+        "    Plant a flower on your right",
+        "    Take a step forward",
+        "    Plant a flower on your left",
+        "    Take a step forward"
+      ],
+      "question": "When both beavers have finished, what does the garden look like?",
+      "explain": "The small beaver takes smaller steps, so his footprints are on the left half of each picture. Only picture A shows both beavers planting their first flower on their right, as the instructions say."
+    }
+  ],
+  "options": [
+    "img:2012-DE-05_imageA.png",
+    "img:2012-DE-05_imageB.png",
+    "img:2012-DE-05_imageC.png",
+    "img:2012-DE-05_imageD.png"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

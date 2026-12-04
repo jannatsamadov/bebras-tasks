@@ -1,0 +1,45 @@
+{
+  "id": "2014-SI-02-alien-language",
+  "year": "2014",
+  "kind": "page",
+  "title": "Alien Language",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SI-02-alien-language",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "When Beavers arrived on Pluto, they found a robot can be directed by whistling. When the Beavers whistled « Mi, Si, Si, La, Do », The robot moved from the Beaver box to its current position on the map.",
+        "Beavers now wants the robot to continues his way to the strange golden palace. Write down the note that Beaver should whistle."
+      ],
+      "question": "Place the notes in the blue boxes to direct the robot.",
+      "explain": "Mi means right, La left, Si down and Do up. So the robot goes left, down, left, up and up, from its square to the golden palace.",
+      "grader": "2014-SI-02-alien-language",
+      "step": 0
+    },
+    {
+      "body": [
+        "When Beavers arrived on Pluto, they found a robot can be directed by whistling. When the Beavers whistled « Mi, Mi, La, La, Si », The robot moved from the Beaver box to its current position on the map.",
+        "Beavers now wants the robot to continues his way to the strange golden palace. Write down the note that Beaver should whistle."
+      ],
+      "question": "Place the notes in the blue boxes to direct the robot.",
+      "explain": "Mi means left, La up, Si right and Do down. Two ways of seven notes reach the palace, for example: up, left, up, right, right, down, right.",
+      "grader": "2014-SI-02-alien-language",
+      "step": 1
+    },
+    {
+      "body": [
+        "When Beavers arrived on Pluto, they found a robot can be directed by whistling. When the Beavers whistled « La, La, Si, La, La, Si, La, Si », The robot moved from the Beaver box to its current position on the map.",
+        "Beavers now wants the robot to continues his way to the strange golden palace. Write down the note that Beaver should whistle."
+      ],
+      "question": "Place the notes in the blue boxes to direct the robot.",
+      "explain": "This version uses only three notes: Mi, La and Si.",
+      "grader": "2014-SI-02-alien-language",
+      "step": 2
+    }
+  ],
+  "height": 560,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

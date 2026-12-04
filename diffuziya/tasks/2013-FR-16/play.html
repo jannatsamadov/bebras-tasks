@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-16 (Mathias Hiron, Arthur Charguéraud, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-16 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <div class="ch-card" style="width:100%;max-width:560px;box-sizing:border-box;padding:10px 12px">
+    <div class="ch-row" style="justify-content:flex-start;gap:6px 8px;margin:6px 0">
+      <span>Weight of a brick:</span><input id="f0w" class="ch-input" maxlength="4" style="width:64px;text-align:center"><span>kg.</span>
+      <span>Price of a brick:</span><input id="f0p" class="ch-input" maxlength="4" style="width:64px;text-align:center"><span>€.</span>
+      <span>Price per kilo of bricks:</span><b id="f0r">...</b><span>€/kg.</span>
+    </div>
+    <div class="ch-row" style="justify-content:flex-start;gap:6px 8px;margin:6px 0">
+      <span>Weight of a log:</span><input id="f1w" class="ch-input" maxlength="4" style="width:64px;text-align:center"><span>kg.</span>
+      <span>Price of a log:</span><input id="f1p" class="ch-input" maxlength="4" style="width:64px;text-align:center"><span>€.</span>
+      <span>Price per kilo of logs:</span><b id="f1r">...</b><span>€/kg.</span>
+    </div>
+  </div>
+  <div class="ch-row" style="width:100%;max-width:560px;align-items:stretch;gap:10px">
+    <div class="ch-card" style="flex:1 1 240px;box-sizing:border-box;padding:10px;font-size:14px">
+      <div style="font-weight:bold;text-align:center;text-decoration:underline;margin-bottom:6px">Castor's strategy</div>
+      <div style="margin:4px 0">Take <b id="b0n">...</b> brick(s): <span id="b0w">...</span> kg for <span id="b0p">...</span> €.</div>
+      <div style="margin:4px 0">Take <b id="b1n">...</b> log(s): <span id="b1w">...</span> kg for <span id="b1p">...</span> €.</div>
+      <div style="margin:4px 0">Total backpack: <span id="bw">...</span> kg for <b id="bp">...</b> €.</div>
+    </div>
+    <div class="ch-card" style="flex:1 1 240px;box-sizing:border-box;padding:10px;font-size:14px">
+      <div style="font-weight:bold;text-align:center;text-decoration:underline;margin-bottom:6px">Your strategy</div>
+      <div style="margin:4px 0">Take <input id="u0" class="ch-input" maxlength="4" style="width:56px;text-align:center"> brick(s): <span id="u0w">...</span> kg for <span id="u0p">...</span> €.</div>
+      <div style="margin:4px 0">Take <input id="u1" class="ch-input" maxlength="4" style="width:56px;text-align:center"> log(s): <span id="u1w">...</span> kg for <span id="u1p">...</span> €.</div>
+      <div style="margin:4px 0">Total backpack: <span id="uw">...</span> kg for <b id="up">...</b> €.</div>
+    </div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const START=['7','5','6','4','0','0'];
+const INPUTS=['f0w','f0p','f1w','f1p','u0','u1'];
+const ALL=['f0w','f0p','f1w','f1p','f0r','f1r','u0','u1','uw','up','bw','bp'];
+const CAP=20;
+const CASTOR=['b0n','b0w','b0p','b1n','b1w','b1p','bw','bp'];
+const USER=['u0w','u0p','u1w','u1p','uw','up'];
+const msgEl=document.getElementById('msg');
+const play=document.getElementById('play');
+let marked=[];
+function $(id){return document.getElementById(id);}
+function setText(id,t){$(id).textContent=t;}
+function vals(){return INPUTS.map(id=>$(id).value);}
+function whole(s){return /^\d+$/.test(s);}
+function pos(s){return whole(s)&&parseInt(s,10)>0;}
+function fmtRate(r){return String(Math.round(r*100)/100);}
+function parsed(a){
+  if(!(pos(a[0])&&pos(a[1])&&pos(a[2])&&pos(a[3]))) return null;
+  const w0=parseInt(a[0],10),p0=parseInt(a[1],10),w1=parseInt(a[2],10),p1=parseInt(a[3],10);
+  if(p0/w0<p1/w1) return null;
+  return {w0:w0,p0:p0,w1:w1,p1:p1};
+}
+function render(){
+  const a=vals();
+  const ok0=pos(a[0])&&pos(a[1]), ok1=pos(a[2])&&pos(a[3]);
+  setText('f0r', ok0 ? fmtRate(parseInt(a[1],10)/parseInt(a[0],10)) : '...');
+  setText('f1r', ok1 ? fmtRate(parseInt(a[3],10)/parseInt(a[2],10)) : '...');
+  const c=parsed(a);
+  if(c){
+    const b0=Math.floor(CAP/c.w0), b0w=b0*c.w0, b0p=b0*c.p0;
+    const b1=Math.floor((CAP-b0w)/c.w1), b1w=b1*c.w1, b1p=b1*c.p1;
+    setText('b0n',b0); setText('b0w',b0w); setText('b0p',b0p);
+    setText('b1n',b1); setText('b1w',b1w); setText('b1p',b1p);
+    setText('bw',b0w+b1w); setText('bp',b0p+b1p);
+  }else{
+    CASTOR.forEach(id=>setText(id,'...'));
+  }
+  if(c&&whole(a[4])&&whole(a[5])){
+    const n0=parseInt(a[4],10), n1=parseInt(a[5],10);
+    const u0w=n0*c.w0, u0p=n0*c.p0, u1w=n1*c.w1, u1p=n1*c.p1;
+    setText('u0w',u0w); setText('u0p',u0p); setText('u1w',u1w); setText('u1p',u1p);
+    setText('uw',u0w+u1w); setText('up',u0p+u1p);
+  }else{
+    USER.forEach(id=>setText(id,'...'));
+  }
+}
+function refresh(){
+  render();
+  ClassHub.canCheck(vals().some((v,i)=>v!==START[i]));
+}
+function clearMarks(){
+  marked.forEach(e=>{e.style.borderColor='';e.style.borderWidth='';e.style.color='';});
+  marked=[];
+  msgEl.textContent='';
+}
+function paint(id,good){
+  const e=$(id);
+  if(!e) return;
+  if(good&&e.tagName!=='INPUT'&&e.textContent==='...') return;
+  if(e.tagName==='INPUT'){
+    e.style.borderColor=good?'var(--ch-good)':'var(--ch-bad)';
+    e.style.borderWidth='2px';
+  }else{
+    e.style.color=good?'var(--ch-good)':'var(--ch-bad)';
+  }
+  marked.push(e);
+  if(!good) ClassHub.shake(e);
+}
+async function playBag(c,n0,n1){
+  const total=n0+n1;
+  if(total===0) return;
+  const frames=Math.min(total,12), gap=Math.round(3000/frames);
+  for(let f=1;f<=frames;f++){
+    const k=Math.round(total*f/frames);
+    const bricks=Math.min(k,n0), logs=k-bricks;
+    setText('uw',bricks*c.w0+logs*c.w1);
+    setText('up',bricks*c.p0+logs*c.p1);
+    ClassHub.sound('place');
+    await ClassHub.wait(gap);
+  }
+}
+INPUTS.forEach(id=>$(id).addEventListener('input',()=>{clearMarks();refresh();}));
+ClassHub.answer(()=>vals());
+ClassHub.restore(function(ans){
+  const arr=Array.isArray(ans)&&ans.length===6?ans:START;
+  INPUTS.forEach((id,i)=>{const x=arr[i];$(id).value=x==null?'':String(x);});
+  clearMarks();
+  refresh();
+});
+ClassHub.onVerdict(async function(v){
+  clearMarks();
+  INPUTS.forEach(id=>$(id).disabled=true);
+  const a=vals();
+  const c=parsed(a);
+  if(c&&whole(a[4])&&whole(a[5])) await playBag(c,parseInt(a[4],10),parseInt(a[5],10));
+  if(v.right){
+    ALL.forEach(id=>paint(id,true));
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  }else{
+    const bad=(v.marks&&v.marks.ids)||[];
+    if(v.marks) ALL.forEach(id=>{if(bad.indexOf(id)<0) paint(id,true);});
+    bad.forEach(id=>paint(id,false));
+    msgEl.textContent=v.message||'';
+  }
+  INPUTS.forEach(id=>$(id).disabled=false);
+});
+INPUTS.forEach((id,i)=>{$(id).value=START[i];});
+refresh();
+})();
+</script>
+</body></html>

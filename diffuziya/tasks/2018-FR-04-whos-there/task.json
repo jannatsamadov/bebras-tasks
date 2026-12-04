@@ -1,0 +1,51 @@
+{
+  "id": "2018-FR-04-whos-there",
+  "year": "2018",
+  "kind": "page",
+  "title": "Who's there",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-04-whos-there",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "When you click the big gray button, shapes will start entering the house, one by one.",
+        "To help you remember, draw dots or lines in the bottom area.",
+        "At the beginning, the house is empty.",
+        "Every time 3 identical shapes are in the house, click on the big gray button."
+      ],
+      "question": "Click the big gray button every time 3 identical shapes are in the house.",
+      "explain": "Click when the 5th shape (a blue hexagon) comes in: the house then holds 3 blue hexagons. Click again when the 10th shape (the third purple star) and the 12th shape (the third red square) come in.",
+      "grader": "2018-FR-04-whos-there",
+      "step": 0
+    },
+    {
+      "body": [
+        "When you click the big gray button, shapes will start entering or leaving the house, one by one.",
+        "To help you remember, draw dots or lines in the bottom area.",
+        "At the beginning, the house is empty.",
+        "Every time 3 identical shapes are in the house, click on the big gray button."
+      ],
+      "question": "Click the big gray button every time 3 identical shapes are in the house.",
+      "explain": "Click when the 17th shape (a diamond) comes in: the house then holds 3 diamonds, because one diamond left at the 12th step. Click again when the 18th shape (the third blue hexagon) and the 19th shape (the third green triangle) come in.",
+      "grader": "2018-FR-04-whos-there",
+      "step": 1
+    },
+    {
+      "body": [
+        "When you click the big gray button, shapes will start entering the house, as pairs.",
+        "To help you remember, draw dots or lines in the bottom area.",
+        "At the beginning, the house is empty.",
+        "Every time 3 identical pairs of shapes are in the house, click on the big gray button."
+      ],
+      "question": "Click the big gray button every time 3 identical pairs of shapes are in the house.",
+      "explain": "The third pair of two diamonds comes in at step 8, so click then. Click again at step 14 (the third pair of a red square and a green triangle) and at step 16 (the third pair of two green triangles).",
+      "grader": "2018-FR-04-whos-there",
+      "step": 2
+    }
+  ],
+  "height": 680,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

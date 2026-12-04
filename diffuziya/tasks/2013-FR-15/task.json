@@ -1,0 +1,42 @@
+{
+  "id": "2013-FR-15",
+  "year": "2013",
+  "kind": "page",
+  "title": "Water the Plant",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-15",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Drag the instructions into the right order so that the robot on the 7th square waters the plant and doesn't leave the tap running."
+      ],
+      "question": "Put the instructions in the right order.",
+      "explain": "The robot starts with the can, so moving left 5 brings it to the tap on square 2. It opens the tap, waits 3 seconds for the can to fill, closes the tap, moves right 3 to the flower on square 5 and pours.",
+      "grader": "2013-FR-15",
+      "step": 0
+    },
+    {
+      "body": [
+        "Drag the instructions into the right order so that the robot on the 4th square waters the plant and doesn't leave the tap running."
+      ],
+      "question": "Put the instructions in the right order.",
+      "explain": "The can is on square 9, so the robot moves right 5 and picks it up. Then it moves left 8 to the tap on square 1, opens it, waits 3 seconds, closes it, moves right 5 to the flower on square 6 and pours.",
+      "grader": "2013-FR-15",
+      "step": 1
+    },
+    {
+      "body": [
+        "Drag the instructions into the right order so that the robot on the 4th square waters the plant and doesn't leave the tap running."
+      ],
+      "question": "Put the instructions in the right order.",
+      "explain": "Moving right 9 from square 4 would take the robot off the row, so it first moves left 2, then right 9 to the can on square 11. Next it moves left 3 to the tap on square 8, opens it, waits 3 seconds, closes it, moves right 2 and then left 9 to the flower on square 1 and pours.",
+      "grader": "2013-FR-15",
+      "step": 2
+    }
+  ],
+  "height": 600,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

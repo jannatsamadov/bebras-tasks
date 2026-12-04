@@ -1,0 +1,36 @@
+{
+  "id": "2010-scarabee-robot",
+  "year": "2010",
+  "kind": "card",
+  "title": "The Robot Beetle",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-scarabee-robot",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A robot beetle can move on this grid like this:",
+        " | A | B | C | D | E",
+        "1 | [[right2.png]] | [[right2.png]] | [[down.png]] | [[down2.png]] | [[empty.png]]",
+        "2 | [[down2.png]] | [[right.png]] | [[down3.png]] | [[right.png]] | [[empty.png]]",
+        "3 | [[right.png]] | [[up.png]] | [[down.png]] | [[left.png]] | [[empty.png]]",
+        "4 | [[right.png]] | [[up3.png]] | [[right2.png]] | [[right.png]] | [[empty.png]]",
+        "The robot beetle starts on any square in columns A to D. It counts the arrows in that square. Then it moves that many squares in the direction of the arrows, and stops.",
+        "For example, if it is on B4, it moves three squares up and ends on B1.",
+        "The robot beetle keeps going until it leaves the grid or lands on a square in column E."
+      ],
+      "question": "Which squares in column A can the beetle start from to end up on a square in column E?",
+      "explain": "Starting from A2, the beetle reaches E4, and A4 lies on that path, so A4 also leads to E4. Starting from A1 and starting from A3 both take the beetle out of the grid at the bottom of column C instead."
+    }
+  ],
+  "options": [
+    "A1 and A2",
+    "A2 and A4",
+    "A2, A3 and A4",
+    "A1 and A4"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,436 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-CH-07-rectangles (Caroline Bösinger, caroline.boesinger@gmx.ch, Switzerland ; Ivo Blöchliger, ivo@bloechligair.ch, Switzerland ; Christian Datzko, christian@datzko.ch, Switzerland ; Arthur Chargueraud, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-CH-07-rectangles -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<style>
+@keyframes ch-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+.ch-blink { animation: ch-blink 0.3s 3; }
+@media (prefers-reduced-motion: reduce) { .ch-blink { animation: none; } }
+</style>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px">
+    <div class="ch-card" style="padding:10px;width:200px;display:flex;flex-direction:column;gap:8px">
+      <div style="font-weight:800;font-size:16px">Instructions</div>
+      <div id="palette" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div id="programCard" class="ch-card" style="padding:10px;width:200px;display:flex;flex-direction:column;gap:8px">
+      <div style="font-weight:800;font-size:16px">Build your Program</div>
+      <div id="program" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:220px;max-width:100%">
+      <div class="ch-card" style="padding:8px;width:100%;display:flex;justify-content:center">
+        <svg id="target"></svg>
+      </div>
+      <div class="ch-card" style="padding:8px;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="font-weight:800;font-size:16px">Result after 4 repetitions</div>
+        <svg id="result"></svg>
+        <div id="runmsg" class="ch-muted" style="min-height:1.4em;font-size:14px;text-align:center"></div>
+      </div>
+      <button id="try" class="ch-btn primary sm">Try</button>
+    </div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:15px"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var PICTURES = [
+    [0, 2, 1, 3, 6],
+    [1, 4, 0, 2, 5, 2, 5, 2, 5, 2],
+    [2, 6, 2, 5, 0, 2, 1, 5, 2, 6, 2, 6]
+  ];
+  var LABELS = ['Take the red pencil', 'Take the black pencil', 'Move one cell forward', 'Move 2 cells forward', 'Move 3 cells forward', 'Turn left', 'Turn right'];
+  var SPEEDS = [400, 300, 300];
+  var DIRS = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+  var ROT = [0, 270, 180, 90];
+  var SIDE = 6;
+  var MAX = 12;
+  var RED = '#ff0000';
+  var TEXT = {
+    repetition: 'Repetition number ',
+    outside: 'The robot is out of the zone.',
+    over: 'Execution completed.',
+    none: 'No instructions provided.',
+    attempt: 'Try',
+    stop: 'Stop',
+    clear: 'Clear drawing',
+    failure: ''
+  };
+  var NS = 'http://www.w3.org/2000/svg';
+  var ROW_STYLE = 'width:100%;min-width:0;min-height:36px;justify-content:flex-start;font-size:15px;padding:0.25rem 0.6rem;touch-action:none;cursor:grab';
+  var SLOT_STYLE = 'width:100%;min-width:0;min-height:36px;display:flex';
+
+  var step = ClassHub.step;
+  var picture = PICTURES[step];
+  var seq = [];
+  var locked = false;
+  var run = null;
+  var drag = null;
+  var tileEls = [];
+  var lineMap = {};
+  var targetColors = null;
+
+  var palette = document.getElementById('palette');
+  var program = document.getElementById('program');
+  var programCard = document.getElementById('programCard');
+  var targetSvg = document.getElementById('target');
+  var resultSvg = document.getElementById('result');
+  var runMsg = document.getElementById('runmsg');
+  var msgEl = document.getElementById('msg');
+  var tryBtn = document.getElementById('try');
+  var playEl = document.getElementById('play');
+
+  function emptyColors() {
+    var c = [];
+    for (var x = 0; x < SIDE; x++) {
+      c.push([]);
+      for (var y = 0; y < SIDE; y++) c[x].push([null, null]);
+    }
+    return c;
+  }
+
+  function newSim(instrs) {
+    return { instrs: instrs, step: 0, colors: emptyColors(), rx: 1, ry: 1, dir: 0, pen: 'black', message: '', done: false };
+  }
+
+  function simStep(sim) {
+    var n = sim.instrs.length;
+    if (sim.step >= 4 * n) {
+      sim.message = n === 0 ? TEXT.none : TEXT.over;
+      sim.done = true;
+      return;
+    }
+    var i = sim.step % n;
+    if (i === 0) sim.message = TEXT.repetition + (sim.step / n + 1) + '.';
+    var ins = sim.instrs[i];
+    if (ins === 0) {
+      sim.pen = 'red';
+    } else if (ins === 1) {
+      sim.pen = 'black';
+    } else if (ins >= 2 && ins <= 4) {
+      for (var k = 0; k < ins - 1; k++) {
+        var nx = sim.rx + DIRS[sim.dir][0];
+        var ny = sim.ry + DIRS[sim.dir][1];
+        if (nx < 0 || ny < 0 || nx >= SIDE || ny >= SIDE) {
+          sim.message = TEXT.outside;
+          sim.done = true;
+          return;
+        }
+        var cx = sim.dir === 2 ? sim.rx - 1 : sim.rx;
+        var cy = sim.dir === 1 ? sim.ry - 1 : sim.ry;
+        sim.colors[cx][cy][sim.dir === 0 || sim.dir === 2 ? 0 : 1] = sim.pen;
+        sim.rx = nx;
+        sim.ry = ny;
+      }
+    } else if (ins === 5) {
+      sim.dir = (sim.dir + 1) % 4;
+    } else if (ins === 6) {
+      sim.dir = (sim.dir + 3) % 4;
+    }
+    sim.step++;
+  }
+
+  function corner(dim, x) {
+    return 10 + x * (dim - 20) / (SIDE - 1);
+  }
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(NS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function segment(dim, x, y, d, width, color) {
+    var x2 = d === 0 ? x + 1 : x;
+    var y2 = d === 0 ? y : y + 1;
+    return svgEl('line', {
+      x1: corner(dim, x), y1: corner(dim, y), x2: corner(dim, x2), y2: corner(dim, y2),
+      stroke: color, 'stroke-width': width, 'stroke-linecap': 'round'
+    });
+  }
+
+  function drawBoard(svg, dim, colors, robot, lines) {
+    var LINE = ClassHub.color('line');
+    var INK = ClassHub.color('text');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute('viewBox', '0 0 ' + dim + ' ' + dim);
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = dim + 'px';
+    for (var x = 0; x < SIDE; x++) {
+      for (var y = 0; y < SIDE; y++) {
+        if (x < SIDE - 1) svg.appendChild(segment(dim, x, y, 0, 1, LINE));
+        if (y < SIDE - 1) svg.appendChild(segment(dim, x, y, 1, 1, LINE));
+      }
+    }
+    for (var a = 0; a < SIDE; a++) {
+      for (var b = 0; b < SIDE; b++) {
+        for (var d = 0; d < 2; d++) {
+          var c = colors[a][b][d];
+          if (!c) continue;
+          var el = segment(dim, a, b, d, 3, c === 'red' ? RED : INK);
+          svg.appendChild(el);
+          if (lines) lines[a + ',' + b + ',' + d] = el;
+        }
+      }
+    }
+    if (robot) {
+      var cx = corner(dim, robot.rx);
+      var cy = corner(dim, robot.ry);
+      var s = 15;
+      svg.appendChild(svgEl('image', {
+        href: 'robot.png', x: cx - s / 2, y: cy - s / 2, width: s, height: s,
+        transform: 'rotate(' + ROT[robot.dir] + ' ' + cx + ' ' + cy + ')'
+      }));
+    }
+  }
+
+  function drawTarget() {
+    drawBoard(targetSvg, 150, targetColors, null, null);
+  }
+
+  function drawResult(sim) {
+    lineMap = {};
+    var view = sim || newSim([]);
+    drawBoard(resultSvg, 200, view.colors, { rx: view.rx, ry: view.ry, dir: view.dir }, lineMap);
+    runMsg.textContent = sim ? sim.message : '';
+  }
+
+  function tryLabel() {
+    if (!run) return TEXT.attempt;
+    return run.stopped ? TEXT.clear : TEXT.stop;
+  }
+
+  function renderPalette() {
+    palette.innerHTML = '';
+    for (var k = 0; k < LABELS.length; k++) {
+      var el = document.createElement('div');
+      el.className = 'ch-tile';
+      el.dataset.kind = 'pal';
+      el.dataset.ins = k;
+      el.textContent = LABELS[k];
+      el.style.cssText = ROW_STYLE;
+      palette.appendChild(el);
+    }
+  }
+
+  function renderProgram() {
+    program.innerHTML = '';
+    tileEls = [];
+    for (var i = 0; i < MAX; i++) {
+      var el = document.createElement('div');
+      if (i < seq.length) {
+        el.className = 'ch-tile';
+        el.dataset.kind = 'seq';
+        el.dataset.i = i;
+        el.textContent = LABELS[seq[i]];
+        el.style.cssText = ROW_STYLE;
+        tileEls.push(el);
+      } else {
+        el.className = 'ch-slot';
+        el.style.cssText = SLOT_STYLE;
+      }
+      program.appendChild(el);
+    }
+  }
+
+  function render() {
+    msgEl.textContent = '';
+    renderProgram();
+    drawResult(run ? run.sim : null);
+    tryBtn.textContent = tryLabel();
+    ClassHub.canCheck(seq.length > 0);
+  }
+
+  function clearRun() {
+    if (run && run.timer) clearInterval(run.timer);
+    run = null;
+    render();
+  }
+
+  function runTick(r) {
+    simStep(r.sim);
+    drawResult(r.sim);
+    if (r.sim.done) {
+      clearInterval(r.timer);
+      r.timer = null;
+      r.stopped = true;
+      tryBtn.textContent = tryLabel();
+    }
+  }
+
+  tryBtn.addEventListener('click', function () {
+    if (locked) return;
+    ClassHub.sound('tap');
+    if (!run) {
+      run = { sim: newSim(seq.slice()), stopped: false, timer: null };
+      run.timer = setInterval(function () { runTick(run); }, SPEEDS[step]);
+      tryBtn.textContent = tryLabel();
+    } else if (!run.stopped) {
+      clearInterval(run.timer);
+      run.timer = null;
+      run.stopped = true;
+      tryBtn.textContent = tryLabel();
+    } else {
+      clearRun();
+    }
+  });
+
+  function placeGhost(e) {
+    drag.ghost.style.left = (e.clientX - 24) + 'px';
+    drag.ghost.style.top = (e.clientY - 18) + 'px';
+  }
+
+  function onMove(e) {
+    if (drag) placeGhost(e);
+  }
+
+  function dropPosition(d, e) {
+    var r = programCard.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return -1;
+    var count = 0;
+    for (var i = 0; i < tileEls.length; i++) {
+      if (d.fromSeq && Number(tileEls[i].dataset.i) === d.idx) continue;
+      var b = tileEls[i].getBoundingClientRect();
+      if (e.clientY > b.top + b.height / 2) count++;
+    }
+    return count;
+  }
+
+  function onUp(e) {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onUp);
+    var d = drag;
+    drag = null;
+    if (d.ghost) d.ghost.remove();
+    if (e.type === 'pointercancel') return;
+    var pos = dropPosition(d, e);
+    var next = seq.slice();
+    if (d.fromSeq) next.splice(d.idx, 1);
+    if (pos >= 0 && next.length < MAX) next.splice(pos, 0, d.ins);
+    var same = next.length === seq.length && next.every(function (v, i) { return v === seq[i]; });
+    if (same) return;
+    seq = next;
+    ClassHub.sound(pos >= 0 ? 'place' : 'tap');
+    clearRun();
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (locked || e.button !== 0) return;
+    var el = e.target.closest ? e.target.closest('[data-kind]') : null;
+    if (!el) return;
+    e.preventDefault();
+    var fromSeq = el.dataset.kind === 'seq';
+    drag = {
+      fromSeq: fromSeq,
+      idx: fromSeq ? Number(el.dataset.i) : -1,
+      ins: fromSeq ? seq[Number(el.dataset.i)] : Number(el.dataset.ins),
+      ghost: null
+    };
+    var g = document.createElement('div');
+    g.className = 'ch-tile selected';
+    g.textContent = el.textContent;
+    g.style.cssText = 'position:fixed;pointer-events:none;z-index:50;width:' + el.offsetWidth + 'px;font-size:15px;justify-content:flex-start;opacity:0.9';
+    document.body.appendChild(g);
+    drag.ghost = g;
+    placeGhost(e);
+    ClassHub.sound('pick');
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  });
+
+  function highlight(index) {
+    tileEls.forEach(function (el, i) {
+      el.classList.toggle('selected', i === index);
+    });
+  }
+
+  function wait(ms) {
+    return ClassHub.wait(ms);
+  }
+
+  ClassHub.answer(function () {
+    return seq.slice();
+  });
+
+  ClassHub.canCheck(false);
+
+  ClassHub.restore(function (ans) {
+    var valid = Array.isArray(ans) && ans.length <= MAX && ans.every(function (v) {
+      return Number.isInteger(v) && v >= 0 && v <= 6;
+    });
+    seq = valid ? ans.slice() : [];
+    clearRun();
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    tryBtn.disabled = true;
+    if (run && run.timer) clearInterval(run.timer);
+    run = null;
+    render();
+    var n = seq.length;
+    var sim = newSim(seq.slice());
+    run = { sim: sim, stopped: true, timer: null };
+    tryBtn.textContent = tryLabel();
+    var delay = Math.max(60, Math.min(250, Math.floor(4800 / (4 * n + 1))));
+    for (;;) {
+      var current = sim.step < 4 * n ? sim.step % n : -1;
+      simStep(sim);
+      drawResult(sim);
+      highlight(current);
+      if (sim.done) break;
+      await wait(delay);
+    }
+    highlight(-1);
+    if (v.right) {
+      Object.keys(lineMap).forEach(function (k) {
+        lineMap[k].setAttribute('stroke', ClassHub.color('good'));
+      });
+      tileEls.forEach(function (el) {
+        el.classList.add('right');
+      });
+      await wait(600);
+      ClassHub.pop(playEl);
+    } else {
+      var marks = v.marks || {};
+      var lines = marks.lines || [];
+      var gap = lines.length ? Math.min(250, Math.floor(1000 / lines.length)) : 0;
+      for (var i = 0; i < lines.length; i++) {
+        var el = lineMap[lines[i][0] + ',' + lines[i][1] + ',' + lines[i][2]];
+        if (!el) continue;
+        el.setAttribute('stroke', ClassHub.color('bad'));
+        el.classList.add('ch-blink');
+        ClassHub.sound('tap');
+        await wait(gap);
+      }
+      var tile = marks.instr !== null && marks.instr !== undefined ? tileEls[marks.instr] : null;
+      if (tile) {
+        tile.style.borderColor = ClassHub.color('bad');
+        tile.style.background = ClassHub.color('bad-soft');
+        ClassHub.shake(tile);
+      }
+      msgEl.textContent = v.message;
+    }
+    tryBtn.disabled = false;
+    locked = false;
+  });
+
+  ClassHub.onTheme(function () {
+    drawTarget();
+    drawResult(run ? run.sim : null);
+  });
+
+  var targetSim = newSim(picture.slice());
+  while (!targetSim.done) simStep(targetSim);
+  targetColors = targetSim.colors;
+  drawTarget();
+  renderPalette();
+  render();
+})();
+</script>
+</body></html>

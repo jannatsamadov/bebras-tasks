@@ -1,0 +1,31 @@
+{
+  "id": "2010-bits-egaux",
+  "year": "2010",
+  "kind": "card",
+  "title": "All Bits Equal",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-bits-egaux",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "When you send data over the Internet, your data packets travel through several computers before they reach the recipient's computer. At the same time, many data packets from other Internet users travel through the same computers.",
+        "When a great many data packets arrive in a short time, there can be waiting times at some of the computers.",
+        "Every computer along the route has a central control program that constantly decides which of the arrived data packets can continue its journey first. The other data packets have to wait.",
+        "A central control program is \"net neutral\" if it favours no kind of data, no sender and no recipient, and puts none of them at a disadvantage. It must forward all data packets equally."
+      ],
+      "question": "Which rule does net neutrality correspond to?",
+      "explain": "The transmission time depends on the size of the file and the number of packets. Net neutrality means all data is treated equally, so only the amount of data affects how long it takes to arrive."
+    }
+  ],
+  "options": [
+    "When a user pays according to the amount of data they transmit, their data arrives at its destination sooner than if they paid a fixed monthly flat rate.",
+    "Video data is transmitted before all other kinds of data, so that users can watch TV over the Internet and have their video chats without interruption.",
+    "When a user sends a great many data packets in a short time, their data packets are transmitted more slowly.",
+    "Transmitting a large file with many data packets takes longer than transmitting a small file with few data packets."
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

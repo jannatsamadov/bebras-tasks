@@ -1,0 +1,369 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2020/2020-FR-03-waiting-room (Arthur Charguéraud, Mathias Hiron, Marielle Léonard), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-03-waiting-room -->
+<!-- ai: model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="position:relative;width:100%;max-width:770px;margin:0 auto;">
+<svg id="board" viewBox="0 0 770 380" width="100%" style="display:block;touch-action:none;user-select:none;">
+<rect x="265" y="120" width="240" height="240" rx="4" fill="var(--ch-soft)" stroke="var(--ch-line)" stroke-width="1"/>
+<g id="gridLines"></g>
+<g id="cells"></g>
+<g id="blueBox" transform="translate(545,200)">
+<rect width="80" height="80" rx="6" fill="none" stroke="var(--ch-primary)" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="40" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="var(--ch-primary)">FIRST</text>
+</g>
+<g id="greenBox" transform="translate(145,200)" style="display:none">
+<rect width="80" height="80" rx="6" fill="none" stroke="var(--ch-good)" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="40" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="var(--ch-good)">LAST</text>
+</g>
+<g id="newBeaverArea" transform="translate(355,20)" style="display:none">
+<rect x="-10" y="-10" width="80" height="80" fill="transparent" class="hit-area"/>
+<circle cx="30" cy="28" r="26" fill="var(--ch-warn)" opacity="0.85"/>
+<ellipse cx="30" cy="40" rx="16" ry="10" fill="var(--ch-text)" opacity="0.25"/>
+<circle cx="22" cy="22" r="3" fill="var(--ch-surface)"/>
+<circle cx="38" cy="22" r="3" fill="var(--ch-surface)"/>
+<text x="30" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--ch-text)" id="newBeaverLabel"></text>
+</g>
+<g id="placedBeavers"></g>
+<g id="dragLayer"></g>
+<g id="counters"></g>
+</svg>
+<div id="msg" style="text-align:center;font-weight:bold;min-height:24px;margin-top:8px;font-size:14px;"></div>
+</div>
+<script>
+(function(){
+var CS=80,GX=265,GY=120,NR=3,NC=3;
+var eventsList=[[0,0,1,0,0,0,1,0,1,0,1],[0,0,0,1,0,0,0,0,2,1,2,1,0,0,0,1,2,1],[0,0,0,0,0,1,2,1,0,0,0,0,0,2,1,2,1,0,0,0,0,1,0,2,1]];
+var events=eventsList[ClassHub.step]||eventsList[0];
+var grid=[[null,null,null],[null,null,null],[null,null,null]];
+var beaverId=0,pIdx=0,rIdx=0,eIdx=0;
+var placements=[],removals=[];
+var playing=false;
+var svg=document.getElementById('board');
+var cellsG=document.getElementById('cells');
+var placedG=document.getElementById('placedBeavers');
+var dragG=document.getElementById('dragLayer');
+var countG=document.getElementById('counters');
+var newArea=document.getElementById('newBeaverArea');
+var newLabel=document.getElementById('newBeaverLabel');
+var blueBox=document.getElementById('blueBox');
+var greenBox=document.getElementById('greenBox');
+var msgEl=document.getElementById('msg');
+var playDiv=document.getElementById('play');
+var cellEls=[];
+var beaverEls={};
+
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+
+function drawGrid(){
+  var lg=document.getElementById('gridLines');
+  for(var r=0;r<=NR;r++){var l=ns('line');l.setAttribute('x1',GX);l.setAttribute('y1',GY+r*CS);l.setAttribute('x2',GX+NC*CS);l.setAttribute('y2',GY+r*CS);l.setAttribute('stroke','var(--ch-line)');l.setAttribute('stroke-width','1');lg.appendChild(l);}
+  for(var c=0;c<=NC;c++){var l=ns('line');l.setAttribute('x1',GX+c*CS);l.setAttribute('y1',GY);l.setAttribute('x2',GX+c*CS);l.setAttribute('y2',GY+NR*CS);l.setAttribute('stroke','var(--ch-line)');l.setAttribute('stroke-width','1');lg.appendChild(l);}
+  for(var r=0;r<NR;r++){
+    cellEls[r]=[];
+    for(var c=0;c<NC;c++){
+      var rect=ns('rect');
+      rect.setAttribute('x',GX+c*CS+2);rect.setAttribute('y',GY+r*CS+2);
+      rect.setAttribute('width',CS-4);rect.setAttribute('height',CS-4);
+      rect.setAttribute('rx','6');rect.setAttribute('fill','transparent');
+      rect.setAttribute('data-r',r);rect.setAttribute('data-c',c);
+      rect.style.cursor='pointer';
+      cellsG.appendChild(rect);
+      cellEls[r][c]=rect;
+    }
+  }
+}
+
+function makeBeaverG(id,x,y){
+  var g=ns('g');
+  g.setAttribute('transform','translate('+x+','+y+')');
+  var hit=ns('rect');hit.setAttribute('x','-5');hit.setAttribute('y','-5');hit.setAttribute('width','70');hit.setAttribute('height','70');hit.setAttribute('fill','transparent');hit.classList.add('hit-area');g.appendChild(hit);
+  var circ=ns('circle');circ.setAttribute('cx','30');circ.setAttribute('cy','28');circ.setAttribute('r','26');
+  circ.setAttribute('fill','var(--ch-warn)');circ.setAttribute('opacity','0.85');g.appendChild(circ);
+  var ell=ns('ellipse');ell.setAttribute('cx','30');ell.setAttribute('cy','40');ell.setAttribute('rx','16');ell.setAttribute('ry','10');
+  ell.setAttribute('fill','var(--ch-text)');ell.setAttribute('opacity','0.25');g.appendChild(ell);
+  var e1=ns('circle');e1.setAttribute('cx','22');e1.setAttribute('cy','22');e1.setAttribute('r','3');e1.setAttribute('fill','var(--ch-surface)');g.appendChild(e1);
+  var e2=ns('circle');e2.setAttribute('cx','38');e2.setAttribute('cy','22');e2.setAttribute('r','3');e2.setAttribute('fill','var(--ch-surface)');g.appendChild(e2);
+  var t=ns('text');t.setAttribute('x','30');t.setAttribute('y','34');t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-size','14');t.setAttribute('font-weight','bold');t.setAttribute('fill','var(--ch-surface)');
+  t.textContent='#'+id;g.appendChild(t);
+  g._circ=circ;g._id=id;
+  return g;
+}
+
+function getFirst(){
+  var m=Infinity;for(var r=0;r<NR;r++)for(var c=0;c<NC;c++)if(grid[r][c]!==null&&grid[r][c]<m)m=grid[r][c];
+  return m===Infinity?null:m;
+}
+function getLast(){
+  var m=-1;for(var r=0;r<NR;r++)for(var c=0;c<NC;c++)if(grid[r][c]!==null&&grid[r][c]>m)m=grid[r][c];
+  return m===-1?null:m;
+}
+
+function updateView(){
+  while(placedG.firstChild)placedG.removeChild(placedG.firstChild);
+  beaverEls={};
+  for(var r=0;r<NR;r++)for(var c=0;c<NC;c++){
+    cellEls[r][c].setAttribute('fill','transparent');
+    cellEls[r][c].setAttribute('stroke','none');
+    if(grid[r][c]!==null){
+      var bg=makeBeaverG(grid[r][c],GX+c*CS+10,GY+r*CS+8);
+      placedG.appendChild(bg);
+      beaverEls[grid[r][c]]=bg;
+    }
+  }
+  if(eIdx>=events.length){newArea.style.display='none';blueBox.style.display='none';greenBox.style.display='none';return;}
+  var ev=events[eIdx];
+  if(ev===0){
+    newArea.style.display='';
+    newLabel.textContent='Beaver #'+beaverId;
+    blueBox.style.display='none';greenBox.style.display='none';
+  }else{
+    newArea.style.display='none';
+    blueBox.style.display=(ev===1)?'':'none';
+    greenBox.style.display=(ev===2)?'':'none';
+  }
+  ClassHub.canCheck(placements.length>0||removals.length>0);
+}
+
+function showMsg(txt,color){msgEl.textContent=txt;msgEl.style.color=color||'var(--ch-bad)';}
+function clearMsg(){msgEl.textContent='';}
+
+var dragState=null;
+
+function svgPt(e){
+  var pt=svg.createSVGPoint();
+  var touch=e.touches?e.touches[0]:e;
+  pt.x=touch.clientX;pt.y=touch.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function findCell(p){
+  var c=Math.floor((p.x-GX)/CS);var r=Math.floor((p.y-GY)/CS);
+  if(r>=0&&r<NR&&c>=0&&c<NC)return{r:r,c:c};return null;
+}
+function inBlue(p){return p.x>=535&&p.x<=635&&p.y>=190&&p.y<=290;}
+function inGreen(p){return p.x>=135&&p.x<=235&&p.y>=190&&p.y<=290;}
+function inNewBeaver(p){return p.x>=345&&p.x<=425&&p.y>=10&&p.y<=90;}
+function inBeaverCell(p,id){
+  for(var r=0;r<NR;r++)for(var c=0;c<NC;c++){
+    if(grid[r][c]===id){
+      var cx=GX+c*CS,cy=GY+r*CS;
+      return p.x>=cx&&p.x<=cx+CS&&p.y>=cy&&p.y<=cy+CS;
+    }
+  }
+  return false;
+}
+
+function onDown(e){
+  if(playing||eIdx>=events.length)return;
+  var ev=events[eIdx];
+  var p=svgPt(e);
+  if(ev===0){
+    if(inNewBeaver(p)){
+      e.preventDefault();
+      var g=makeBeaverG(beaverId,p.x-30,p.y-28);
+      dragG.appendChild(g);
+      dragState={type:'place',el:g,id:beaverId,ox:30,oy:28};
+      ClassHub.sound('pick');
+    }
+  }else{
+    var target=ev===1?getFirst():getLast();
+    if(target===null)return;
+    if(inBeaverCell(p,target)){
+      for(var r=0;r<NR;r++)for(var c=0;c<NC;c++){
+        if(grid[r][c]===target){
+          e.preventDefault();
+          var g=makeBeaverG(target,p.x-30,p.y-28);
+          dragG.appendChild(g);
+          dragState={type:'remove',el:g,id:target,r:r,c:c,ox:30,oy:28};
+          ClassHub.sound('pick');
+          return;
+        }
+      }
+    }
+  }
+}
+
+function onMove(e){
+  if(!dragState)return;
+  e.preventDefault();
+  var p=svgPt(e);
+  dragState.el.setAttribute('transform','translate('+(p.x-dragState.ox)+','+(p.y-dragState.oy)+')');
+  if(dragState.type==='place'){
+    var cell=findCell(p);
+    for(var r=0;r<NR;r++)for(var c=0;c<NC;c++){
+      cellEls[r][c].setAttribute('fill','transparent');
+      cellEls[r][c].setAttribute('stroke','none');
+    }
+    if(cell&&grid[cell.r][cell.c]===null){
+      cellEls[cell.r][cell.c].setAttribute('fill','var(--ch-soft)');
+      cellEls[cell.r][cell.c].setAttribute('stroke','var(--ch-primary)');
+      cellEls[cell.r][cell.c].setAttribute('stroke-width','2');
+    }
+  }
+}
+
+function onUp(e){
+  if(!dragState)return;
+  var p=svgPt(e.changedTouches?e.changedTouches[0]:e);
+  if(dragState.type==='place'){
+    var cell=findCell(p);
+    if(cell&&grid[cell.r][cell.c]===null){
+      grid[cell.r][cell.c]=dragState.id;
+      placements.push([cell.r,cell.c]);
+      beaverId++;pIdx++;eIdx++;
+      ClassHub.sound('place');
+    }else{
+      if(cell&&grid[cell.r][cell.c]!==null)showMsg('This cell is already occupied.');
+    }
+    dragG.removeChild(dragState.el);
+    dragState=null;
+    for(var r=0;r<NR;r++)for(var c=0;c<NC;c++){cellEls[r][c].setAttribute('fill','transparent');cellEls[r][c].setAttribute('stroke','none');}
+    updateView();
+  }else{
+    var ok=false;
+    var ev=events[eIdx];
+    if(ev===1&&inBlue(p))ok=true;
+    if(ev===2&&inGreen(p))ok=true;
+    if(ok){
+      grid[dragState.r][dragState.c]=null;
+      removals.push(dragState.id);
+      rIdx++;eIdx++;
+      ClassHub.sound('flip');
+    }else{
+      if(ev===1&&!inBlue(p))showMsg('Drag to the blue FIRST box.');
+      if(ev===2&&!inGreen(p))showMsg('Drag to the green LAST box.');
+    }
+    dragG.removeChild(dragState.el);
+    dragState=null;
+    updateView();
+  }
+}
+
+svg.addEventListener('mousedown',onDown);
+svg.addEventListener('mousemove',onMove);
+svg.addEventListener('mouseup',onUp);
+svg.addEventListener('touchstart',onDown,{passive:false});
+svg.addEventListener('touchmove',onMove,{passive:false});
+svg.addEventListener('touchend',onUp,{passive:false});
+
+function getAnswer(){return{placements:placements.slice(),removals:removals.slice()};}
+ClassHub.answer(getAnswer);
+
+ClassHub.restore(function(ans){
+  if(!ans||!Array.isArray(ans.placements)||!Array.isArray(ans.removals))return;
+  grid=[[null,null,null],[null,null,null],[null,null,null]];
+  beaverId=0;pIdx=0;rIdx=0;eIdx=0;
+  placements=[];removals=[];
+  for(var i=0;i<events.length&&eIdx<events.length;i++){
+    var ev=events[eIdx];
+    if(ev===0){
+      if(pIdx<ans.placements.length){
+        var pos=ans.placements[pIdx];
+        if(Array.isArray(pos)&&pos.length===2&&pos[0]>=0&&pos[0]<3&&pos[1]>=0&&pos[1]<3&&grid[pos[0]][pos[1]]===null){
+          grid[pos[0]][pos[1]]=beaverId;
+          placements.push(pos);
+          beaverId++;pIdx++;eIdx++;
+        }else break;
+      }else break;
+    }else{
+      if(rIdx<ans.removals.length){
+        var rid=ans.removals[rIdx];
+        var found=false;
+        for(var r=0;r<NR;r++)for(var c=0;c<NC;c++)if(grid[r][c]===rid){grid[r][c]=null;found=true;}
+        if(found){removals.push(rid);rIdx++;eIdx++;}else break;
+      }else break;
+    }
+  }
+  updateView();
+});
+
+async function animateVerdict(v){
+  playing=true;
+  clearMsg();
+  grid=[[null,null,null],[null,null,null],[null,null,null]];
+  beaverId=0;pIdx=0;rIdx=0;
+  while(placedG.firstChild)placedG.removeChild(placedG.firstChild);
+  while(countG.firstChild)countG.removeChild(countG.firstChild);
+  newArea.style.display='none';blueBox.style.display='none';greenBox.style.display='none';
+  beaverEls={};
+  var ans=v.right?{placements:placements,removals:removals}:getAnswer();
+
+  for(var i=0;i<events.length;i++){
+    var ev=events[i];
+    await ClassHub.wait(350);
+    if(ev===0){
+      var pos=pIdx<ans.placements.length?ans.placements[pIdx]:null;
+      if(!pos||!Array.isArray(pos)||pos.length!==2||pos[0]<0||pos[0]>2||pos[1]<0||pos[1]>2||grid[pos[0]][pos[1]]!==null){
+        showMsg(v.message||'Bad placement.','var(--ch-bad)');
+        if(pos&&cellEls[pos[0]]&&cellEls[pos[0]][pos[1]]){
+          cellEls[pos[0]][pos[1]].setAttribute('fill','var(--ch-bad)');
+          ClassHub.shake(cellEls[pos[0]][pos[1]]);
+        }
+        await ClassHub.wait(2000);return;
+      }
+      grid[pos[0]][pos[1]]=beaverId;
+      var bg=makeBeaverG(beaverId,GX+pos[1]*CS+10,GY+pos[0]*CS+8);
+      if(v.right)bg._circ.setAttribute('fill','var(--ch-good)');
+      placedG.appendChild(bg);beaverEls[beaverId]=bg;
+      var cnt=ns('text');cnt.setAttribute('x',GX+pos[1]*CS+CS/2);cnt.setAttribute('y',GY+pos[0]*CS+CS-6);
+      cnt.setAttribute('text-anchor','middle');cnt.setAttribute('font-size','13');cnt.setAttribute('font-weight','bold');
+      cnt.setAttribute('fill',v.right?'var(--ch-good)':'var(--ch-text)');cnt.textContent='+'+beaverId;countG.appendChild(cnt);
+      beaverId++;pIdx++;
+      ClassHub.sound('place');
+    }else{
+      var wanted=ev===1?getFirst():getLast();
+      var got=rIdx<ans.removals.length?ans.removals[rIdx]:null;
+      var boxEl=ev===1?blueBox:greenBox;
+      boxEl.style.display='';
+      if(got===null||got!==wanted){
+        showMsg(v.message||(ev===1?'This is not the beaver that entered first.':'This is not the beaver that entered last.'),'var(--ch-bad)');
+        if(got!==null&&beaverEls[got]){
+          beaverEls[got]._circ.setAttribute('fill','var(--ch-bad)');
+          ClassHub.shake(beaverEls[got]);
+        }else if(wanted!==null&&beaverEls[wanted]){
+          beaverEls[wanted]._circ.setAttribute('fill','var(--ch-bad)');
+          ClassHub.shake(beaverEls[wanted]);
+        }
+        boxEl.querySelector('rect').setAttribute('stroke','var(--ch-bad)');
+        await ClassHub.wait(2000);return;
+      }
+      var removedEl=null;
+      for(var r=0;r<NR;r++)for(var c=0;c<NC;c++){
+        if(grid[r][c]===got){
+          grid[r][c]=null;
+          if(beaverEls[got]){removedEl=beaverEls[got];delete beaverEls[got];}
+          var cnt=ns('text');cnt.setAttribute('x',GX+c*CS+CS/2);cnt.setAttribute('y',GY+r*CS+CS-6);
+          cnt.setAttribute('text-anchor','middle');cnt.setAttribute('font-size','13');cnt.setAttribute('font-weight','bold');
+          cnt.setAttribute('fill',v.right?'var(--ch-good)':'var(--ch-text)');cnt.textContent='-'+got;countG.appendChild(cnt);
+        }
+      }
+      if(removedEl){
+        removedEl._circ.setAttribute('fill','var(--ch-good)');
+        await ClassHub.wait(300);
+        placedG.removeChild(removedEl);
+      }
+      boxEl.querySelector('rect').setAttribute('stroke','var(--ch-good)');
+      rIdx++;
+      ClassHub.sound('flip');
+    }
+  }
+  if(v.right){
+    showMsg('Congratulations, you succeeded!','var(--ch-good)');
+    await ClassHub.wait(400);
+    ClassHub.pop(playDiv);
+  }
+}
+
+ClassHub.onVerdict(async function(v){
+  await animateVerdict(v);
+});
+
+drawGrid();
+updateView();
+})();
+</script>
+</body></html>

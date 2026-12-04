@@ -1,0 +1,28 @@
+{
+  "id": "2011-AT-11",
+  "year": "2011",
+  "kind": "page",
+  "title": "Tree trunks",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-AT-11",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The Beavers have cut down 50 tree trunks on an island and want to bring them back home. To do this, they have to cross several branches of the river. They know they will lose some trunks at each branch.",
+        "In the picture below, the island, where the Beavers start, is on the left, and the Beavers' home, where they are going, is all the way on the right. Each branch of the river has a number. This is the number of trunks the Beavers will lose if they cross it.",
+        "Which path should they take to lose as few trunks as possible?",
+        "Click the branches of the river to draw the path you choose. Try as many paths as you like.",
+        "Don't forget to submit your answer when you think it is right."
+      ],
+      "question": "Draw the path that loses the fewest trunks.",
+      "explain": "The Beavers lose 3, then 2, then 11, then 3 trunks: 3 + 2 + 11 + 3 = 19. Every other way across loses at least 20.",
+      "grader": "2011-AT-11",
+      "step": 0
+    }
+  ],
+  "height": 330,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

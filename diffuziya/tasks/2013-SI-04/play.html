@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-SI-04 (Janez Demsar, SI, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SI-04 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div class="ch-card" style="padding:8px;width:100%;max-width:744px;box-sizing:border-box">
+    <svg id="necklace" viewBox="-4 -4 728 214" width="100%" style="display:block;max-width:728px;margin:0 auto">
+      <g transform="scale(0.75)">
+        <g style="fill:none;stroke:var(--ch-text);stroke-width:2">
+          <path class="thread" d="m 195.18748,124.31167 c 0,0 64.50799,-90.249146 73.03669,-50.241786 8.52869,40.007356 44.01197,-52.28735 73.03668,-50.2418" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 341.45814,23.335735 c 29.02471,2.045552 38.58106,64.633932 65.25263,70.061286 26.67157,5.427355 61.28227,46.239169 61.28227,46.239169" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 468.29205,139.63223 c 0,0 -142.81696,20.00368 -95.59898,-2.09341 47.21799,-22.09707 -100.48013,-25.71977 -95.59896,-2.09341 4.88116,23.62638 -81.41033,-11.63004 -81.41033,-11.63004" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 467.06264,136.84498 c 0,0 67.60933,7.44323 66.52386,58.61543 -1.08547,51.1722 41.82326,57.27571 66.52386,58.61543" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 600.29411,253.90099 c 24.7006,1.33972 38.14655,-57.37489 48.84619,-34.42494 10.69964,22.94996 34.47007,-16.56631 48.84619,-34.42493" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 697.46502,185.14084 c 14.37612,-17.85862 24.50063,-50.70081 36.75094,-45.12458 12.25032,5.57624 36.75095,-45.124566 36.75095,-45.124566" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 835.54226,187.24097 89.31875,0.9304" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 598.79591,49.709813 c 29.18019,5.18534 98.31265,45.589782 86.06234,22.329692 -13.81068,-26.22282 86.06234,22.32969 86.06234,22.32969" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 344.32001,23.566677 c 0,0 150.60063,-21.781861 127.43421,13.553038 -23.16642,35.3349 85.74287,5.06368 127.9305,12.560448" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 195.71487,125.14887 c 0,0 49.00125,60.78637 93.04036,38.14655 44.03911,-22.63982 19.06607,57.73189 83.11449,50.05761" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 368.31051,213.7022 c 64.04842,-7.67429 39.2029,-44.59956 55.64003,-44.59956 16.43713,0 43.72897,-30.70332 43.72897,-30.70332" transform="translate(-3.9375 -1.88867)"/>
+          <path class="ring" d="m 25.120898,65.203903 c 0,10.276955 -8.331118,18.608072 -18.6080725,18.608072 -10.2769546,0 -18.6080725,-8.331117 -18.6080725,-18.608072 0,-10.276954 8.3311179,-18.608072 18.6080725,-18.608072 10.2769545,0 18.6080725,8.331118 18.6080725,18.608072 z" style="fill:none;stroke-width:6" transform="translate(-3.9375 -1.88867) translate(20.468881 57.685027)"/>
+          <path d="m 12.373633,111.72408 -0.930404,21.39929" style="fill:none;stroke:var(--ch-surface);stroke-width:15" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 44.659376,121.02812 c 0,0 28.532377,-22.949958 74.897494,1.8608 46.36511,24.81077 74.89749,1.86081 74.89749,1.86081" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 698.73315,183.36517 c 2.8e-4,-0.57252 56.75874,-26.92998 77.68871,-5.11723 20.92996,21.81276 57.21982,7.90843 57.21982,7.90843" transform="translate(-3.9375 -1.88867)"/>
+          <path class="thread" d="m 770.37423,94.046413 c 0,0 29.15265,15.196597 32.56413,46.520187 3.41148,31.32359 32.56413,46.52018 32.56413,46.52018" transform="translate(-3.9375 -1.88867)"/>
+          <path class="ring" d="m 959.24617,186.15637 c 0,9.24926 -7.49801,16.74727 -16.74727,16.74727 -9.24926,0 -16.74727,-7.49801 -16.74727,-16.74727 0,-9.24926 7.49801,-16.74726 16.74727,-16.74726 9.24926,0 16.74727,7.498 16.74727,16.74726 z" style="fill:none;stroke-width:6" transform="translate(-3.9375 -1.88867) translate(0 2)"/>
+          <path d="m 956.17658,176.71315 0,22.32968" style="fill:none;stroke:var(--ch-surface);stroke-width:15" transform="translate(-3.9375 -1.88867)"/>
+        </g>
+        <path class="bead" d="m 156.30782,108.00247 c 0,12.33235 -9.99734,22.32969 -22.32969,22.32969 -12.33234,0 -22.32968,-9.99734 -22.32968,-22.32969 0,-12.332344 9.99734,-22.329685 22.32968,-22.329685 12.33235,0 22.32969,9.997341 22.32969,22.329685 z" style="fill:var(--ch-warn);opacity:0.85" transform="translate(-3.9375 -1.88867) translate(61.406641 16.747266)"/>
+        <path class="bead" d="m 156.30782,108.00247 c 0,12.33235 -9.99734,22.32969 -22.32969,22.32969 -12.33234,0 -22.32968,-9.99734 -22.32968,-22.32969 0,-12.332344 9.99734,-22.329685 22.32968,-22.329685 12.33235,0 22.32969,9.997341 22.32969,22.329685 z" style="fill:var(--ch-good);opacity:0.85" transform="translate(-3.9375 -1.88867) translate(208.41042 -83.73633)"/>
+        <path class="bead" d="m 615.92722,47.991432 c 0,10.020032 -8.5394,18.142872 -19.07328,18.142872 -10.53388,0 -19.07327,-8.12284 -19.07327,-18.142872 0,-10.020031 8.53939,-18.142872 19.07327,-18.142872 10.53388,0 19.07328,8.122841 19.07328,18.142872 z" style="fill:var(--ch-primary);opacity:0.85" transform="translate(-3.9375 -1.88867)"/>
+        <rect class="bead" x="454.45456" y="120.09772" width="38.146549" height="38.146549" style="fill:var(--ch-primary);opacity:0.85" transform="translate(-3.9375 -1.88867)"/>
+        <rect class="bead" x="358.48529" y="193.25246" width="40.937759" height="40.937759" style="fill:var(--ch-warn);opacity:0.85" transform="translate(-3.9375 -1.88867)"/>
+        <rect class="bead" x="752.41815" y="75.299149" width="34.424934" height="34.424934" style="fill:var(--ch-warn);opacity:0.85" transform="translate(-3.9375 -1.88867)"/>
+        <rect class="bead" x="817.82483" y="165.68748" width="36.285744" height="35.355339" style="fill:var(--ch-primary);opacity:0.85" transform="translate(-3.9375 -1.88867)"/>
+        <path class="bead" d="m 624.30086,250.81943 c 0,12.07542 -10.41389,21.86448 -23.26009,21.86448 -12.84619,0 -23.26009,-9.78906 -23.26009,-21.86448 0,-12.07543 10.4139,-21.86449 23.26009,-21.86449 12.8462,0 23.26009,9.78906 23.26009,21.86449 z" style="fill:var(--ch-bad);opacity:0.85" transform="translate(-3.9375 -1.88867) matrix(0.92 0 0 1 46.222454 0)"/>
+        <path class="bead" d="m 718.27161,181.96956 c 0,11.04773 -9.16423,20.00368 -20.46888,20.00368 -11.30465,0 -20.46888,-8.95595 -20.46888,-20.00368 0,-11.04773 9.16423,-20.00368 20.46888,-20.00368 11.30465,0 20.46888,8.95595 20.46888,20.00368 z" style="fill:var(--ch-good);opacity:0.85" transform="translate(-3.9375 -1.88867)"/>
+        <g style="fill:var(--ch-text);font-size:36px;text-anchor:middle;dominant-baseline:central">
+          <text x="250.0994" y="53.356735" transform="translate(8.0625 -15.88867)">8</text>
+          <text x="99.240799" y="105.03062" transform="translate(8.0625 -15.88867)">6</text>
+          <text x="290.82516" y="198.27463" transform="translate(8.0625 -15.88867)">8</text>
+          <text x="316.60278" y="114.89721" transform="translate(8.0625 -15.88867)">12</text>
+          <text x="482.36508" y="45.416031" transform="translate(8.0625 -15.88867)">8</text>
+          <text x="397.99506" y="87.104744" transform="translate(8.0625 -15.88867)">6</text>
+          <text x="535.96484" y="206.21533" transform="translate(8.0625 -15.88867)">6</text>
+          <text x="672.95685" y="50.378971" transform="translate(8.0625 -15.88867)">6</text>
+          <text x="705.73029" y="132.86031" transform="translate(12 -14)">4</text>
+          <text x="808.89697" y="144.73415" transform="translate(8.0625 -15.88867)">4</text>
+          <text x="747.31201" y="201.26721" transform="translate(8.0625 -15.88867)">3</text>
+          <text x="654.11249" y="253.96333" transform="translate(8.0625 -15.88867)">4</text>
+          <text x="877.41516" y="182.55627" transform="translate(8.0625 -15.88867)">3</text>
+          <text x="425.78751" y="208.2005" transform="translate(8.0625 -15.88867)">2</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <input id="answer" class="ch-input" type="text" inputmode="numeric" autocomplete="off" maxlength="12" style="width:10em;text-align:center;font-size:18px">
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const input=document.getElementById('answer');
+const msgEl=document.getElementById('msg');
+const play=document.getElementById('play');
+let locked=false;
+function clearMark(){input.style.borderColor='';msgEl.textContent='';}
+function sync(){ClassHub.canCheck(input.value.trim()!=='');}
+input.addEventListener('input',function(){
+  if(locked)return;
+  clearMark();
+  sync();
+});
+ClassHub.answer(()=>input.value);
+ClassHub.restore(function(ans){
+  input.value=typeof ans==='string'?ans:'';
+  clearMark();
+  sync();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  input.readOnly=true;
+  clearMark();
+  if(v.right){
+    document.querySelectorAll('#necklace .thread, #necklace .ring').forEach(el=>{el.style.stroke=ClassHub.color('good');});
+    document.querySelectorAll('#necklace .bead').forEach(el=>{el.style.fill=ClassHub.color('good');});
+    input.style.borderColor=ClassHub.color('good');
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  }else{
+    input.style.borderColor=ClassHub.color('bad');
+    ClassHub.shake(input);
+    msgEl.textContent=v.message;
+    input.readOnly=false;
+    locked=false;
+  }
+});
+sync();
+})();
+</script>
+</body></html>

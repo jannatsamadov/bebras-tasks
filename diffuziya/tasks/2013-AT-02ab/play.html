@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-AT-02ab (Thomas Eitler (AT), France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-AT-02ab -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div id="list" style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:300px"></div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const LISTS=[
+  ["R5#a","Ouvre-T@1","1Grand-Pere","Sesame7","100%grandpa","P@ss%word"],
+  ["R5#a","Ouvre-T@1","1Grand-Pere","Sesame7","100%grandpa","P@ss%word"],
+  ["M0t_de_p4sse","mot-2-passe","mOtDePa$$E","Mot2passe!","MOT2P&SSE","M0t-de-passe","Mo1DEp455E","m02P@ss"]
+];
+const words=LISTS[ClassHub.step]||LISTS[0];
+const listEl=document.getElementById('list');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+const on=words.map(function(){return false;});
+let tiles=[];
+let locked=false;
+const BOX_TICK='<polyline points="6,11.5 9.5,15 16,7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+function draw(){
+  listEl.innerHTML='';
+  tiles=words.map(function(w,i){
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='ch-tile'+(on[i]?' selected':'');
+    b.style.cssText='width:100%;min-height:40px;justify-content:flex-start;gap:10px;text-align:left';
+    b.innerHTML='<svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>'+(on[i]?BOX_TICK:'')+'</svg>';
+    const t=document.createElement('span');
+    t.textContent=w;
+    b.appendChild(t);
+    b.addEventListener('click',function(){onTile(i);});
+    listEl.appendChild(b);
+    return b;
+  });
+  ClassHub.canCheck(on.indexOf(true)>=0);
+}
+function onTile(i){
+  if(locked)return;
+  on[i]=!on[i];
+  ClassHub.sound(on[i]?'pick':'tap');
+  msgEl.textContent='';
+  draw();
+}
+ClassHub.answer(function(){
+  const r=[];
+  for(let i=0;i<on.length;i++){if(on[i])r.push(i);}
+  return r;
+});
+ClassHub.restore(function(ans){
+  for(let i=0;i<on.length;i++){on[i]=Array.isArray(ans)&&ans.indexOf(i)>=0;}
+  msgEl.textContent='';
+  draw();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  msgEl.textContent='';
+  const bad=v.marks&&Array.isArray(v.marks.boxes)?v.marks.boxes:[];
+  for(let i=0;i<on.length;i++){
+    if(!on[i])continue;
+    const el=tiles[i];
+    el.classList.remove('selected');
+    if(bad.indexOf(i)>=0){
+      el.classList.add('wrong');
+      el.style.opacity='1';
+      el.style.borderColor='var(--ch-bad)';
+      ClassHub.shake(el);
+      ClassHub.sound('tap');
+    }else{
+      el.classList.add('right');
+      ClassHub.sound('place');
+    }
+    await ClassHub.wait(400);
+  }
+  if(v.right){
+    await ClassHub.wait(400);
+    ClassHub.pop(playEl);
+  }else{
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+draw();
+})();
+</script>
+</body></html>

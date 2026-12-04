@@ -1,0 +1,50 @@
+{
+  "id": "2020-FR-04-joke-propagation",
+  "year": "2020",
+  "kind": "page",
+  "title": "Great Idea",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-04-joke-propagation",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The beaver in the green area just had a great idea. Every day, the beavers that know this idea, will share it with their friends, that are connected to them with lines.",
+        "Place in the blue area, the beavers who will be the last ones to learn about the idea.",
+        "You can click on \"Check\" to see an example."
+      ],
+      "question": "Which beavers are the last to learn the idea? Drag them into the blue area.",
+      "explain": "The beavers labeled v_5 and v_6 are five days away from the start: v_0 → v_1 → v_2 → v_3 → v_4 → v_5 (or v_6). No beaver takes more than 5 days.",
+      "grader": "2020-FR-04-joke-propagation",
+      "step": 0
+    },
+    {
+      "body": [
+        "The beaver in the green area just had a great idea. Every day, the beavers that know this idea, will share it with their friends, that are connected to them with lines.",
+        "Place in the blue area, the beavers who will be the last ones to learn about the idea.",
+        "You can click on \"Check\" to see an example.",
+        "To help you, start by reorganizing the beavers within the white area."
+      ],
+      "question": "Which beavers are the last to learn the idea? Drag them into the blue area.",
+      "explain": "The beavers labeled v_8, v_9, and v_10 are three days away from the start: for example v_0 → v_1 → v_4 → v_8. No beaver takes more than 3 days.",
+      "grader": "2020-FR-04-joke-propagation",
+      "step": 1
+    },
+    {
+      "body": [
+        "The beaver in the green area just had a great idea. Every day, the beavers that know this idea, will share it with their friends, that are connected to them with lines.",
+        "Place in the blue area, the beavers who will be the last ones to learn about the idea.",
+        "You can click on \"Check\" to see an example.",
+        "To help you, start by reorganizing the beavers within the white area."
+      ],
+      "question": "Which beavers are the last to learn the idea? Drag them into the blue area.",
+      "explain": "The beavers labeled v_10, v_11, and v_14 are four days away from the start: for example v_0 → v_8 → v_2 → v_6 → v_10. No beaver takes more than 4 days.",
+      "grader": "2020-FR-04-joke-propagation",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

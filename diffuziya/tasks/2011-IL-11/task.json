@@ -1,0 +1,26 @@
+{
+  "id": "2011-IL-11",
+  "year": "2011",
+  "kind": "page",
+  "title": "Reach 51",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-IL-11",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "In this task, you can't lose points. The closer you get to the best solution, the more points you earn.",
+        "Make 51 by clicking the red buttons. Find the solution that uses the fewest clicks.",
+        "Try as many times as you like. Improve your score by using even fewer clicks. Your best score will be kept."
+      ],
+      "question": "Make 51 with as few clicks as possible.",
+      "explain": "51 is 110011 in binary: each 1 is a +1 click and each step to the next digit is an x2 click, so it takes 9 clicks. Start at 0 and the numbers are 1, 2, 3, 6, 12, 24, 25, 50, 51.",
+      "grader": "2011-IL-11",
+      "step": 0
+    }
+  ],
+  "height": 300,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

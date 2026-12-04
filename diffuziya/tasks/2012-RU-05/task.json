@@ -1,0 +1,35 @@
+{
+  "id": "2012-RU-05",
+  "year": "2012",
+  "kind": "card",
+  "title": "Piles of Stones",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-RU-05",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver is playing with three piles of stones. At the start of the game, each pile has some stones in it:",
+        "Pile 1 | Pile 2 | Pile 3",
+        "11 stones | 21 stones | 31 stones",
+        "On each turn, Beaver can choose two piles. He then moves stones from the bigger pile to the smaller pile. The number of stones he moves is equal to the number already in the smaller pile.",
+        "For example, if Beaver chooses piles 1 and 2, he must move 11 stones from pile 2 to pile 1, which gives:",
+        "Pile 1 | Pile 2 | Pile 3",
+        "22 stones | 10 stones | 31 stones",
+        "Beaver can move stones by this rule as many times as he likes, choosing any pair of piles at each step."
+      ],
+      "question": "Starting from the situation in the first table, only one of the situations below can be reached. Which one?",
+      "explain": "Each move doubles the smaller pile, so that pile always becomes even, and 21, 21, 21 and 25, 13, 25 contain only odd numbers, so they cannot be reached. The total of 63 stones never changes, which rules out 20, 22, 24 (total 66), and 24, 28, 11 is reached: 11, 21, 31 → 22, 10, 31 → 12, 20, 31 → 12, 40, 11 → 24, 28, 11."
+    }
+  ],
+  "options": [
+    "20, 22, 24",
+    "21, 21, 21",
+    "25, 13, 25",
+    "24, 28, 11"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

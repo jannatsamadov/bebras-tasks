@@ -1,0 +1,48 @@
+{
+  "id": "2013-FR-11",
+  "year": "2013",
+  "kind": "page",
+  "title": "Electricity Transport",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-11",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "In the land of the beavers, a dam produces electricity, and all the houses are connected by power lines. The beavers want to build extra power lines, so that cutting a single line is no longer enough to leave a house without electricity.",
+        "Help the beavers by showing them where to build the lines. The fewer lines you use, the more points you get.",
+        "Click two houses to connect them with a line. Click a line to erase it."
+      ],
+      "question": "Build lines so that cutting any one line never leaves a house without power.",
+      "explain": "Houses 2, 5, 6 and 9 each hang on one line, so cutting that line cuts them off. The line from 2 to 5 gives houses 2 and 5 a second way to the dam, and the line from 6 to 9 does the same for 6 and 9.",
+      "grader": "2013-FR-11",
+      "step": 0
+    },
+    {
+      "body": [
+        "In the land of the beavers, a dam produces electricity, and all the houses are connected by power lines. The beavers want to build extra power lines, so that cutting a single line is no longer enough to leave a house without electricity.",
+        "Help the beavers by showing them where to build the lines. The fewer lines you use, the more points you get.",
+        "Click two houses to connect them with a line. Click a line to erase it."
+      ],
+      "question": "Build lines so that cutting any one line never leaves a house without power.",
+      "explain": "Houses 3, 4, 8, 9, 12 and 18 are dead ends, each hanging on one line. The line from 3 to 8 gives houses 3 and 8 a second way to the dam, the line from 4 to 9 does the same for 4 and 9, and the line from 12 to 18 does the same for 12 and 18.",
+      "grader": "2013-FR-11",
+      "step": 1
+    },
+    {
+      "body": [
+        "In the land of the beavers, a dam produces electricity, and all the houses are connected by power lines. The beavers want to build extra power lines, so that cutting a single line is no longer enough to leave a house without electricity.",
+        "Help the beavers by showing them where to build the lines. The fewer lines you use, the more points you get.",
+        "Click two houses to connect them with a line. Click a line to erase it."
+      ],
+      "question": "Build lines so that cutting any one line never leaves a house without power.",
+      "explain": "Houses 4, 7, 9 and 16 are dead ends, each on one line. The line from 4 to 7 and the line from 9 to 16 give each pair a second way to the dam, and the line from 10 to 19 gives houses 10 to 13 and 19 to 21 a second way through 15 and 14.",
+      "grader": "2013-FR-11",
+      "step": 2
+    }
+  ],
+  "height": 540,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

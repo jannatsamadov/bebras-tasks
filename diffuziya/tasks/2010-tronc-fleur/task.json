@@ -1,0 +1,33 @@
+{
+  "id": "2010-tronc-fleur",
+  "year": "2010",
+  "kind": "card",
+  "title": "From the Trunk to the Flower",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-tronc-fleur",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has an amazing tree in his garden: every branch splits into just two more branches. The tree has only one blue flower, at the end of one of the branches. An ant is at the bottom of the tree, and Beaver decides to show it the path to the flower.",
+        "To describe the path, Beaver uses 3 letters:",
+        "T means \"go up the trunk\"",
+        "D means \"follow the right branch\"",
+        "G means \"follow the left branch\"",
+        "img:enonce.jpg"
+      ],
+      "question": "Which of the paths below will lead the ant to the flower?",
+      "explain": "Answer C is correct. The illustration shows the path."
+    }
+  ],
+  "options": [
+    "TDGDDGDDDDG",
+    "TDGGDGDDGDD",
+    "TDGDDGDDGDD",
+    "TDGDDGGDGDD"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

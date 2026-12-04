@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-CZ-05 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-CZ-05 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <div class="ch-card" style="padding:8px">
+    <svg id="example" viewBox="0 0 200 100" width="100%" style="max-width:200px;display:block">
+      <defs>
+        <marker id="ex-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L10,5 L0,10 z" style="fill:var(--ch-text)"/>
+        </marker>
+      </defs>
+      <g transform="scale(0.3) translate(-38.40625,-21.8125)">
+        <path d="m 38.57143,306.71932 283.57144,0 0,-108.57143 z" style="fill:var(--ch-warn);stroke:var(--ch-text)" stroke-width="1"/>
+        <path d="M 260.88866,167.35383 C 291.21735,4.6597659 402.70136,93.137916 408.96245,98.305886" style="fill:none;stroke:var(--ch-text)" stroke-width="3.28" marker-end="url(#ex-arrow)"/>
+        <path d="m 442.69196,22.005023 0,283.571437 108.57143,0 z" style="fill:var(--ch-warn);stroke:var(--ch-text)" stroke-width="1"/>
+      </g>
+    </svg>
+  </div>
+  <div class="ch-row" style="gap:24px;align-items:flex-end">
+    <div style="text-align:center">
+      <div class="ch-muted" style="font-size:13px;margin-bottom:4px">Piece</div>
+      <svg id="piece-svg" viewBox="0 0 180 180" width="100%" style="max-width:180px;display:block">
+        <g id="piece-rot">
+          <g transform="scale(0.2) translate(-10.71875,-2.071984)">
+            <path id="piece" d="m 575.78837,152.78287 c 0,0 -285.09139,72.86363 -229.36358,4.94196 55.72782,-67.921685 9.07113,-119.706109 -46.54001,-118.518458 -55.61114,1.18765 -95.25726,51.209702 -40.97896,117.351838 54.27829,66.14212 -241.025494,-9.811 -241.025494,-9.811 l 3.076199,519.68005 c 114.338335,17.59622 287.285235,90.79176 237.450335,16.14007 -49.83495,-74.65169 15.73034,-119.35135 53.21842,-116.11483 37.48809,3.23651 95.30741,43.50078 46.56834,118.98743 -48.7391,75.4866 231.61612,-6.64097 231.61612,-6.64097 -16.35304,-46.04271 -85.10744,-281.95511 -25.9761,-220.95654 59.13137,60.99855 129.77119,22.06436 130.4142,-43.98337 0.64299,-66.0477 -76.6229,-89.83988 -133.28589,-39.88694 -56.66299,49.95292 14.82642,-221.18924 14.82642,-221.18924 z" style="fill:var(--ch-good);stroke:var(--ch-text)" stroke-width="5"/>
+          </g>
+        </g>
+        <text id="count" x="90" y="176" text-anchor="middle" font-size="20" font-weight="bold" style="fill:var(--ch-text)"></text>
+      </svg>
+    </div>
+    <div style="text-align:center">
+      <div class="ch-muted" style="font-size:13px;margin-bottom:4px">Place</div>
+      <svg id="place-svg" viewBox="0 0 210 210" width="100%" style="max-width:210px;display:block">
+        <g transform="scale(0.3) translate(-66.875,-191.59375)">
+          <rect id="board" x="67.377884" y="192.10059" width="643.31213" height="646.68036" style="fill:var(--ch-soft);stroke:var(--ch-line)" stroke-width="1.03"/>
+        </g>
+        <g transform="scale(0.3) translate(-66.875,-191.59375)">
+          <path d="m 232.42512,375.04525 c 0,0 44.06872,172.42638 2.98895,138.72159 -41.07977,-33.70479 -72.39956,-5.48632 -71.68125,28.14791 0.7183,33.63422 30.97218,57.61263 70.97567,24.78452 40.00347,-32.8281 -5.9338,145.77484 -5.9338,145.77484 l 314.30816,-1.86051 c 10.64238,-69.15308 54.91184,-173.75325 9.76169,-143.61255 -45.15016,30.14072 -72.185,-9.51389 -70.22752,-32.18708 1.95748,-22.67321 26.30975,-57.64297 71.9649,-28.16504 45.65511,29.47793 -4.01653,-140.08396 -4.01653,-140.08396 -27.84714,9.8905 -170.52953,51.47391 -133.63693,15.71063 36.89259,-35.7633 13.34477,-78.48703 -26.60162,-78.87593 -39.94637,-0.38889 -54.33614,46.34236 -24.12406,80.61276 30.21207,34.27039 -133.77766,-8.96718 -133.77766,-8.96718 z" style="fill:var(--ch-text);stroke:var(--ch-text)" stroke-width="8.6"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <input id="answer" class="ch-input" type="text" inputmode="numeric" autocomplete="off" style="width:140px;text-align:center;font-size:20px">
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const piece=document.getElementById('piece');
+const pieceRot=document.getElementById('piece-rot');
+const count=document.getElementById('count');
+const board=document.getElementById('board');
+const input=document.getElementById('answer');
+const msgEl=document.getElementById('msg');
+const play=document.getElementById('play');
+const bb=piece.getBBox();
+const cx=0.2*(bb.x+bb.width/2-10.71875);
+const cy=0.2*(bb.y+bb.height/2-2.071984);
+function setTurns(a){pieceRot.setAttribute('transform','translate(90 90) rotate('+a+') translate('+(-cx)+' '+(-cy)+')');}
+function clicksOf(text){
+  const s=String(text).replace(/\s/g,'');
+  if(!/^\+?\d+$/.test(s))return null;
+  const k=parseInt(s,10);
+  return k<=12?k:null;
+}
+function clearVerdict(){
+  msgEl.textContent='';
+  setTurns(0);
+  count.textContent='';
+  piece.style.stroke='var(--ch-text)';
+  piece.style.strokeWidth='5';
+  count.style.fill='var(--ch-text)';
+  board.style.stroke='var(--ch-line)';
+  input.style.borderColor='';
+}
+setTurns(0);
+ClassHub.canCheck(false);
+ClassHub.answer(()=>input.value);
+ClassHub.restore(function(ans){
+  input.value=typeof ans==='string'?ans:'';
+  input.disabled=false;
+  clearVerdict();
+  ClassHub.canCheck(input.value!=='');
+});
+input.addEventListener('input',function(){
+  clearVerdict();
+  ClassHub.canCheck(input.value!=='');
+});
+ClassHub.onVerdict(async function(v){
+  input.disabled=true;
+  clearVerdict();
+  const n=clicksOf(input.value);
+  if(n!==null){
+    for(let k=0;k<=n;k++){
+      if(k>0){setTurns(90*k);ClassHub.sound('tap');}
+      count.textContent=String(k);
+      await ClassHub.wait(300);
+    }
+  }
+  if(v.right){
+    piece.style.stroke='var(--ch-good)';
+    piece.style.strokeWidth='15';
+    count.style.fill='var(--ch-good)';
+    board.style.stroke='var(--ch-good)';
+    input.style.borderColor='var(--ch-good)';
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  }else{
+    if(n!==null){
+      piece.style.stroke='var(--ch-bad)';
+      piece.style.strokeWidth='15';
+      count.style.fill='var(--ch-bad)';
+    }
+    input.style.borderColor='var(--ch-bad)';
+    ClassHub.shake(input);
+    msgEl.textContent=v.message;
+    input.disabled=false;
+  }
+});
+})();
+</script>
+</body></html>

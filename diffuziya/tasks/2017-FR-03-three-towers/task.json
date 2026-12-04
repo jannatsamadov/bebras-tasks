@@ -1,0 +1,45 @@
+{
+  "id": "2017-FR-03-three-towers",
+  "year": "2017",
+  "kind": "page",
+  "title": "Three Towers",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-03-three-towers",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Arrange the blocks to be as shown in the objective figure. Click on the grey buttons to let the magnetized crane lift or drop a block.",
+        "Arrange the blocks in 5 steps."
+      ],
+      "question": "Move all blocks from stack A to stack C in the correct order.",
+      "explain": "Blocks 3 and 2 are moved through stack B. First move block 3 to B, then block 2 to B, then block 1 to C, then block 2 to C, and finally block 3 to C. This takes exactly 5 steps.",
+      "grader": "2017-FR-03-three-towers",
+      "step": 0
+    },
+    {
+      "body": [
+        "Arrange the blocks to be as shown in the objective figure. Click on the grey buttons to let the magnetized crane lift or drop a block.",
+        "Arrange the blocks in 10 steps to get a score, and in 9 steps to get the full score."
+      ],
+      "question": "Move all blocks from stack A to stack D in the correct order.",
+      "explain": "The four top blocks are moved through stacks B and C to free block 1. Block 2 is placed on block 3, and block 4 on block 5, so they can be picked up in the right order. Then block 1 goes to D, followed by 2, 3, 4, and 5. This takes exactly 9 steps.",
+      "grader": "2017-FR-03-three-towers",
+      "step": 1
+    },
+    {
+      "body": [
+        "Arrange the blocks to be as shown in the objective figure. Click on the grey buttons to let the magnetized crane lift or drop a block.",
+        "Arrange the blocks in 15 steps to get a score, and in 13 steps to get the full score."
+      ],
+      "question": "Move all blocks to stack D in the correct order, using the fewest steps possible.",
+      "explain": "Block 6 is moved onto block 5, and block 2 onto block 3. Then blocks 7, 6, 5, and 4 are stacked on the empty stack C in that order. Block 1 goes to D, then 2 and 3, and finally 4, 5, 6, 7 are moved from C to D. This takes exactly 13 steps.",
+      "grader": "2017-FR-03-three-towers",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

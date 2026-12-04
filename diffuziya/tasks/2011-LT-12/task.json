@@ -1,0 +1,30 @@
+{
+  "id": "2011-LT-12",
+  "year": "2011",
+  "kind": "card",
+  "title": "Graph of a die",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-LT-12",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A die is a cube whose faces are numbered from 1 to 6, so that the numbers on any two opposite faces always add up to 7.",
+        "img:2011-LT-12.png",
+        "A die can be described by a diagram called a graph. In a graph, the faces of the die are shown as numbered squares laid flat on the page. These squares are called the vertices of the graph. When two faces of the die touch, the two matching vertices are joined by a line segment."
+      ],
+      "question": "Which of the following graphs correctly represents the die?",
+      "explain": "Option D is the correct graph. In it, each of the six faces appears once, and no segment joins two opposite faces (the faces whose numbers add up to 7)."
+    }
+  ],
+  "options": [
+    "img:2011-LT-12_A.png",
+    "img:2011-LT-12_B.png",
+    "img:2011-LT-12_C.png",
+    "img:2011-LT-12_D.png"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

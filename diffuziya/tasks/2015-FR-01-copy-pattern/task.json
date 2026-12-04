@@ -1,0 +1,42 @@
+{
+  "id": "2015-FR-01-copy-pattern",
+  "year": "2015",
+  "kind": "page",
+  "title": "Reproduce the drawing",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2015/2015-FR-01-copy-pattern",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Try to redraw the pattern in the Objective Pattern by building a sequence of the following instructions. It will be repeated 6 times."
+      ],
+      "question": "Build a sequence of instructions that draws the pattern.",
+      "explain": "Right, Right, Up, Right, Right, Down moves the robot 4 columns to the right and fills 3 new cells in each of the two rows. Repeating it 6 times runs from column 0 to column 24, which covers exactly the pattern.",
+      "grader": "2015-FR-01-copy-pattern",
+      "step": 0
+    },
+    {
+      "body": [
+        "Try to redraw the pattern in the Objective Pattern by building a sequence of the following instructions. It will be repeated 5 times."
+      ],
+      "question": "Build a sequence of instructions that draws the pattern.",
+      "explain": "Each move is one step longer than the last: 1 step Right, 2 steps Down, 3 steps Left, 4 steps Up, and so on, because 'increase N by 1' comes after every move. Five repeats of the four moves make the 20 moves of the spiral.",
+      "grader": "2015-FR-01-copy-pattern",
+      "step": 1
+    },
+    {
+      "body": [
+        "Try to redraw the pattern in the Objective Pattern by building a sequence of the following instructions. It will be repeated 12 times."
+      ],
+      "question": "Build a sequence of instructions that draws the pattern.",
+      "explain": "Each new row is one cell wider on each side: the robot goes down into it and sweeps N steps left and back, and N goes 3, 5, 7, 9 and so on, up by 2 for each new row.",
+      "grader": "2015-FR-01-copy-pattern",
+      "step": 2
+    }
+  ],
+  "height": 760,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

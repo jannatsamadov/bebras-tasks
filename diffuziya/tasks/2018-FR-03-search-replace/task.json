@@ -1,0 +1,48 @@
+{
+  "id": "2018-FR-03-search-replace",
+  "year": "2018",
+  "kind": "page",
+  "title": "Shape Replacements",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-03-search-replace",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Make the current sequence identical to the target by doing replacements.",
+        "You can replace a shape with another by selecting these two shapes among the gray buttons.",
+        "If you are stuck, you can undo some steps."
+      ],
+      "question": "Pick pairs of shapes to replace until the current sequence matches the target.",
+      "explain": "Three replacements are needed: circle becomes star, rectangle becomes reverseTriangle, and diamond becomes triangle. After these three steps the current sequence reads star, reverseTriangle, triangle, star, which matches the target exactly.",
+      "grader": "2018-FR-03-search-replace",
+      "step": 0
+    },
+    {
+      "body": [
+        "Make the current sequence identical to the target by doing replacements.",
+        "You can replace a shape with another by selecting these two shapes among the gray buttons.",
+        "If you are stuck, you can undo some steps."
+      ],
+      "question": "Pick pairs of shapes to replace until the current sequence matches the target.",
+      "explain": "Five replacements solve it: rectangle becomes reverseTriangle, circle becomes rectangle, star becomes diamond to hold it safely out of the way, triangle becomes star, and finally diamond becomes triangle. This avoids ever having two positions with the same shape that need different results.",
+      "grader": "2018-FR-03-search-replace",
+      "step": 1
+    },
+    {
+      "body": [
+        "Make the current sequence identical to the target by doing replacements.",
+        "You can replace a shape with another by selecting these two shapes among the gray buttons.",
+        "If you are stuck, you can undo some steps."
+      ],
+      "question": "Pick pairs of shapes to replace until the current sequence matches the target.",
+      "explain": "Eight replacements are needed because the six shapes form two separate cycles of three positions each. The squareStar shape is used as a temporary holder: first triangle goes to squareStar, circle to triangle, reverseTriangle to circle, squareStar to reverseTriangle; then rectangle to squareStar, star to rectangle, diamond to star, squareStar to diamond.",
+      "grader": "2018-FR-03-search-replace",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,493 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2017/2017-FR-07-graph-representation (Arthur Charguéraud, Mathias Hiron, Nir Lavee, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-07-graph-representation -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px">
+    <div class="ch-card" style="padding:8px"><svg id="cfg" style="display:block;width:100%;touch-action:none"></svg></div>
+    <button class="ch-btn primary" id="take" type="button">Take a Picture</button>
+  </div>
+  <div style="width:100%;max-width:700px;font-weight:bold;color:var(--ch-text)">Photos</div>
+  <div class="ch-card" style="padding:6px;width:100%;max-width:700px;box-sizing:border-box"><svg id="board" style="display:block;width:100%;touch-action:none"></svg></div>
+  <div id="msg" style="min-height:1.4em;text-align:center;font-size:14px;width:100%"></div>
+</div>
+<script>
+(function () {
+  var GRIDS = [
+    ['B..', 'O..', '.OO'],
+    ['BO.', 'OO.', '.O.'],
+    ['BO.', 'B..', 'O..']
+  ];
+  var step = ClassHub.step || 0;
+  var rows = GRIDS[step];
+  var ROWS = rows.length;
+  var COLS = rows[0].length;
+  var BOARD_W = 700, BOARD_H = 450;
+  var PHOTO_R = step === 0 ? 40 : 35;
+  var PHOTO_SIDE = step === 0 ? 80 : 67;
+  var MIN_DIST = step === 0 ? 95 : 80;
+  var PHOTO_OFFSET = step === 1 ? [0, 3] : [0, 0];
+  var CELL = {w: 76, h: 72, xJump: 76, yJump: 54, odd: 38, ball: 24};
+  var TXT = {
+    dragError: 'Drag the red ball to a nearby cell.',
+    wrongCell: 'At each step, the ball can only be moved to a neighboring cell.',
+    droppingOnBall: 'The two balls can not be placed in the same cell.',
+    vertexExists: 'This photo has already been added. Drag the red ball to take another.',
+    vertexAdded: 'The picture was taken.',
+    needEdges: 'All photos were taken. Click on two photos to link them by a line according to the rule of the statement. Note that you can move the photos on the grey board.',
+    edgeExists: 'The two photos are already connected. Click on the line to remove it.'
+  };
+  var SVG = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(SVG, tag);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function geometry(scale) {
+    var g = {
+      cw: scale * CELL.w, ch: scale * CELL.h, xj: scale * CELL.xJump,
+      yj: scale * CELL.yJump, odd: scale * CELL.odd, br: scale * CELL.ball
+    };
+    g.width = 0;
+    for (var r = 0; r < ROWS; r++) {
+      var rowWidth = 0;
+      for (var c = COLS - 1; c >= 0; c--) {
+        if (rows[r].charAt(c) !== '.') {
+          rowWidth = c * g.xj + g.cw;
+          break;
+        }
+      }
+      if (rowWidth && r % 2 === 1) rowWidth += g.odd;
+      g.width = Math.max(g.width, rowWidth);
+    }
+    g.height = (ROWS - 1) * g.yj + g.ch;
+    return g;
+  }
+
+  function center(g, row, col, cx, cy) {
+    return {
+      x: cx - g.width / 2 + col * g.xj + (row % 2 === 1 ? g.odd : 0) + g.cw / 2,
+      y: cy - g.height / 2 + row * g.yj + g.ch / 2
+    };
+  }
+
+  function hexPath(cx, cy, g) {
+    var hw = g.cw / 2, qh = g.ch / 4, hh = g.ch / 2;
+    var pts = [[cx, cy - hh], [cx + hw, cy - qh], [cx + hw, cy + qh], [cx, cy + hh], [cx - hw, cy + qh], [cx - hw, cy - qh]];
+    return 'M' + pts.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L') + ' Z';
+  }
+
+  function keyOf(list) {
+    return list.map(function (p) { return p.row + ',' + p.col; }).sort().join('_');
+  }
+
+  function parseKey(key) {
+    return key.split('_').map(function (s) {
+      var q = s.split(',');
+      return {row: Number(q[0]), col: Number(q[1])};
+    });
+  }
+
+  function same(a, b) {
+    return a.row === b.row && a.col === b.col;
+  }
+
+  function adjacent(a, b) {
+    if (a.row === b.row) return Math.abs(a.col - b.col) === 1;
+    if (Math.abs(a.row - b.row) !== 1) return false;
+    if (a.col === b.col) return true;
+    if (a.row % 2 === 0) return b.col === a.col - 1;
+    return b.col === a.col + 1;
+  }
+
+  var cells = [], startBalls = [];
+  for (var r = 0; r < ROWS; r++) {
+    for (var c = 0; c < COLS; c++) {
+      var ch = rows[r].charAt(c);
+      if (ch !== '.') cells.push({row: r, col: c});
+      if (ch === 'B') startBalls.push({row: r, col: c});
+    }
+  }
+
+  var configKeys = [];
+  (function choose(start, chosen) {
+    if (chosen.length === startBalls.length) {
+      configKeys.push(keyOf(chosen));
+      return;
+    }
+    for (var i = start; i < cells.length; i++) {
+      chosen.push(cells[i]);
+      choose(i + 1, chosen);
+      chosen.pop();
+    }
+  })(0, []);
+  var validKey = {};
+  configKeys.forEach(function (k) { validKey[k] = true; });
+
+  var geomBig = geometry(0.8), geomSmall = geometry(0.3);
+  var CFG_W = geomBig.width + 40, CFG_H = geomBig.height + 40;
+
+  var balls = startBalls.map(function (p) { return {row: p.row, col: p.col}; });
+  var photos = [];
+  var edges = [];
+  var selected = null;
+  var vstate = null;
+  var locked = false;
+  var gesture = null;
+  var seed = 1;
+
+  var cfg = document.getElementById('cfg');
+  var board = document.getElementById('board');
+  var msg = document.getElementById('msg');
+  var take = document.getElementById('take');
+
+  function notice(text, isBad) {
+    msg.textContent = text || '';
+    msg.style.color = isBad ? 'var(--ch-bad)' : 'var(--ch-muted)';
+    msg.style.fontWeight = isBad ? 'bold' : 'normal';
+  }
+
+  function changed() {
+    vstate = null;
+    notice('');
+  }
+
+  function update() {
+    ClassHub.canCheck(photos.length > 0 || edges.length > 0);
+    drawConfig();
+    drawBoard();
+  }
+
+  function photoAt(key) {
+    for (var i = 0; i < photos.length; i++) {
+      if (photos[i].key === key) return photos[i];
+    }
+    return null;
+  }
+
+  function hasEdge(a, b) {
+    return edges.some(function (e) { return e[0] === a && e[1] === b; });
+  }
+
+  function pairOf(a, b) {
+    return a < b ? [a, b] : [b, a];
+  }
+
+  function lineId(a, b) {
+    return a + '|' + b;
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function rnd(lo, hi) {
+    seed = (seed * 16807) % 2147483647;
+    return lo + (seed % (hi - lo + 1));
+  }
+
+  function findPosition() {
+    var best = null, bestD = 0;
+    for (var t = 0; t < 100; t++) {
+      var x = rnd(PHOTO_R, BOARD_W - PHOTO_R);
+      var y = rnd(PHOTO_R, BOARD_H - PHOTO_R);
+      var d = Infinity;
+      photos.forEach(function (q) {
+        d = Math.min(d, Math.max(Math.abs(q.x - x), Math.abs(q.y - y)));
+      });
+      if (d >= MIN_DIST) return {x: x, y: y};
+      if (d > bestD) {
+        bestD = d;
+        best = {x: x, y: y};
+      }
+    }
+    return best || {x: BOARD_W / 2, y: BOARD_H / 2};
+  }
+
+  function goodPosition(self, x, y) {
+    return photos.every(function (q) {
+      return q === self || Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) >= MIN_DIST;
+    });
+  }
+
+  function toSvg(svg, e) {
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function drawConfig() {
+    cfg.innerHTML = '';
+    cfg.setAttribute('viewBox', '0 0 ' + CFG_W + ' ' + CFG_H);
+    cfg.style.maxWidth = CFG_W + 'px';
+    cells.forEach(function (c) {
+      var p = center(geomBig, c.row, c.col, CFG_W / 2, CFG_H / 2);
+      el('path', {d: hexPath(p.x, p.y, geomBig), fill: ClassHub.color('surface'), stroke: ClassHub.color('text'), 'stroke-width': 2}, cfg);
+    });
+    balls.forEach(function (b, i) {
+      var p = center(geomBig, b.row, b.col, CFG_W / 2, CFG_H / 2);
+      el('circle', {cx: p.x, cy: p.y, r: geomBig.br, fill: ClassHub.color('bad'), stroke: ClassHub.color('text'), 'stroke-width': 2, 'data-i': i, style: 'cursor:grab'}, cfg);
+    });
+  }
+
+  function drawBoard() {
+    board.innerHTML = '';
+    board.setAttribute('viewBox', '0 0 ' + BOARD_W + ' ' + BOARD_H);
+    board.style.maxWidth = BOARD_W + 'px';
+    el('rect', {x: 0, y: 0, width: BOARD_W, height: BOARD_H, fill: ClassHub.color('soft'), stroke: ClassHub.color('line'), 'stroke-width': 3}, board);
+
+    edges.forEach(function (e) {
+      var a = photoAt(e[0]), b = photoAt(e[1]);
+      if (!a || !b) return;
+      var id = lineId(e[0], e[1]);
+      var color = vstate && vstate.edges[id] ? ClassHub.color(vstate.edges[id]) : ClassHub.color('text');
+      el('line', {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: color, 'stroke-width': 9, 'stroke-linecap': 'round', 'data-l': id}, board);
+      var hit = el('line', {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 24, style: 'cursor:pointer'}, board);
+      hit.addEventListener('click', function () { removeEdge(e); });
+    });
+
+    photos.forEach(function (p) {
+      var g = el('g', {'data-p': p.key, style: 'cursor:pointer'}, board);
+      var stroke = ClassHub.color('surface'), sw = 2;
+      if (vstate && vstate.photos[p.key]) {
+        stroke = ClassHub.color(vstate.photos[p.key]);
+        sw = 6;
+      } else if (selected === p.key) {
+        stroke = ClassHub.color('primary');
+        sw = 6;
+      }
+      el('rect', {x: p.x - PHOTO_SIDE / 2, y: p.y - PHOTO_SIDE / 2, width: PHOTO_SIDE, height: PHOTO_SIDE, fill: ClassHub.color('text'), stroke: stroke, 'stroke-width': sw}, g);
+      var ox = p.x + PHOTO_OFFSET[0], oy = p.y + PHOTO_OFFSET[1];
+      cells.forEach(function (c) {
+        var q = center(geomSmall, c.row, c.col, ox, oy);
+        el('path', {d: hexPath(q.x, q.y, geomSmall), fill: ClassHub.color('surface'), stroke: ClassHub.color('text'), 'stroke-width': 1}, g);
+      });
+      parseKey(p.key).forEach(function (b) {
+        var q = center(geomSmall, b.row, b.col, ox, oy);
+        el('circle', {cx: q.x, cy: q.y, r: geomSmall.br, fill: ClassHub.color('bad'), stroke: ClassHub.color('text'), 'stroke-width': 1}, g);
+      });
+      g.addEventListener('pointerdown', function (e) {
+        if (locked) return;
+        board.setPointerCapture(e.pointerId);
+        var pt = toSvg(board, e);
+        gesture = {type: 'photo', p: p, sx: e.clientX, sy: e.clientY, moved: false, ox: pt.x - p.x, oy: pt.y - p.y};
+      });
+    });
+  }
+
+  function removeEdge(pair) {
+    if (locked) return;
+    edges = edges.filter(function (x) { return !(x[0] === pair[0] && x[1] === pair[1]); });
+    selected = null;
+    changed();
+    ClassHub.sound('tap');
+    update();
+  }
+
+  function selectPhoto(key) {
+    if (selected === null) {
+      selected = key;
+      ClassHub.sound('pick');
+    } else if (selected === key) {
+      selected = null;
+    } else {
+      var pair = pairOf(selected, key);
+      if (hasEdge(pair[0], pair[1])) {
+        notice(TXT.edgeExists, true);
+      } else {
+        changed();
+        edges.push(pair);
+        ClassHub.sound('place');
+      }
+      selected = null;
+    }
+    update();
+  }
+
+  function failMove(text) {
+    drawConfig();
+    notice(text, true);
+  }
+
+  function finishBall(g, e) {
+    if (!g.moved) {
+      notice(TXT.dragError, true);
+      return;
+    }
+    if (g.i < 0) return;
+    var p = toSvg(cfg, e);
+    var best = null, bestD = Infinity;
+    cells.forEach(function (c) {
+      var q = center(geomBig, c.row, c.col, CFG_W / 2, CFG_H / 2);
+      var d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d < bestD) {
+        bestD = d;
+        best = c;
+      }
+    });
+    var from = balls[g.i];
+    var near = bestD <= geomBig.cw * 0.7;
+    if (near && same(from, best)) {
+      drawConfig();
+      return;
+    }
+    if (!near || !adjacent(from, best)) return failMove(TXT.wrongCell);
+    var occupied = balls.some(function (b, j) { return j !== g.i && same(b, best); });
+    if (occupied) return failMove(TXT.droppingOnBall);
+    balls[g.i] = {row: best.row, col: best.col};
+    ClassHub.sound('place');
+    changed();
+    update();
+  }
+
+  cfg.addEventListener('pointerdown', function (e) {
+    if (locked) return;
+    var i = e.target.getAttribute ? e.target.getAttribute('data-i') : null;
+    cfg.setPointerCapture(e.pointerId);
+    gesture = {type: 'ball', i: i === null ? -1 : Number(i), sx: e.clientX, sy: e.clientY, moved: false};
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    if (!gesture) return;
+    if (!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 5) return;
+    gesture.moved = true;
+    if (gesture.type === 'ball') {
+      if (gesture.i < 0) return;
+      var pt = toSvg(cfg, e);
+      var node = cfg.querySelector('circle[data-i="' + gesture.i + '"]');
+      node.setAttribute('cx', pt.x);
+      node.setAttribute('cy', pt.y);
+    } else {
+      var q = toSvg(board, e);
+      var p = gesture.p;
+      var nx = clamp(q.x - gesture.ox, PHOTO_R, BOARD_W - PHOTO_R);
+      var ny = clamp(q.y - gesture.oy, PHOTO_R, BOARD_H - PHOTO_R);
+      if (goodPosition(p, nx, ny)) {
+        p.x = nx;
+        p.y = ny;
+      }
+      drawBoard();
+    }
+  });
+
+  window.addEventListener('pointerup', function (e) {
+    var g = gesture;
+    gesture = null;
+    if (!g) return;
+    if (g.type === 'ball') {
+      finishBall(g, e);
+      return;
+    }
+    if (g.moved) {
+      changed();
+      drawBoard();
+      return;
+    }
+    selectPhoto(g.p.key);
+  });
+
+  window.addEventListener('pointercancel', function () { gesture = null; });
+
+  take.addEventListener('click', function () {
+    if (locked) return;
+    var k = keyOf(balls);
+    if (photos.length === configKeys.length) {
+      notice(TXT.needEdges, false);
+      return;
+    }
+    if (photos.some(function (p) { return p.key === k; })) {
+      notice(TXT.vertexExists, true);
+      return;
+    }
+    changed();
+    photos.push(Object.assign({key: k}, findPosition()));
+    ClassHub.sound('place');
+    notice(TXT.vertexAdded, false);
+    update();
+  });
+
+  function blink(node) {
+    if (node && node.animate) node.animate([{opacity: 1}, {opacity: 0.2}, {opacity: 1}], {duration: 500});
+  }
+
+  ClassHub.answer(function () {
+    return {
+      v: photos.map(function (p) { return p.key; }),
+      e: edges.map(function (e) { return [e[0], e[1]]; })
+    };
+  });
+
+  ClassHub.restore(function (ans) {
+    photos = [];
+    edges = [];
+    selected = null;
+    vstate = null;
+    if (ans && Array.isArray(ans.v)) {
+      ans.v.forEach(function (k) {
+        if (validKey[k] && !photoAt(k)) photos.push(Object.assign({key: k}, findPosition()));
+      });
+    }
+    if (ans && Array.isArray(ans.e)) {
+      ans.e.forEach(function (pr) {
+        if (!Array.isArray(pr) || !photoAt(pr[0]) || !photoAt(pr[1]) || pr[0] === pr[1]) return;
+        var pair = pairOf(pr[0], pr[1]);
+        if (!hasEdge(pair[0], pair[1])) edges.push(pair);
+      });
+    }
+    notice('');
+    update();
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    selected = null;
+    notice('');
+    var marks = v.marks || {v: [], e: []};
+    var badP = {}, badE = {};
+    (marks.v || []).forEach(function (k) { badP[k] = true; });
+    (marks.e || []).forEach(function (pr) { badE[lineId(pr[0], pr[1])] = true; });
+
+    vstate = {photos: {}, edges: {}};
+    drawBoard();
+    var list = photos.slice();
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      vstate.photos[p.key] = badP[p.key] ? 'bad' : 'good';
+      drawBoard();
+      if (badP[p.key]) {
+        ClassHub.sound('tap');
+        blink(board.querySelector('[data-p="' + p.key + '"]'));
+      }
+      await ClassHub.wait(200);
+    }
+    var pairs = edges.slice();
+    for (var j = 0; j < pairs.length; j++) {
+      var id = lineId(pairs[j][0], pairs[j][1]);
+      vstate.edges[id] = badE[id] ? 'bad' : 'good';
+      drawBoard();
+      if (badE[id]) {
+        ClassHub.sound('tap');
+        blink(board.querySelector('[data-l="' + id + '"]'));
+      }
+      await ClassHub.wait(200);
+    }
+    if (v.right) {
+      await ClassHub.wait(600);
+      ClassHub.pop(document.getElementById('play'));
+    } else {
+      notice(v.message, true);
+    }
+    locked = false;
+  });
+
+  update();
+})();
+</script>
+</body></html>

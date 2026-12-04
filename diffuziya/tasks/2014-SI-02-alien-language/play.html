@@ -1,0 +1,217 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-SI-02-alien-language (Janez Demšar, janez.demsar@fri.uni-lj.si, Slovenia ; Arthur Chargueraud ; Mathias Hiron, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SI-02-alien-language -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div id="prefix" class="ch-card" style="font-weight:bold;text-align:center;padding:6px 12px;font-size:16px;color:var(--ch-text)"></div>
+  <img id="maze" alt="" style="width:100%;max-width:300px;display:block">
+  <svg id="board" style="width:100%;max-width:360px;display:block;touch-action:none;user-select:none;-webkit-user-select:none"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var LEVELS = [
+    { pic: 'maze_easy.png', notes: ['Mi', 'La', 'Si', 'Do'], max: 5, prefix: [0, 2, 2, 1, 3] },
+    { pic: 'maze_medium.png', notes: ['Mi', 'La', 'Si', 'Do'], max: 7, prefix: [0, 0, 1, 1, 2] },
+    { pic: 'maze_hard.png', notes: ['Mi', 'La', 'Si'], max: 12, prefix: [1, 1, 2, 1, 1, 2, 1, 2] }
+  ];
+  var level = LEVELS[Math.min(ClassHub.step, 2)];
+  var W = 360, TW = 52, TH = 44, PITCH = 60, PER_ROW = 6, SEQ_Y = 74, ROW = 56;
+  var H = SEQ_Y + (Math.ceil(level.max / PER_ROW) - 1) * ROW + TH + 6;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var wrap = document.getElementById('play');
+  document.getElementById('maze').src = level.pic;
+  document.getElementById('prefix').textContent = level.prefix.map(function (i) { return level.notes[i]; }).join(', ');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  var seq = [];
+  var drag = null;
+  var locked = false;
+  var bad = false;
+  var good = false;
+  var playing = -1;
+
+  function el(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function slotXY(k) {
+    return { x: 4 + (k % PER_ROW) * PITCH, y: SEQ_Y + Math.floor(k / PER_ROW) * ROW };
+  }
+  function srcXY(i) {
+    var total = level.notes.length * PITCH - (PITCH - TW);
+    return { x: W / 2 - total / 2 + i * PITCH, y: 6 };
+  }
+  function tile(p, label, state, attrs) {
+    var g = el('g', attrs || {});
+    var r = el('rect', { x: p.x, y: p.y, width: TW, height: TH, rx: 8 });
+    var c = state === 'good' ? 'var(--ch-good)' : state === 'bad' ? 'var(--ch-bad)' : 'var(--ch-primary)';
+    var op = state === 'play' ? 0.5 : state === 'idle' ? 0.18 : 0.35;
+    r.style.fill = c;
+    r.style.fillOpacity = op;
+    r.style.stroke = c;
+    r.style.strokeWidth = 2;
+    var t = el('text', { x: p.x + TW / 2, y: p.y + TH / 2 + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 'bold' });
+    t.style.fill = 'var(--ch-text)';
+    t.textContent = label;
+    g.appendChild(r);
+    g.appendChild(t);
+    return g;
+  }
+  function emptySlot(p) {
+    return el('rect', { x: p.x, y: p.y, width: TW, height: TH, rx: 8, style: 'fill:var(--ch-soft);stroke:var(--ch-line);stroke-width:1.5;stroke-dasharray:4 3' });
+  }
+  function draw() {
+    svg.innerHTML = '';
+    level.notes.forEach(function (label, i) {
+      svg.appendChild(tile(srcXY(i), label, 'idle', { 'data-src': i, style: 'cursor:grab' }));
+    });
+    for (var k = 0; k < level.max; k++) {
+      var p = slotXY(k);
+      if (k < seq.length) {
+        var st = good ? 'good' : bad ? 'bad' : playing === k ? 'play' : 'idle';
+        svg.appendChild(tile(p, level.notes[seq[k]], st, { 'data-seq': k, style: 'cursor:grab' }));
+      } else {
+        svg.appendChild(emptySlot(p));
+      }
+    }
+    if (drag && drag.zone === 'seq' && drag.target >= 0) {
+      var q = slotXY(drag.target);
+      svg.appendChild(el('rect', { x: q.x - 3, y: q.y - 3, width: TW + 6, height: TH + 6, rx: 10, style: 'fill:none;stroke:var(--ch-primary);stroke-width:3' }));
+    }
+    if (drag) {
+      svg.appendChild(tile({ x: drag.x - TW / 2, y: drag.y - TH / 2 }, drag.label, 'idle', { style: 'pointer-events:none;opacity:0.85' }));
+    }
+  }
+  function toSvg(e) {
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function zoneOf(x, y) {
+    if (x < -10 || x > W + 10) return 'out';
+    if (y <= SEQ_Y - 18) return y >= -10 ? 'src' : 'out';
+    return y <= H + 10 ? 'seq' : 'out';
+  }
+  function insertAt(x, y, len) {
+    if (len >= level.max) return -1;
+    var best = 0, bestD = Infinity;
+    for (var k = 0; k <= len; k++) {
+      var p = slotXY(k);
+      var d = Math.pow(x - p.x - TW / 2, 2) + Math.pow(y - p.y - TH / 2, 2);
+      if (d < bestD) { bestD = d; best = k; }
+    }
+    return best;
+  }
+  function track(e) {
+    var p = toSvg(e);
+    drag.x = p.x;
+    drag.y = p.y;
+    drag.zone = zoneOf(p.x, p.y);
+    drag.target = drag.zone === 'seq' ? insertAt(p.x, p.y, seq.length) : -1;
+  }
+  function finish(e, cancelled) {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    var p = cancelled ? { x: d.x, y: d.y } : toSvg(e);
+    var z = cancelled ? 'cancel' : zoneOf(p.x, p.y);
+    if (d.from === 'src') {
+      var at = z === 'seq' ? insertAt(p.x, p.y, seq.length) : -1;
+      if (at >= 0) {
+        seq.splice(at, 0, d.idx);
+        ClassHub.sound('place');
+      }
+    } else if (z === 'seq') {
+      seq.splice(insertAt(p.x, p.y, seq.length), 0, d.idx);
+      ClassHub.sound('place');
+    } else if (z === 'src' || z === 'cancel') {
+      seq.splice(d.origin, 0, d.idx);
+    } else {
+      ClassHub.sound('tap');
+    }
+    draw();
+    ClassHub.canCheck(seq.length > 0);
+  }
+
+  svg.addEventListener('pointerdown', function (e) {
+    if (locked || drag) return;
+    var hit = e.target.closest ? e.target.closest('[data-src],[data-seq]') : null;
+    if (!hit) return;
+    e.preventDefault();
+    bad = false;
+    good = false;
+    msgEl.textContent = '';
+    if (hit.hasAttribute('data-src')) {
+      var i = Number(hit.getAttribute('data-src'));
+      drag = { from: 'src', idx: i, label: level.notes[i] };
+    } else {
+      var k = Number(hit.getAttribute('data-seq'));
+      drag = { from: 'seq', origin: k, idx: seq[k], label: level.notes[seq[k]] };
+      seq.splice(k, 1);
+    }
+    ClassHub.sound('pick');
+    track(e);
+    draw();
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    track(e);
+    draw();
+  });
+  window.addEventListener('pointerup', function (e) { finish(e, false); });
+  window.addEventListener('pointercancel', function () { finish(null, true); });
+
+  ClassHub.answer(function () { return seq.slice(); });
+  ClassHub.restore(function (ans) {
+    seq = Array.isArray(ans) ? ans.filter(function (n) {
+      return typeof n === 'number' && n % 1 === 0 && n >= 0 && n < level.notes.length;
+    }).slice(0, level.max) : [];
+    bad = false;
+    good = false;
+    playing = -1;
+    msgEl.textContent = '';
+    draw();
+    ClassHub.canCheck(seq.length > 0);
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    try {
+      msgEl.textContent = '';
+      for (var k = 0; k < seq.length; k++) {
+        playing = k;
+        draw();
+        ClassHub.sound('tap');
+        await ClassHub.wait(350);
+      }
+      playing = -1;
+      if (v.right) {
+        good = true;
+        draw();
+        msgEl.style.color = 'var(--ch-good)';
+        msgEl.textContent = v.message;
+        await ClassHub.wait(600);
+        ClassHub.pop(wrap);
+      } else {
+        bad = true;
+        draw();
+        ClassHub.shake(svg);
+        msgEl.style.color = 'var(--ch-bad)';
+        msgEl.textContent = v.message;
+      }
+    } finally {
+      playing = -1;
+      locked = false;
+    }
+  });
+  draw();
+})();
+</script>
+</body></html>

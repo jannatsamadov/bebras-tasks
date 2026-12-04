@@ -1,0 +1,219 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-08 (Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-08 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="beach" viewBox="0 0 770 355" style="width:100%;max-width:770px;display:block;touch-action:none"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var SVGNS = 'http://www.w3.org/2000/svg';
+var LEVELS = [
+  { start: [[100, 170], [265, 80], [470, 120]], beach: [255, 390], para: [['#ff7f27', 200, 50], ['#b5e61d', 100, 40], ['#ed1c24', 150, 60]] },
+  { start: [[100, 100], [265, 70], [420, 180], [585, 130]], beach: [255, 445], para: [['#ff7f27', 180, 40], ['#b5e61d', 60, 50], ['#ed1c24', 250, 60], ['#00a2e8', 140, 50]] },
+  { start: [[60, 100], [165, 170], [270, 100], [345, 130], [420, 60], [525, 150], [630, 70]], beach: [68, 384], para: [['#ff7f27', 110, 40], ['#b5e61d', 200, 50], ['#ed1c24', 80, 40], ['#00a2e8', 140, 50], ['#22b14c', 110, 40], ['#b8b8b8', 170, 40], ['#ffaec9', 50, 60]] }
+];
+var D = LEVELS[ClassHub.step] || LEVELS[0];
+var n = D.start.length;
+var GRID = 15;
+var CANOPY = 'm 356,686.8 c 0,0 -101.7,-57.2 -177.6,-1 -64.5,-35.8 -97.5,-37 -176.3,0 C 82.1,600.7 178.3,516.5 354.6,516.5 c 176.3,0 278.1,84.2 352.6,169.3 -113.3,-66.5 -176.3,0 -176.3,0 -57.8,-25.3 -93.5,-47.1 -176.9,1.0';
+var RIB_L = 'm 178.3,685.8 c 0,0 36.7,-142.7 176.3,-169.3';
+var RIB_R = 'm 530.8,685.8 c 0,0 -24.5,-152.7 -176.3,-169.3';
+var HAT = 'm 336,515 c 0,0 16.5,-33.5 37.5,-0.5';
+
+var svg = document.getElementById('beach');
+var msgEl = document.getElementById('msg');
+var playEl = document.getElementById('play');
+var off = [];
+for (var z = 0; z < n; z++) off.push([0, 0]);
+var locked = false;
+var drag = null;
+var ink = '', good = '', bad = '';
+var groups = [], positions = [], canopies = [], poles = [];
+
+function el(tag, attrs, parent) {
+  var e = document.createElementNS(SVGNS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function build() {
+  ink = ClassHub.color('text');
+  good = ClassHub.color('good');
+  bad = ClassHub.color('bad');
+  svg.innerHTML = '';
+  groups = []; positions = []; canopies = []; poles = [];
+  el('rect', { x: 0, y: 347, width: 770, height: 8, fill: ClassHub.color('primary') }, svg);
+  var b0 = D.beach[0], b1 = D.beach[1];
+  var top = 355 - (b1 - b0) / 5;
+  el('path', { d: 'M' + b0 + ',355 C' + (b0 - 5) + ',' + top + ' ' + (b1 + 5) + ',' + top + ' ' + b1 + ',355', fill: ClassHub.color('warn') }, svg);
+  for (var i = 0; i < n; i++) {
+    var w = D.para[i][1], h = D.para[i][2];
+    var sx = 1.06 * w / 750, sy = 0.2 * h / 50, c = -90 + (50 - h) * 2.065;
+    var g = el('g', { 'class': 'par', 'data-p': i, style: 'cursor:grab' }, svg);
+    var pos = el('g', {}, g);
+    el('rect', { x: -16, y: 14, width: 32, height: 10000, fill: 'transparent' }, pos);
+    var pole = el('rect', { x: -1, y: 14, width: 3, height: 10000, fill: ink }, pos);
+    var canopy = el('g', { transform: 'translate(' + (-w / 2) + ',' + c + ') scale(' + sx + ',' + sy + ')' }, pos);
+    var main = el('path', { d: CANOPY, fill: D.para[i][0], stroke: ink, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, canopy);
+    el('path', { d: RIB_L, fill: 'none', stroke: ink, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, canopy);
+    el('path', { d: RIB_R, fill: 'none', stroke: ink, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, canopy);
+    var hat = el('g', { transform: 'translate(' + (-w / 2) + ',-90) scale(' + sx + ',0.2)' }, pos);
+    el('path', { d: HAT, fill: 'none', stroke: ink, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, hat);
+    groups.push(g);
+    positions.push(pos);
+    canopies.push(main);
+    poles.push(pole);
+  }
+  place();
+}
+
+function place() {
+  for (var i = 0; i < n; i++) {
+    positions[i].setAttribute('transform', 'translate(' + (D.start[i][0] + off[i][0]) + ',' + (D.start[i][1] + off[i][1]) + ')');
+  }
+}
+
+function paint(i, colour, width) {
+  canopies[i].setAttribute('stroke', colour);
+  canopies[i].setAttribute('stroke-width', width);
+}
+
+function clearVerdict() {
+  msgEl.textContent = '';
+  for (var i = 0; i < n; i++) paint(i, ink, 2);
+}
+
+function updateCheck() {
+  var made = false;
+  for (var i = 0; i < n; i++) if (off[i][0] !== 0 || off[i][1] !== 0) made = true;
+  ClassHub.canCheck(made);
+}
+
+function boundX(i, nlx) {
+  var start = D.start[i][0] + nlx - 1;
+  var x = start;
+  if (x < 0) x = 0;
+  if (x > 700) x = 700;
+  if (i > 0) {
+    var left = D.start[i - 1][0] + off[i - 1][0] - 1;
+    if (left + GRID > x) x = left + GRID;
+  }
+  if (i < n - 1) {
+    var right = D.start[i + 1][0] + off[i + 1][0] - 1;
+    if (x > right - GRID) x = right - GRID;
+  }
+  return x - start;
+}
+
+function boundY(i, nly) {
+  var start = D.start[i][1] + nly + 14;
+  var y = start;
+  if (y < 20) y = 20;
+  if (y > 300) y = 300;
+  return y - start;
+}
+
+function toPaper(e) {
+  var pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  var m = svg.getScreenCTM();
+  if (!m) return { x: 0, y: 0 };
+  var p = pt.matrixTransform(m.inverse());
+  return { x: p.x, y: p.y };
+}
+
+function moveParasol(d, dx, dy) {
+  var nlx = Math.round((dx + d.ox) / GRID) * GRID;
+  var nly = dy + d.oy;
+  nlx += boundX(d.i, nlx);
+  nly += boundY(d.i, nly);
+  off[d.i] = [nlx, nly];
+  place();
+  updateCheck();
+}
+
+svg.addEventListener('pointerdown', function (e) {
+  if (locked) return;
+  var g = e.target.closest ? e.target.closest('g.par') : null;
+  if (!g) return;
+  e.preventDefault();
+  clearVerdict();
+  var i = Number(g.getAttribute('data-p'));
+  var p = toPaper(e);
+  drag = { i: i, sx: p.x, sy: p.y, ox: off[i][0], oy: off[i][1] };
+  svg.setPointerCapture(e.pointerId);
+  ClassHub.sound('pick');
+});
+svg.addEventListener('pointermove', function (e) {
+  if (!drag || locked) return;
+  var p = toPaper(e);
+  moveParasol(drag, p.x - drag.sx, p.y - drag.sy);
+});
+function release() {
+  if (drag) ClassHub.sound('place');
+  drag = null;
+}
+svg.addEventListener('pointerup', release);
+svg.addEventListener('pointercancel', release);
+
+function validAnswer(ans) {
+  if (!Array.isArray(ans) || ans.length !== n) return false;
+  for (var i = 0; i < n; i++) {
+    var a = ans[i];
+    if (!Array.isArray(a) || a.length !== 2 || typeof a[0] !== 'number' || typeof a[1] !== 'number' || !isFinite(a[0]) || !isFinite(a[1])) return false;
+  }
+  return true;
+}
+
+ClassHub.answer(function () {
+  return off.map(function (p) { return [p[0], p[1]]; });
+});
+ClassHub.restore(function (ans) {
+  clearVerdict();
+  drag = null;
+  for (var i = 0; i < n; i++) off[i] = validAnswer(ans) ? [ans[i][0], ans[i][1]] : [0, 0];
+  place();
+  updateCheck();
+});
+ClassHub.onVerdict(async function (v) {
+  locked = true;
+  clearVerdict();
+  var marked = v.marks && v.marks.parasols ? v.marks.parasols : [];
+  for (var i = 0; i < n; i++) {
+    ClassHub.sound('tap');
+    if (!v.right && marked.indexOf(i) >= 0) {
+      paint(i, bad, 8);
+      await ClassHub.wait(150);
+      paint(i, bad, 4);
+      await ClassHub.wait(150);
+    } else {
+      paint(i, good, 4);
+      await ClassHub.wait(300);
+    }
+  }
+  if (v.right) {
+    await ClassHub.wait(400);
+    ClassHub.pop(playEl);
+  } else {
+    msgEl.textContent = v.message;
+  }
+  locked = false;
+});
+ClassHub.onTheme(function () {
+  build();
+  updateCheck();
+});
+
+build();
+ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

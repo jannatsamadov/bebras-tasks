@@ -1,0 +1,34 @@
+{
+  "id": "2012-FR-10",
+  "year": "2012",
+  "kind": "card",
+  "title": "The Fall",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-10",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver puts his robot at the top of a maze and watches it fall from platform to platform until it reaches one of the squares at the very bottom.",
+        "The robot always moves in the same way: it starts out heading right, and each time it falls from one platform to the next, it turns and heads in the opposite direction.",
+        "The picture below on the left shows the robot's path through maze no. 1 in red.",
+        "img:2012-FR-10-exemple.png|Maze no. 1: example.",
+        "img:2012-FR-10.png|Maze no. 2: your turn to find out!"
+      ],
+      "question": "If Beaver puts his robot at the top left of maze no. 2, which square will the robot land in?",
+      "explain": "The solution picture follows the robot from the top left of maze no. 2: it moves right first, and each time it falls to a new platform it reverses direction. Following this rule step by step leads it to the square that is the correct answer."
+    }
+  ],
+  "options": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

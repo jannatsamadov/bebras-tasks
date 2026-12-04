@@ -1,0 +1,52 @@
+{
+  "id": "2017-FR-05-draw-shapes",
+  "year": "2017",
+  "kind": "page",
+  "title": "Shape language",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-05-draw-shapes",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The code XAOAX describes this drawing:",
+        "Similarly, create the drawing described by the code:",
+        "AOXOXAO",
+        "Click on the desired location."
+      ],
+      "question": "Create the drawing described by the code AOXOXAO.",
+      "explain": "A is a triangle, X a square and O a circle, so AOXOXAO is a triangle, circle, square, circle, square, triangle, circle, from left to right.",
+      "grader": "2017-FR-05-draw-shapes",
+      "step": 0
+    },
+    {
+      "body": [
+        "The code O(XAO) describes this drawing:",
+        "The code X(AXO) describes this drawing:",
+        "Similarly, create the drawing described by the code:",
+        "A(OXA)",
+        "Click on the desired location."
+      ],
+      "question": "Create the drawing described by the code A(OXA).",
+      "explain": "A letter followed by brackets is a large shape, and the letters inside the brackets are its small shapes, in this order: the one from above in the middle, the one from below on the left, the one from below on the right. So A(OXA) is a large triangle with a small circle above, a small square below on the left and a small triangle below on the right.",
+      "grader": "2017-FR-05-draw-shapes",
+      "step": 1
+    },
+    {
+      "body": [
+        "The code A(A( )X(AXO)O(O)) describes this drawing:",
+        "Similarly, create the drawing described by the code:",
+        "O(X(AOX)A(X)O( ))",
+        "Click on the desired location."
+      ],
+      "question": "Create the drawing described by the code O(X(AOX)A(X)O( )).",
+      "explain": "The big circle O holds three shapes: a square X(AOX), a triangle A(X) and a circle O( ). The square holds a triangle, a circle and a square, the triangle holds one square, and the circle holds nothing.",
+      "grader": "2017-FR-05-draw-shapes",
+      "step": 2
+    }
+  ],
+  "height": 560,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

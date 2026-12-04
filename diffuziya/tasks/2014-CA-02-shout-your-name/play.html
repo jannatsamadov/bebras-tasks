@@ -1,0 +1,164 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-CA-02-shout-your-name (J.P. Pretti, jpretti@uwaterloo.ca, Canada ; Troy Vasiga, tmjvasiga@uwaterloo.ca, Canada ; Arthur Chargueraud, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-CA-02-shout-your-name -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <div class="ch-card" style="padding:8px;width:100%;max-width:320px;box-sizing:border-box">
+    <svg id="tree" viewBox="0 0 300 216" width="100%" style="display:block;max-width:300px;margin:0 auto"></svg>
+  </div>
+  <div class="ch-card" style="padding:12px;width:100%;max-width:320px;box-sizing:border-box">
+    <div style="font-weight:bold;color:var(--ch-text);margin-bottom:8px;font-size:14px">Order of the speeches:</div>
+    <div id="list" style="position:relative;width:100%"></div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;max-width:320px"></div>
+</div>
+<script>
+(function(){
+const NAMES=["Julien","Paul","Émilie","César","Hélène","Rodolf","Yasmine"];
+const INIT=[3,2,4,0,1,5,6];
+const ROW=40, TILE=34, NUMW=30;
+const TREE_POS={Rodolf:[48,24],Yasmine:[140,24],César:[94,88],Hélène:[235,88],Émilie:[164,150],Paul:[45,150],Julien:[104,200]};
+const TREE_LINKS=[["Julien","Paul"],["Julien","Émilie"],["Émilie","César"],["Émilie","Hélène"],["César","Rodolf"],["César","Yasmine"]];
+const NS='http://www.w3.org/2000/svg';
+const tree=document.getElementById('tree');
+const list=document.getElementById('list');
+const msg=document.getElementById('msg');
+
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+for(const [a,b] of TREE_LINKS){
+  tree.appendChild(el('line',{x1:TREE_POS[a][0],y1:TREE_POS[a][1],x2:TREE_POS[b][0],y2:TREE_POS[b][1],stroke:ClassHub.color('line'),'stroke-width':4,'stroke-linecap':'round'}));
+}
+for(const name of Object.keys(TREE_POS)){
+  const [x,y]=TREE_POS[name];
+  tree.appendChild(el('rect',{x:x-40,y:y-12,width:80,height:24,rx:6,fill:ClassHub.color('soft'),stroke:ClassHub.color('text'),'stroke-width':1.5}));
+  const t=el('text',{x:x,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')});
+  t.textContent=name;
+  tree.appendChild(t);
+}
+
+list.style.height=(7*ROW)+'px';
+for(let i=0;i<7;i++){
+  const n=document.createElement('div');
+  n.textContent=String(i+1);
+  n.style.cssText='position:absolute;left:0;top:'+(i*ROW)+'px;width:'+NUMW+'px;height:'+TILE+'px;line-height:'+TILE+'px;text-align:center;font-weight:bold;font-size:16px;color:var(--ch-text)';
+  list.appendChild(n);
+}
+const rows=[];
+for(let k=0;k<7;k++){
+  const r=document.createElement('div');
+  r.className='ch-tile';
+  r.textContent=NAMES[k];
+  r.dataset.name=k;
+  r.style.cssText='position:absolute;left:'+NUMW+'px;right:0;height:'+TILE+'px;min-width:0;min-height:0;padding:0;box-sizing:border-box;cursor:grab;touch-action:none;transition:top .15s,border-color .12s,background-color .12s';
+  r.addEventListener('pointerdown',onDown);
+  r.addEventListener('pointermove',onMove);
+  r.addEventListener('pointerup',onUp);
+  r.addEventListener('pointercancel',onUp);
+  list.appendChild(r);
+  rows[k]=r;
+}
+
+let order=INIT.slice();
+let moved=false;
+let locked=false;
+let drag=null;
+
+function layout(){
+  for(let i=0;i<7;i++){
+    const k=order[i];
+    if(drag&&drag.k===k)continue;
+    rows[k].style.top=(i*ROW)+'px';
+  }
+}
+function clearMsg(){msg.textContent='';}
+function resetStyles(){
+  for(const r of rows){r.style.borderColor='';r.style.borderWidth='';r.style.color='';}
+}
+
+function onDown(e){
+  if(locked)return;
+  const k=+this.dataset.name;
+  const top=order.indexOf(k)*ROW;
+  drag={k:k,grab:e.clientY-list.getBoundingClientRect().top-top,start:order.join()};
+  this.setPointerCapture(e.pointerId);
+  this.style.transition='none';
+  this.style.zIndex='2';
+  this.style.cursor='grabbing';
+  ClassHub.sound('pick');
+}
+function onMove(e){
+  if(!drag)return;
+  let y=e.clientY-list.getBoundingClientRect().top-drag.grab;
+  y=Math.max(0,Math.min(y,6*ROW));
+  rows[drag.k].style.top=y+'px';
+  const target=Math.round(y/ROW);
+  const cur=order.indexOf(drag.k);
+  if(target!==cur){
+    const o=order.slice();
+    o.splice(cur,1);
+    o.splice(target,0,drag.k);
+    order=o;
+    clearMsg();
+    layout();
+  }
+}
+function onUp(){
+  if(!drag)return;
+  const d=drag;
+  drag=null;
+  const r=rows[d.k];
+  r.style.transition='top .15s,border-color .12s,background-color .12s';
+  r.style.zIndex='';
+  r.style.cursor='grab';
+  layout();
+  if(order.join()!==d.start){
+    moved=true;
+    ClassHub.canCheck(true);
+    ClassHub.sound('place');
+  }else{
+    ClassHub.sound('tap');
+  }
+}
+
+ClassHub.answer(()=>order.slice());
+ClassHub.restore(function(ans){
+  const ok=Array.isArray(ans)&&ans.length===7&&[0,1,2,3,4,5,6].every(i=>ans.includes(i));
+  order=ok?ans.slice():INIT.slice();
+  moved=order.join()!==INIT.join();
+  drag=null;
+  clearMsg();
+  resetStyles();
+  layout();
+  ClassHub.canCheck(moved);
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  clearMsg();
+  resetStyles();
+  if(v.right){
+    for(const r of rows){r.style.borderColor=ClassHub.color('good');r.style.borderWidth='3px';r.style.color=ClassHub.color('good');}
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    for(let i=0;i<7;i++){
+      const r=rows[order[i]];
+      r.style.borderColor=ClassHub.color('primary');
+      r.style.borderWidth='3px';
+      ClassHub.sound('tap');
+      await ClassHub.wait(350);
+      r.style.borderColor='';
+      r.style.borderWidth='';
+    }
+    ClassHub.shake(list);
+    msg.textContent=v.message;
+  }
+  locked=false;
+});
+layout();
+ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

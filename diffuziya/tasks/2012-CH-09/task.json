@@ -1,0 +1,30 @@
+{
+  "id": "2012-CH-09",
+  "year": "2012",
+  "kind": "card",
+  "title": "The Sawmill",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-CH-09",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The beavers have built a sawmill where they prepare tree trunks. They then transport the trunks along channels to the dam. Each channel can only let through a limited number of trunks each minute.",
+        "In the diagram below, the sawmill is at point S and the dam is at point B. Each arrow represents a channel and is labelled with the number of trunks that can pass along that channel in one minute.",
+        "img:2012-CH-09.png"
+      ],
+      "question": "What is the maximum number of trunks that can reach the dam each minute?",
+      "explain": "The maximum is 7 trunks per minute. Where only two trunks can leave a junction, or only two can reach it, the channel on the other side cannot be used to its full capacity, so no plan gets more than 7 trunks to the dam."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "7"
+    ],
+    "integer": true
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

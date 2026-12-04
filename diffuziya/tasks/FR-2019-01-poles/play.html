@@ -1,0 +1,224 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2019/FR-2019-01-poles (Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-01-poles -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="main-svg" style="display:block;touch-action:none;user-select:none"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const CFG=[{w:320,h:200,win:300,n:5},{w:520,h:300,win:500,n:7},{w:720,h:500,win:700,n:15}];
+const step=ClassHub.step||0;
+const cfg=CFG[step]||CFG[0];
+const N=cfg.n, W=cfg.w, H=cfg.h;
+const MAXH=H-70, MINH=50, DH=(MAXH-MINH)/(N-1);
+const SLOT=cfg.win/N, X0=W/2-cfg.win/2;
+const POLE=30, BALL=40;
+const svg=document.getElementById('main-svg');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+let answer=defaultAnswer();
+let view={colour:{},label:{}};
+let drag=null;
+let locked=false;
+let ballEl=null;
+
+function ns(t){return document.createElementNS('http://www.w3.org/2000/svg',t);}
+function slotX(i){return X0+SLOT*(i+0.5);}
+function topOf(v){return H-(MAXH-v*DH);}
+function defaultAnswer(){const a=[];for(let i=0;i<N;i++)a.push(i>=2?i:1-i);return a;}
+function isDefault(){const d=defaultAnswer();return answer.every((v,i)=>v===d[i]);}
+function isOrder(a){
+  if(!Array.isArray(a)||a.length!==N)return false;
+  const seen=[];
+  for(const x of a){
+    if(typeof x!=='number'||!Number.isInteger(x)||x<0||x>=N||seen[x])return false;
+    seen[x]=true;
+  }
+  return true;
+}
+function longestPath(a){
+  let path=[];
+  const find=function(index,current){
+    let iMin=0, iMax=N-1;
+    for(let j=index-1;j>=0;j--){if(a[j]<a[index]){iMin=j;break;}}
+    for(let k=index+1;k<N;k++){if(a[k]<a[index]){iMax=k;break;}}
+    for(let m=iMin;m<=iMax;m++){
+      const cur=current.slice();
+      if(a[m]>a[index]){cur.push(m);find(m,cur);}
+      else if(cur.length>path.length){path=cur.slice();}
+    }
+  };
+  const start=a.indexOf(0);
+  find(start,[start]);
+  return path;
+}
+function toSvg(ev){
+  const pt=svg.createSVGPoint();
+  pt.x=ev.clientX;pt.y=ev.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function updateCheck(){ClassHub.canCheck(!isDefault());}
+
+function draw(){
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=W+'px';
+  svg.innerHTML='';
+  const order=[];
+  for(let i=0;i<N;i++)if(!drag||drag.i!==i)order.push(i);
+  if(drag)order.push(drag.i);
+  for(const i of order){
+    const cx=drag&&drag.i===i?drag.x:slotX(i);
+    const top=topOf(answer[i]);
+    const hit=ns('rect');
+    hit.setAttribute('x',cx-SLOT/2);hit.setAttribute('y',0);
+    hit.setAttribute('width',SLOT);hit.setAttribute('height',H);
+    hit.setAttribute('fill','transparent');
+    hit.style.cursor='grab';
+    hit.addEventListener('pointerdown',function(ev){startDrag(ev,i);});
+    svg.appendChild(hit);
+    const pole=ns('rect');
+    pole.setAttribute('class','pole');
+    pole.dataset.pos=i;
+    pole.setAttribute('x',cx-POLE/2);pole.setAttribute('y',top);
+    pole.setAttribute('width',POLE);pole.setAttribute('height',H-top);
+    pole.setAttribute('rx',4);
+    pole.setAttribute('fill',ClassHub.color(view.colour[i]||'primary'));
+    pole.style.pointerEvents='none';
+    svg.appendChild(pole);
+    if(view.label[i]!==undefined){
+      const t=ns('text');
+      t.setAttribute('x',cx);t.setAttribute('y',top-46);
+      t.setAttribute('text-anchor','middle');t.setAttribute('font-size',20);
+      t.setAttribute('font-weight','bold');t.setAttribute('fill',ClassHub.color('text'));
+      t.style.pointerEvents='none';
+      t.textContent=view.label[i];
+      svg.appendChild(t);
+    }
+  }
+  const at=view.at!==undefined?view.at:answer.indexOf(0);
+  const bx=drag&&drag.i===at?drag.x:slotX(at);
+  ballEl=ns('image');
+  ballEl.setAttribute('href','beaversBall.png');
+  ballEl.setAttribute('x',bx-BALL/2);ballEl.setAttribute('y',topOf(answer[at])-BALL);
+  ballEl.setAttribute('width',BALL);ballEl.setAttribute('height',BALL);
+  ballEl.style.pointerEvents='none';
+  svg.appendChild(ballEl);
+}
+
+function startDrag(ev,i){
+  if(locked)return;
+  ev.preventDefault();
+  const p=toSvg(ev);
+  drag={i:i,x:slotX(i),off:p.x-slotX(i),startX:p.x,moved:false};
+  ClassHub.sound('pick');
+  window.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',onUp);
+  window.addEventListener('pointercancel',onUp);
+}
+function onMove(ev){
+  const p=toSvg(ev);
+  if(!drag.moved){
+    if(Math.abs(p.x-drag.startX)<4)return;
+    drag.moved=true;
+    view={colour:{},label:{}};
+    msgEl.textContent='';
+  }
+  drag.x=Math.min(W-POLE/2,Math.max(POLE/2,p.x-drag.off));
+  draw();
+}
+function onUp(){
+  window.removeEventListener('pointermove',onMove);
+  window.removeEventListener('pointerup',onUp);
+  window.removeEventListener('pointercancel',onUp);
+  const d=drag;
+  drag=null;
+  if(d&&d.moved){
+    const target=Math.min(N-1,Math.max(0,Math.floor((d.x-X0)/SLOT)));
+    if(target!==d.i){
+      const v=answer.splice(d.i,1)[0];
+      answer.splice(target,0,v);
+      ClassHub.sound('place');
+    }
+  }
+  draw();
+  updateCheck();
+}
+
+function jumpTo(from,to,ms){
+  const b=ballEl;
+  const x1=slotX(from), y1=topOf(answer[from])-BALL;
+  const x2=slotX(to), y2=topOf(answer[to])-BALL;
+  const frames=10;
+  return (async function(){
+    for(let s=1;s<=frames;s++){
+      const t=s/frames;
+      b.setAttribute('x',x1+(x2-x1)*t-BALL/2);
+      b.setAttribute('y',y1+(y2-y1)*t-22*Math.sin(Math.PI*t));
+      await ClassHub.wait(ms/frames);
+    }
+  })();
+}
+async function blink(p){
+  const el=svg.querySelector('.pole[data-pos="'+p+'"]');
+  if(!el)return;
+  for(let r=0;r<2;r++){
+    el.setAttribute('opacity','0.2');
+    await ClassHub.wait(120);
+    el.setAttribute('opacity','1');
+    await ClassHub.wait(120);
+  }
+}
+
+ClassHub.answer(()=>answer.slice());
+ClassHub.restore(function(a){
+  answer=isOrder(a)?a.slice():defaultAnswer();
+  view={colour:{},label:{}};
+  drag=null;
+  draw();
+  updateCheck();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  view={colour:{},label:{}};
+  msgEl.textContent='';
+  draw();
+  const path=longestPath(answer);
+  const jumps=path.length-1;
+  const bad=v.right||!v.marks||!v.marks.bad?[]:v.marks.bad;
+  const ms=Math.min(500,3000/Math.max(1,jumps));
+  let shaken=false;
+  for(let k=1;k<=jumps;k++){
+    await jumpTo(path[k-1],path[k],ms);
+    ClassHub.sound('tap');
+    view.at=path[k];
+    view.colour[path[k]]=bad.indexOf(path[k])>=0?'bad':'good';
+    view.label[path[k]]=k;
+    draw();
+    if(bad.indexOf(path[k])>=0&&!shaken){
+      shaken=true;
+      await blink(path[k]);
+    }
+  }
+  if(v.right){
+    for(let i=0;i<N;i++)view.colour[i]='good';
+    draw();
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+    await ClassHub.wait(400);
+  }else{
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+
+draw();
+updateCheck();
+})();
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+{
+  "id": "2017-FR-13-search-substring",
+  "year": "2017",
+  "kind": "page",
+  "title": "Search the library",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-13-search-substring",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "10 years ago, Agnès Rivière wrote a poem. Since then, extracts have been quoted in books.",
+        "Using the search tool, find which piece of three lines exists in a book in the library."
+      ],
+      "question": "Find the piece of three lines that is in a book.",
+      "explain": "There are 4 pieces of three lines: lines 1-3, 2-4, 3-5 and 4-6. One of them is in a book, so testing all four finds it.",
+      "grader": "2017-FR-13-search-substring",
+      "step": 0
+    },
+    {
+      "body": [
+        "10 years ago, Agnès Rivière wrote a poem. Since then, extracts have been quoted in books.",
+        "Find the longest piece, counted in consecutive lines, that exists in a book in the library."
+      ],
+      "question": "Find the longest piece that is in a book.",
+      "explain": "The poem has 8 lines, so there are 36 pieces. Testing all of them finds the longest one that is in a book, within the 100 searches allowed.",
+      "grader": "2017-FR-13-search-substring",
+      "step": 1
+    },
+    {
+      "body": [
+        "10 years ago, Agnès Rivière wrote a poem. Since then, extracts have been quoted in books.",
+        "Find the longest piece, counted in consecutive lines, that exists in a book in the library.",
+        "You can make at most 12 searches."
+      ],
+      "question": "Find the longest piece that is in a book, in at most 12 searches.",
+      "explain": "Start with line 1 and make the piece longer while it is in a book; when a piece is not, the longer ones from that line are ruled out, so move on to the next line. Each search moves the end forward one line, so 12 searches are enough for 12 lines.",
+      "grader": "2017-FR-13-search-substring",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

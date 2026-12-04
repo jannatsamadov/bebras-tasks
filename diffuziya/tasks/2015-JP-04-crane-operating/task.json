@@ -1,0 +1,25 @@
+{
+  "id": "2015-JP-04-crane-operating",
+  "year": "2015",
+  "kind": "page",
+  "title": "Piloting the Crane",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2015/2015-JP-04-crane-operating",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Pilot the magnet crane by clicking on the grey numbered buttons, to move the blocks to be the Target image.",
+        "The fewer steps you make, the more points you get."
+      ],
+      "question": "Move the blocks to match the target image, in as few steps as you can.",
+      "explain": "The red and blue blocks can only swap through the empty middle box. Click 1 then 2 (red moves to the middle), then 3 then 1 (blue moves to the left), then 2 then 3 (red moves to the right): 6 steps.",
+      "grader": "2015-JP-04-crane-operating",
+      "step": 0
+    }
+  ],
+  "height": 470,
+  "original_license": "CC BY-NC-SA 3.0 + CC BY-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

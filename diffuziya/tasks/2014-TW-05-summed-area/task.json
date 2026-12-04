@@ -1,0 +1,25 @@
+{
+  "id": "2014-TW-05-summed-area",
+  "year": "2014",
+  "kind": "page",
+  "title": "Secret Map",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-TW-05-summed-area",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "To protect themselves from spies, the beavers use a grid of numbers to describe their positions.",
+        "You have retrieved the grid that shows where the 5 beavers will live next year. Can you rebuild the matching map? Click the map below to place the beavers."
+      ],
+      "question": "Place the 5 beavers on the map so that the grid matches.",
+      "explain": "Each number counts the beavers in the rectangle from the top-left corner to its cell. The 3 in the bottom row, fourth column, means three beavers in the first four columns.",
+      "grader": "2014-TW-05-summed-area",
+      "step": 0
+    }
+  ],
+  "height": 480,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

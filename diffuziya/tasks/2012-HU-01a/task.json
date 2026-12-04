@@ -1,0 +1,28 @@
+{
+  "id": "2012-HU-01a",
+  "year": "2012",
+  "kind": "page",
+  "title": "Rotating puzzle",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-HU-01a",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has got a new game with squares numbered from 1 to 9 and four buttons (A, B, C and D). When Beaver presses a button, the numbers around that button turn clockwise. For example, if he starts with the picture on the left below and presses button A, the numbers turn as the arrows show, and the result is the picture on the right.",
+        "img:2012-HU-01a_image0.png",
+        "img:2012-HU-01a_image1.png",
+        "img:2012-HU-01a_image2.png",
+        "Beaver started with the picture on the left, then pressed the buttons D, C, B and B, in that order. Where is the number 4 now? Click the matching square below."
+      ],
+      "question": "Click the square where the 4 is now.",
+      "explain": "Follow only the 4: D moves it to the centre, C moves it to the middle-right square, the first B moves it to the centre, and the second B moves it up to the top-middle square.",
+      "grader": "2012-HU-01a",
+      "step": 0
+    }
+  ],
+  "height": 340,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

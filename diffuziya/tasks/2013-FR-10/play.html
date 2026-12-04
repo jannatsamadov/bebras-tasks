@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-10 (Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-10 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+.box{white-space:pre;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.5;color:var(--ch-text);background:var(--ch-soft);border:1px solid var(--ch-line);border-radius:8px;padding:6px 8px;height:132px;overflow:auto;text-align:left;box-sizing:border-box;width:100%}
+.box div{min-height:1.5em}
+.lbl{font-weight:bold;color:var(--ch-text);margin-bottom:4px;text-align:left}
+.card{padding:10px;box-sizing:border-box;text-align:left}
+</style></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:640px;margin:0 auto">
+  <div class="ch-card card" style="display:flex;flex-wrap:wrap;gap:12px;width:100%">
+    <div style="flex:1 1 200px;min-width:0">
+      <div class="lbl">Before:</div>
+      <div id="source" class="box"></div>
+    </div>
+    <div style="flex:1 1 200px;min-width:0">
+      <div class="lbl">After: <span id="hint" style="font-weight:normal;color:var(--ch-muted)">(watch the spaces)</span></div>
+      <div id="dest" class="box"></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;width:100%">
+    <div class="ch-card card" style="flex:1 1 260px;min-width:0">
+      <div class="lbl">Tool:</div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center">
+        <div>Search:</div><input id="search" class="ch-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false">
+        <div>Replace with:</div><input id="replace" class="ch-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false">
+      </div>
+      <div style="text-align:center;margin-top:10px"><button id="replaceAll" class="ch-btn primary">Replace all</button></div>
+      <div style="margin-top:8px;text-align:center;color:var(--ch-muted)">Steps used: <span id="nbSteps">0</span></div>
+    </div>
+    <div class="ch-card card" style="flex:1 1 260px;min-width:0">
+      <div class="lbl">Current state of the file:</div>
+      <div id="current" class="box"></div>
+      <div style="text-align:center;margin-top:8px"><button id="cancel" class="ch-btn ghost sm">Cancel a step</button></div>
+    </div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+var LEVELS=['easy','medium','hard'];
+var MAX=11;
+var DATA={
+  easy:{
+    hint:true,
+    source:["rouge&bleu: violet","jaune&bleu: vert","jaune&rouge: orange","rouge&vert: marron","vert&jaune: vert clair","bleu&vert: bleu-vert","bleu&rouge: violet","bleu&jaune: vert","rouge&jaune: orange","vert&rouge: marron","jaune&vert: vert clair","vert&bleu: bleu-vert"],
+    dest:["rouge + bleu = violet","jaune + bleu = vert","jaune + rouge = orange","rouge + vert = marron","vert + jaune = vert clair","bleu + vert = bleu-vert","bleu + rouge = violet","bleu + jaune = vert","rouge + jaune = orange","vert + rouge = marron","jaune + vert = vert clair","vert + bleu = bleu-vert"]
+  },
+  medium:{
+    source:["mix(rouge,bleu)=violet","mix(jaune,bleu)=vert","mix(jaune,rouge)=orange","mix(rouge,vert)=marron","mix(vert,jaune)=vert clair","mix(bleu,vert)=bleu-vert","mix(bleu,rouge)=violet","mix(bleu,jaune)=vert","mix(rouge,jaune)=orange","mix(vert,rouge)=marron","mix(jaune,vert)=vert clair","mix(vert,bleu)=bleu-vert"],
+    dest:["rouge + bleu = violet","jaune + bleu = vert","jaune + rouge = orange","rouge + vert = marron","vert + jaune = vert clair","bleu + vert = bleu-vert","bleu + rouge = violet","bleu + jaune = vert","rouge + jaune = orange","vert + rouge = marron","jaune + vert = vert clair","vert + bleu = bleu-vert"]
+  },
+  hard:{
+    source:["((42-3)+5),8:5,72","((33-2)+4),9:4,33","((25-6)+7),3:3,17","((70-1)+2),5:3,11","((12-5)+5),3:2,10","((12-3)+5),8:5,72","((23-2)+4),4:4,23","((35-6)+7),2:6,14","((50-1)+2),5:3,15","((23-5)+2),7:3,56","((99-3)+6),1:4,72","((22-5)+5),3:2,10"],
+    dest:["(42-3+5):8,5::72","(33-2+4):9,4::33","(25-6+7):3,3::17","(70-1+2):5,3::11","(12-5+5):3,2::10","(12-3+5):8,5::72","(23-2+4):4,4::23","(35-6+7):2,6::14","(50-1+2):5,3::15","(23-5+2):7,3::56","(99-3+6):1,4::72","(22-5+5):3,2::10"]
+  }
+};
+var TEXT={
+  tooMany:'You have used too many steps. Start again and do it another way.',
+  noModification:'The sequence does not appear in the text.'
+};
+
+var lv=DATA[LEVELS[ClassHub.step||0]];
+var SOURCE=lv.source.join('\n')+'\n';
+var DEST=lv.dest.join('\n')+'\n';
+var answer=[];
+var locked=false;
+var view=null;
+
+function $(id){return document.getElementById(id);}
+var srcEl=$('source'),destEl=$('dest'),curEl=$('current'),searchEl=$('search'),replaceEl=$('replace'),
+    goBtn=$('replaceAll'),cancelBtn=$('cancel'),countEl=$('nbSteps'),msgEl=$('msg'),playEl=$('play');
+
+function linesOf(text){var a=text.split('\n');if(a[a.length-1]==='')a.pop();return a;}
+function paint(el,text,mode){
+  el.textContent='';
+  linesOf(text).forEach(function(ln,i){
+    var row=document.createElement('div');
+    row.textContent=ln;
+    if(mode){
+      var bad=mode.bad.indexOf(i)>=0;
+      row.style.color=bad?'var(--ch-bad)':'var(--ch-good)';
+      if(bad)row.style.fontWeight='bold';
+    }
+    el.appendChild(row);
+  });
+}
+function run(steps){
+  var cur=SOURCE;
+  steps.forEach(function(p){if(p[0]!=='')cur=cur.split(p[0]).join(p[1]);});
+  return cur;
+}
+function showMsg(t,color){msgEl.textContent=t;msgEl.style.color=color||'var(--ch-bad)';}
+function setBusy(on){
+  locked=on;
+  [searchEl,replaceEl,goBtn,cancelBtn].forEach(function(e){e.disabled=on;});
+}
+function render(){
+  view=null;
+  paint(curEl,run(answer),null);
+  countEl.textContent=answer.length;
+  countEl.style.color='';
+  ClassHub.canCheck(answer.length>0);
+}
+
+goBtn.addEventListener('click',function(){
+  if(locked)return;
+  showMsg('');
+  if(answer.length>=MAX){showMsg(TEXT.tooMany);return;}
+  var before=run(answer);
+  answer.push([searchEl.value,replaceEl.value]);
+  if(run(answer)===before){answer.pop();showMsg(TEXT.noModification);return;}
+  render();
+});
+cancelBtn.addEventListener('click',function(){
+  if(locked||answer.length===0)return;
+  showMsg('');
+  answer.pop();
+  render();
+});
+searchEl.addEventListener('keydown',function(){showMsg('');});
+replaceEl.addEventListener('keydown',function(){showMsg('');});
+
+ClassHub.answer(function(){return answer.map(function(p){return [p[0],p[1]];});});
+ClassHub.restore(function(ans){
+  answer=Array.isArray(ans)?ans.map(function(p){return [p[0],p[1]];}):[];
+  showMsg('');
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  setBusy(true);
+  showMsg('');
+  view=null;
+  var steps=answer.map(function(p){return [p[0],p[1]];});
+  var cur=SOURCE;
+  paint(curEl,cur,null);
+  countEl.style.color='';
+  for(var i=0;i<steps.length;i++){
+    searchEl.value=steps[i][0];
+    replaceEl.value=steps[i][1];
+    if(steps[i][0]!=='')cur=cur.split(steps[i][0]).join(steps[i][1]);
+    paint(curEl,cur,null);
+    countEl.textContent=i+1;
+    ClassHub.sound('place');
+    if(v.marks&&v.marks.step===i){countEl.style.color='var(--ch-bad)';ClassHub.shake(countEl);}
+    await ClassHub.wait(450);
+  }
+  if(v.right){
+    paint(curEl,cur,{bad:[]});
+    if(v.score<1){
+      showMsg(v.message,'var(--ch-warn)');
+    }else{
+      await ClassHub.wait(600);
+      ClassHub.pop(playEl);
+    }
+  }else{
+    var bad=v.marks&&v.marks.lines?v.marks.lines:null;
+    if(bad){
+      paint(curEl,cur,{bad:bad});
+      ClassHub.shake(curEl);
+    }
+    showMsg(v.message,'var(--ch-bad)');
+  }
+  setBusy(false);
+});
+
+srcEl.textContent='';
+paint(srcEl,SOURCE,null);
+paint(destEl,DEST,null);
+$('hint').style.display=lv.hint?'':'none';
+render();
+})();
+</script>
+</body></html>

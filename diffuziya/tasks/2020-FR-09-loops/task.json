@@ -1,0 +1,48 @@
+{
+  "id": "2020-FR-09-loops",
+  "year": "2020",
+  "kind": "page",
+  "title": "Loops",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-09-loops",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Program the robot so that it reaches the flag while avoiding the bushes.",
+        "Drag an arrow into each of the gray cells.",
+        "Click on the black buttons to change the number of repetitions."
+      ],
+      "question": "Program the robot to reach the flag.",
+      "explain": "The loop runs 4 times, and each time the robot goes right three squares and then down one, so the fourth time it reaches the flag at the bottom right.",
+      "grader": "2020-FR-09-loops",
+      "step": 0
+    },
+    {
+      "body": [
+        "Program the robot so that it reaches the flag while avoiding the bushes.",
+        "Drag an arrow into each of the gray cells.",
+        "Click on the black buttons to change the number of repetitions of the loops."
+      ],
+      "question": "Program the robot to reach the flag.",
+      "explain": "The first loop (right, down) runs 4 times and the second (right, right, up, right) runs 3 times; the last four arrows, right, down, down, down, bring the robot onto the flag.",
+      "grader": "2020-FR-09-loops",
+      "step": 1
+    },
+    {
+      "body": [
+        "Program the robot so that it reaches the flag while avoiding the bushes.",
+        "Drag an arrow into each of the gray cells.",
+        "Click on the black buttons to change the number of repetitions of the loops."
+      ],
+      "question": "Program the robot to reach the flag.",
+      "explain": "The big loop runs 3 times; inside it, right-down runs 3 times, then one right, then right-up-right runs 2 times. The last three arrows, down, down, down, bring the robot onto the flag.",
+      "grader": "2020-FR-09-loops",
+      "step": 2
+    }
+  ],
+  "height": 622,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "2010-paves",
+  "year": "2010",
+  "kind": "card",
+  "title": "Paving Stones",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-paves",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Paola took a photo of the paving stones in front of her house. Then she drew a \"graph\" showing how the paving stones are laid out.",
+        "Each point on the graph stands for one paving stone. A line between two points means that the two paving stones are neighbours.",
+        "img:exemple1.jpg | img:exemple2.jpg",
+        "The paving stones | Paola's graph",
+        "Paola then took photos of some other paved areas. She notices that all the paving stones are laid out like the ones on her graph, except for one."
+      ],
+      "question": "In which photo are the paving stones NOT laid out the same way as on Paola's graph?",
+      "explain": "In photo A, each paving stone has exactly 4 neighbours (8 when corners are counted), not 6 as on the graph. In all the other photos, each paving stone has 6 neighbours."
+    }
+  ],
+  "options": [
+    "img:reponseA.jpg",
+    "img:reponseB.jpg",
+    "img:reponseC.jpg",
+    "img:reponseD.jpg"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

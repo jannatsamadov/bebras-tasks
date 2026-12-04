@@ -1,0 +1,34 @@
+{
+  "id": "2010-circuit-course",
+  "year": "2010",
+  "kind": "card",
+  "title": "Race Track",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-circuit-course",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Sophie's electric car track is made up of four pieces of different shapes.",
+        "img:exemple1.jpg | img:exemple2.jpg | img:exemple3.jpg | img:exemple4.jpg",
+        "90° curved section | 60° curved section | 30cm straight section | 15cm straight section",
+        "The curved sections can be used for left or right turns: \"left 90\", \"right 90\", \"left 60\", \"right 60\".",
+        "Cars can only run if the track is a closed loop and includes an electric section. This special piece is a 15cm straight section that feeds electricity to the track.",
+        "Sophie is always designing new race tracks and writes down how each one is built. The note below describes one of her first working tracks: specialsection, left90, left90, straightsection30, left90, left90, straightsection15.",
+        "Sophie wants to rebuild an old race track. She flips through her notes and finds some mistakes. Just by reading the notes below, she can tell that only one of them describes a track that works."
+      ],
+      "question": "Which of these notes describes a valid track?",
+      "explain": "B describes a working track that includes a special section. The other notes fail: A has no special section to power the track, C has an extra right60 curve, and in D the turns do not all go the same way."
+    }
+  ],
+  "options": [
+    "left90, left90, straightsection30, left60, left60, left60, straightsection15, straightsection15",
+    "right60, left60, straightsection15, right90, right90, right60, left60, specialsection, right90, right90",
+    "straightsection15, right60, left60, left60, left60, straightsection30, left90, left90, specialsection",
+    "straightsection30, left90, left90, straightsection15, specialsection, right90, right90"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

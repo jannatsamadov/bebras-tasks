@@ -1,0 +1,48 @@
+{
+  "id": "2013-SK-09ab",
+  "year": "2013",
+  "kind": "page",
+  "title": "Draw a Die",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SK-09ab",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "You have four commands. They let you draw dots in a square or turn the square a quarter turn. Find a sequence of commands that makes the dots look like the picture below.",
+        "Drag commands into the blue boxes to build the sequence.",
+        "You can try as many times as you like."
+      ],
+      "question": "Make a sequence of commands that gives the dots shown below.",
+      "explain": "Draw the center dot, then the top-right and bottom-left dots, and turn the square: those two dots move to the top-left and bottom-right corners. The three dots now lie on one diagonal.",
+      "grader": "2013-SK-09ab",
+      "step": 0
+    },
+    {
+      "body": [
+        "You have four commands. They let you draw dots in a square or turn the square a quarter turn. Find a sequence of commands that makes the dots look like the picture below.",
+        "Drag commands into the blue boxes to build the sequence.",
+        "You can try as many times as you like."
+      ],
+      "question": "Make a sequence of commands that gives the dots shown below.",
+      "explain": "Draw the top-right and bottom-left dots, turn the square, and draw those two dots again: now all four corners have a dot. The last command adds the left and right middle dots, which gives two full columns.",
+      "grader": "2013-SK-09ab",
+      "step": 1
+    },
+    {
+      "body": [
+        "You have four commands. They let you draw dots in a square or turn the square a quarter turn. Find a sequence of commands that makes the dots look like the picture below.",
+        "Drag commands into the blue boxes to build the sequence.",
+        "You can try as many times as you like."
+      ],
+      "question": "Make a sequence of commands that gives the dots shown below.",
+      "explain": "Draw the top-right and bottom-left dots, then the left and right middle dots, turn the square, and draw both pairs again. The turn moves the corners to the other diagonal and the middle dots to the top and bottom, so the eight dots form a frame around an empty center.",
+      "grader": "2013-SK-09ab",
+      "step": 2
+    }
+  ],
+  "height": 500,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

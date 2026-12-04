@@ -1,0 +1,32 @@
+{
+  "id": "2011-FR-06",
+  "year": "2011",
+  "kind": "page",
+  "title": "Underground Exploration",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-FR-06",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "In this task, you can't lose any points.",
+        "Beaver has programmed a robot to explore an underground tunnel, shown as the grid below. The tunnel is too narrow for Beaver to squeeze through. The robot, shown as a red circle, can only move over white or hatched cells. Unfortunately, the robot's batteries are almost empty. You need to get it out of there quickly, using the little energy it has left.",
+        "The robot can be programmed with a sequence of commands:",
+        "G: the robot moves one cell left.",
+        "D: the robot moves one cell right.",
+        "B: the robot moves one cell down.",
+        "H: the robot moves one cell up.",
+        "The robot carries out the commands in order. For example, \"GGB\" moves the robot two cells left, then one cell down. Write the shortest possible sequence of commands that gets the robot to the exit, shown by the hatched cells. You can try as many times as you like.",
+        "Run the example to see how it works."
+      ],
+      "question": "Type the shortest sequence of commands that takes the robot to the exit.",
+      "explain": "The robot goes 2 cells left, 3 up, 3 left and 1 up into the exit: 9 moves, the shortest way. Several answers are valid, but none is shorter.",
+      "grader": "2011-FR-06",
+      "step": 0
+    }
+  ],
+  "height": 420,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

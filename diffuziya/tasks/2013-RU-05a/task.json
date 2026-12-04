@@ -1,0 +1,31 @@
+{
+  "id": "2013-RU-05a",
+  "year": "2013",
+  "kind": "card",
+  "title": "Marble run",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-RU-05a",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has a marble run construction set with junctions.",
+        "When a marble goes through a junction, it flips a flap, as shown below.",
+        "So the next marble to fall will go down the other branch. When that marble falls, it flips the flap back to its starting position.",
+        "Beaver has built the marble run shown on the right. He drops 3 marbles from the top, one after the other."
+      ],
+      "question": "Which exit at the bottom will the 3rd marble (the red marble) fall out of?",
+      "explain": "Each marble that passes a junction flips its flap, so the next marble at that junction takes the other branch. Which exit the third marble takes depends on the flap positions left by the first two marbles."
+    }
+  ],
+  "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

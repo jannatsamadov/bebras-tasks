@@ -1,0 +1,30 @@
+{
+  "id": "2010-photo-classe",
+  "year": "2010",
+  "kind": "card",
+  "title": "Class Photo",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-photo-classe",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "You took a great group photo on your class trip.",
+        "Everyone looks good in it, and your teacher is clearly visible. So you'd like to post this photo on your personal website.",
+        "img:enonce.jpg"
+      ],
+      "question": "Which statement is correct?",
+      "explain": "Under French law (Civil Code), a photo in which a person is clearly recognisable can only be published with that person's prior consent, and this applies on the Internet too. So for a class photo, you must get the consent of every person who can clearly be recognised."
+    }
+  ],
+  "options": [
+    "You can post this photo without asking anyone, because it was taken at a school event.",
+    "You only need to ask your parents for permission.",
+    "You must tell everyone in the photo that you want to post it. If most of them agree, you can post the photo.",
+    "You must ask everyone in the photo for permission to post it. You can only post the photo if everyone agrees."
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

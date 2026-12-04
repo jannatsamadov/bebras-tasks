@@ -1,0 +1,30 @@
+{
+  "id": "2010-soyons-logiques",
+  "year": "2010",
+  "kind": "card",
+  "title": "Let's Be Logical",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-soyons-logiques",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The illustration below shows a checkerboard that is 93 squares on each side. Rows and columns 7 to 89 are only sketched in, because your screen isn't big enough to show the whole checkerboard.",
+        "Some squares are already filled in with symbols in a regular pattern.",
+        "img:enonce.jpg"
+      ],
+      "question": "If you fill in the other squares using the same pattern, which symbol will be in the bottom-right square, the one marked with a question mark?",
+      "explain": "Answer A is correct: along the diagonal from the top-left square to the bottom-right square, squares in even rows contain a spiral and squares in odd rows contain a star. The last square is in row 93, which is odd, so it contains a star."
+    }
+  ],
+  "options": [
+    "img:reponseA.jpg",
+    "img:reponseB.jpg",
+    "img:reponseC.jpg",
+    "img:reponseD.jpg"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

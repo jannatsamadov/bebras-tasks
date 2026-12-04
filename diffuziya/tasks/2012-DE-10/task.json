@@ -1,0 +1,30 @@
+{
+  "id": "2012-DE-10",
+  "year": "2012",
+  "kind": "card",
+  "title": "Working Group",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-DE-10",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The Great Beaver is coaching four teams of young beavers as they build their dams. It's a tricky job, because a beaver sometimes has to wait for one or more of the other members of its team to finish their work before it can start its own.",
+        "The Great Beaver listened to what each beaver planned to do, and then he drew arrows to show the order constraints: an arrow from X to Y means that beaver Y must wait for beaver X to finish its work before starting its own.",
+        "One of the beaver teams will not be able to build its dam."
+      ],
+      "question": "Which one?",
+      "explain": "If the members of a team wait for each other, none of them can ever start work. In the team shown in picture 4, Ivo waits for Tom, Yan waits for Ivo, and Tom waits for Yan, so they are stuck in a loop."
+    }
+  ],
+  "options": [
+    "img:2012-DE-10_imageA.png",
+    "img:2012-DE-10_imageB.png",
+    "img:2012-DE-10_imageC.png",
+    "img:2012-DE-10_imageD.png"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

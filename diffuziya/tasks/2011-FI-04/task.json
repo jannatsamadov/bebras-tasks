@@ -1,0 +1,32 @@
+{
+  "id": "2011-FI-04",
+  "year": "2011",
+  "kind": "card",
+  "title": "Hidden Treasure",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-FI-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "img:2011-FI-04-V2.png",
+        "A treasure is hidden under a stone in a maze. The picture shows this maze, and the grey dots represent the stones.",
+        "To be sure of finding the treasure, Beaver uses a systematic search method. When he reaches an intersection, he first goes to the right if possible. When he reaches a dead end, he lifts the stone there, if there is one, and then goes back to the previous intersection.",
+        "When he goes back to an intersection, he then goes to the left (from the point of view of the picture) if possible. There he applies the same method again. Only when he has finished exploring both sides does he look under the stone at that intersection (if there is one), and then he goes back to the intersection lower down in the picture. He stops when he has found the treasure.",
+        "We have marked the stone where the treasure is hidden with a red cross."
+      ],
+      "question": "If Beaver applies his method starting from the entrance at the bottom of the maze, how many stones will he lift before finding the treasure? Of course, count the stone the treasure is hidden under.",
+      "explain": "Beaver first explores the whole right half of the maze, lifting 4 stones. He then lifts a 5th stone on the right, a 6th on the left, and finally a 7th stone, under which the treasure is hidden."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "7"
+    ],
+    "integer": true
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

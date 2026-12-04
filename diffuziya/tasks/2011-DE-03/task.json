@@ -1,0 +1,33 @@
+{
+  "id": "2011-DE-03",
+  "year": "2011",
+  "kind": "card",
+  "title": "Hide and Seek",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-DE-03",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The beavers are playing hide and seek. Ideally, each beaver tries to hide behind a tree that is as tall as it is (see figure I).",
+        "img:2011-DE-03_A.png",
+        "img:2011-DE-03_B.png",
+        "If they play hide and seek without paying attention, some beavers may end up behind trees that are too small (see figure II).",
+        "To get from the situation in figure II to the ideal situation in figure I, the beavers use the following rule. It is applied tree by tree, starting from tree A and going clockwise, for each tree (A - B - C - D - E - A - B - ...):",
+        "If the beaver behind the tree is taller than the tree, it must swap places with the next beaver clockwise. Then move on to the next tree."
+      ],
+      "question": "After how many swaps do the beavers reach the ideal situation in figure I? Enter the number here:",
+      "explain": "Applying the rule tree by tree from tree A, clockwise, the beavers reach the ideal situation of figure I after 7 swaps. Each swap is one exchange of places between two neighbouring beavers."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "7"
+    ],
+    "integer": true
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

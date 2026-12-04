@@ -1,0 +1,344 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2018/2018-FR-05-treasure (Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-05-treasure -->
+<!-- ai: model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>svg text{user-select:none;pointer-events:none;}.wall-hit{cursor:pointer;}</style></head><body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;">
+<svg id="board" width="100%" style="max-width:500px"></svg>
+<div id="counter" style="margin-top:12px;font-size:1.2em;color:var(--ch-text);text-align:center;"></div>
+<div id="msg" style="margin-top:8px;font-weight:bold;text-align:center;min-height:1.5em;"></div>
+</div>
+<script>
+(function(){
+var R=25,HL=60,HW=28;
+var levels=['easy','medium','hard'];
+var step=ClassHub.step||0;
+var level=levels[step];
+var data={
+  easy:{walls:{horizontal:[[3,0,0,0],[1,0,0,0],[2,0,0,0]],vertical:[[0,0,0,0,0],[0,0,0,0,0]]},rooms:[[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0]],maxThickness:3},
+  medium:{walls:{horizontal:[[3,0,0],[0,0,0],[0,0,0]],vertical:[[2,0,0,0],[0,0,0,0]]},rooms:[[1,0,0,0],[0,0,0,0],[0,0,0,0]],maxThickness:3},
+  hard:{walls:{horizontal:[[12,0,0],[0,0,0],[0,0,0],[0,0,0]],vertical:[[8,0,0,0],[0,0,0,0],[0,0,0,0]]},rooms:[[1,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],maxThickness:19}
+};
+var rngState=1;
+function nextInt(min,max){rngState=(rngState*1103515245+12345)&0x7fffffff;return min+(rngState%(max-min+1));}
+var d=data[level];
+var nR=d.rooms.length,nC=d.rooms[0].length;
+var svgH=(nR-1)*(R*2+HL)+2*R;
+var svgW=(nC-1)*(R*2+HL)+2*R;
+var board=document.getElementById('board');
+board.setAttribute('viewBox','0 0 '+svgW+' '+svgH);
+var walls={horizontal:[],vertical:[]};
+for(var r=0;r<d.walls.horizontal.length;r++){walls.horizontal.push([]);for(var c=0;c<d.walls.horizontal[r].length;c++){var th=d.walls.horizontal[r][c];if(!(r===0&&c===0)){var mn=(level==='hard')?8:((level==='easy'&&c===2)?2:1);th=nextInt(mn,d.maxThickness);}walls.horizontal[r].push({thickness:th,broken:false});}}
+for(var r=0;r<d.walls.vertical.length;r++){walls.vertical.push([]);for(var c=0;c<d.walls.vertical[r].length;c++){var th=d.walls.vertical[r][c];if(!(r===0&&c===0)){var mn=(level==='hard')?8:1;th=nextInt(mn,d.maxThickness);}walls.vertical[r].push({thickness:th,broken:false});}}
+var rooms=[];
+for(var r=0;r<nR;r++){rooms.push([]);for(var c=0;c<nC;c++)rooms[r].push(d.rooms[r][c]);}
+var brokenList=[];
+var totalCost=0;
+var locked=false;
+var treasurePos=null;
+var playedOptimally=true;
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function cx(c){return c*(R*2+HL)+R;}
+function cy(r){return r*(R*2+HL)+R;}
+function wallDiscRooms(type,row,col){
+  var n=0;
+  if(row<0||row>=nR||col<0||col>=nC)return 0;
+  if(rooms[row][col]===1)n++;
+  if(type==='horizontal'&&col+1<nC&&rooms[row][col+1]===1)n++;
+  if(type==='vertical'&&row+1<nR&&rooms[row+1][col]===1)n++;
+  return n;
+}
+function getRoomWalls(row,col){
+  var deltas=[{type:'horizontal',row:0,col:0},{type:'horizontal',row:0,col:-1},{type:'vertical',row:0,col:0},{type:'vertical',row:-1,col:0}];
+  var res=[];
+  for(var i=0;i<deltas.length;i++){
+    var nr=row+deltas[i].row,nc=col+deltas[i].col;
+    if(nr>=0&&walls[deltas[i].type][nr]!==undefined&&walls[deltas[i].type][nr][nc]!==undefined)
+      res.push({type:deltas[i].type,row:nr,col:nc});
+  }
+  return res;
+}
+function minThicknessOfDiscoveredWall(sr,sc){
+  var minT=1000;
+  var explored=[];
+  for(var r=0;r<nR;r++){explored.push([]);for(var c=0;c<nC;c++)explored[r].push(false);}
+  function explore(row,col){
+    if(col<0||row<0||row>=nR||col>=nC)return;
+    if(rooms[row][col]===1||explored[row][col])return;
+    explored[row][col]=true;
+    var rw=getRoomWalls(row,col);
+    for(var i=0;i<rw.length;i++){
+      var w=walls[rw[i].type][rw[i].row][rw[i].col];
+      if(!w.broken){
+        if(wallDiscRooms(rw[i].type,rw[i].row,rw[i].col)===1)minT=Math.min(minT,w.thickness);
+        if(rw[i].type==='vertical'){explore(rw[i].row,rw[i].col);explore(rw[i].row+1,rw[i].col);}
+        else{explore(rw[i].row,rw[i].col);explore(rw[i].row,rw[i].col+1);}
+      }
+    }
+  }
+  explore(sr,sc);
+  return minT;
+}
+function roomHasHiddenOrThinnerWall(row,col,thickness){
+  var rw=getRoomWalls(row,col);
+  for(var i=0;i<rw.length;i++){
+    var w=walls[rw[i].type][rw[i].row][rw[i].col];
+    if(w.thickness<thickness)return true;
+    if(wallDiscRooms(rw[i].type,rw[i].row,rw[i].col)<2)return true;
+  }
+  return false;
+}
+function fillUndiscoveredWalls(thickness){
+  ['vertical','horizontal'].forEach(function(type){
+    for(var r=0;r<walls[type].length;r++)
+      for(var c=0;c<walls[type][r].length;c++)
+        if(wallDiscRooms(type,r,c)===0&&walls[type][r][c].thickness>thickness)
+          walls[type][r][c].thickness=thickness;
+  });
+}
+function allDiscovered(){
+  for(var r=0;r<nR;r++)for(var c=0;c<nC;c++)if(rooms[r][c]===0)return false;
+  return true;
+}
+function draw(){
+  board.innerHTML='';
+  for(var r=0;r<nR;r++)for(var c=0;c<nC-1;c++){
+    var rect=ns('rect');
+    rect.setAttribute('x',cx(c)+R);rect.setAttribute('y',cy(r)-HW/2);
+    rect.setAttribute('width',HL);rect.setAttribute('height',HW);
+    var disc=wallDiscRooms('horizontal',r,c)>0;
+    rect.setAttribute('fill',disc?'#ffe0c8':'#525252');
+    rect.setAttribute('stroke','var(--ch-line)');rect.setAttribute('stroke-width','1');
+    board.appendChild(rect);
+  }
+  for(var r=0;r<nR-1;r++)for(var c=0;c<nC;c++){
+    var rect=ns('rect');
+    rect.setAttribute('x',cx(c)-HW/2);rect.setAttribute('y',cy(r)+R);
+    rect.setAttribute('width',HW);rect.setAttribute('height',HL);
+    var disc=wallDiscRooms('vertical',r,c)>0;
+    rect.setAttribute('fill',disc?'#ffe0c8':'#525252');
+    rect.setAttribute('stroke','var(--ch-line)');rect.setAttribute('stroke-width','1');
+    board.appendChild(rect);
+  }
+  for(var r=0;r<walls.horizontal.length;r++)for(var c=0;c<walls.horizontal[r].length;c++){
+    var w=walls.horizontal[r][c];
+    if(w.thickness===0)continue;
+    var disc=wallDiscRooms('horizontal',r,c)>0;
+    if(!disc)continue;
+    if(w.broken){
+      var op=ns('rect');op.setAttribute('x',cx(c)+R+HL/2-20);op.setAttribute('y',cy(r)-6);
+      op.setAttribute('width',40);op.setAttribute('height',12);op.setAttribute('fill','#ffe0c8');op.setAttribute('stroke','none');
+      board.appendChild(op);
+      if(level==='hard'){var t=ns('text');t.setAttribute('x',cx(c)+R+HL/2);t.setAttribute('y',cy(r)+5);t.setAttribute('text-anchor','middle');t.setAttribute('fill','var(--ch-text)');t.setAttribute('font-size','14');t.textContent=w.thickness;board.appendChild(t);}
+    } else {
+      var g=ns('g');g.classList.add('wall-hit');g.dataset.type='horizontal';g.dataset.row=r;g.dataset.col=c;
+      if(level!=='hard'){
+        var bw=7,bs=4,fwp=(HL-w.thickness*10-(w.thickness-1)*2)/2;
+        for(var b=0;b<w.thickness;b++){
+          var br=ns('rect');br.setAttribute('x',cx(c)+R+fwp+b*(bw+bs));br.setAttribute('y',cy(r)-HW/2);
+          br.setAttribute('width',bw);br.setAttribute('height',HW);br.setAttribute('fill','#e26800');br.setAttribute('stroke','none');
+          g.appendChild(br);
+        }
+      } else {
+        var wl=w.thickness*2;
+        var br=ns('rect');br.setAttribute('x',cx(c)+R+(HL-wl)/2);br.setAttribute('y',cy(r)-HW/2);
+        br.setAttribute('width',wl);br.setAttribute('height',HW);br.setAttribute('fill','#e26800');br.setAttribute('stroke','none');
+        g.appendChild(br);
+        var t=ns('text');t.setAttribute('x',cx(c)+R+HL/2);t.setAttribute('y',cy(r)+5);t.setAttribute('text-anchor','middle');t.setAttribute('fill','white');t.setAttribute('font-size','14');t.setAttribute('font-weight','bold');t.textContent=w.thickness;g.appendChild(t);
+      }
+      var hit=ns('rect');hit.setAttribute('x',cx(c)+R);hit.setAttribute('y',cy(r)-HW/2);hit.setAttribute('width',HL);hit.setAttribute('height',HW);hit.setAttribute('fill','transparent');g.appendChild(hit);
+      g.addEventListener('click',function(){if(!locked)clickWall(this.dataset.type,+this.dataset.row,+this.dataset.col);});
+      g.addEventListener('touchend',function(e){e.preventDefault();if(!locked)clickWall(this.dataset.type,+this.dataset.row,+this.dataset.col);});
+      board.appendChild(g);
+    }
+  }
+  for(var r=0;r<walls.vertical.length;r++)for(var c=0;c<walls.vertical[r].length;c++){
+    var w=walls.vertical[r][c];
+    if(w.thickness===0)continue;
+    var disc=wallDiscRooms('vertical',r,c)>0;
+    if(!disc)continue;
+    if(w.broken){
+      var op=ns('rect');op.setAttribute('x',cx(c)-6);op.setAttribute('y',cy(r)+R+HL/2-20);
+      op.setAttribute('width',12);op.setAttribute('height',40);op.setAttribute('fill','#ffe0c8');op.setAttribute('stroke','none');
+      board.appendChild(op);
+      if(level==='hard'){var t=ns('text');t.setAttribute('x',cx(c));t.setAttribute('y',cy(r)+R+HL/2+5);t.setAttribute('text-anchor','middle');t.setAttribute('fill','var(--ch-text)');t.setAttribute('font-size','14');t.textContent=w.thickness;board.appendChild(t);}
+    } else {
+      var g=ns('g');g.classList.add('wall-hit');g.dataset.type='vertical';g.dataset.row=r;g.dataset.col=c;
+      if(level!=='hard'){
+        var bw=7,bs=4,fwp=(HL-w.thickness*10-(w.thickness-1)*2)/2;
+        for(var b=0;b<w.thickness;b++){
+          var br=ns('rect');br.setAttribute('x',cx(c)-HW/2);br.setAttribute('y',cy(r)+R+fwp+b*(bw+bs));
+          br.setAttribute('width',HW);br.setAttribute('height',bw);br.setAttribute('fill','#e26800');br.setAttribute('stroke','none');
+          g.appendChild(br);
+        }
+      } else {
+        var wl=w.thickness*2;
+        var br=ns('rect');br.setAttribute('x',cx(c)-HW/2);br.setAttribute('y',cy(r)+R+(HL-wl)/2);
+        br.setAttribute('width',HW);br.setAttribute('height',wl);br.setAttribute('fill','#e26800');br.setAttribute('stroke','none');
+        g.appendChild(br);
+        var t=ns('text');t.setAttribute('x',cx(c));t.setAttribute('y',cy(r)+R+HL/2+5);t.setAttribute('text-anchor','middle');t.setAttribute('fill','white');t.setAttribute('font-size','14');t.setAttribute('font-weight','bold');t.textContent=w.thickness;g.appendChild(t);
+      }
+      var hit=ns('rect');hit.setAttribute('x',cx(c)-HW/2);hit.setAttribute('y',cy(r)+R);hit.setAttribute('width',HW);hit.setAttribute('height',HL);hit.setAttribute('fill','transparent');g.appendChild(hit);
+      g.addEventListener('click',function(){if(!locked)clickWall(this.dataset.type,+this.dataset.row,+this.dataset.col);});
+      g.addEventListener('touchend',function(e){e.preventDefault();if(!locked)clickWall(this.dataset.type,+this.dataset.row,+this.dataset.col);});
+      board.appendChild(g);
+    }
+  }
+  for(var r=0;r<nR;r++)for(var c=0;c<nC;c++){
+    var circle=ns('circle');circle.setAttribute('cx',cx(c));circle.setAttribute('cy',cy(r));circle.setAttribute('r',R);
+    circle.setAttribute('fill',rooms[r][c]===1?'#ffe0c8':'#525252');
+    circle.setAttribute('stroke','var(--ch-line)');circle.setAttribute('stroke-width','2');
+    circle.id='room-'+r+'-'+c;
+    board.appendChild(circle);
+  }
+  if(treasurePos){
+    var img=ns('image');img.setAttribute('href','treasure.png');
+    img.setAttribute('x',cx(treasurePos.col)-15);img.setAttribute('y',cy(treasurePos.row)-15);
+    img.setAttribute('width',30);img.setAttribute('height',30);
+    board.appendChild(img);
+  }
+  updateCounter();
+}
+function updateCounter(){
+  var el=document.getElementById('counter');
+  if(level==='hard')el.innerHTML='Total thickness of walls broken: <b>'+totalCost+'</b>';
+  else el.innerHTML='Number of walls broken: <b>'+totalCost+'</b>';
+}
+function clickWall(type,row,col){
+  var w=walls[type][row][col];
+  if(w.broken||allDiscovered())return;
+  var discRow,discCol;
+  if(type==='horizontal'){
+    discRow=row;
+    if(rooms[row][col]===1)discCol=col+1;
+    else if(col+1<nC&&rooms[row][col+1]===1)discCol=col;
+    else return;
+  } else {
+    discCol=col;
+    if(rooms[row][col]===1)discRow=row+1;
+    else if(row+1<nR&&rooms[row+1][col]===1)discRow=row;
+    else return;
+  }
+  if(discCol>=nC||discRow>=nR)return;
+  ClassHub.sound('place');
+  var thickness=w.thickness;
+  if(wallDiscRooms(type,row,col)===2){
+    playedOptimally=false;
+  } else {
+    var minT=minThicknessOfDiscoveredWall(discRow,discCol);
+    if(thickness>minT){
+      playedOptimally=false;
+      if(roomHasHiddenOrThinnerWall(discRow,discCol,thickness))fillUndiscoveredWalls(thickness-1);
+    }
+  }
+  brokenList.push([type,row,col]);
+  totalCost+=thickness;
+  if(level==='easy'){for(var r=0;r<nR;r++)rooms[r][discCol]=1;}
+  else rooms[discRow][discCol]=1;
+  w.broken=true;
+  if(allDiscovered())treasurePos={col:discCol,row:discRow};
+  draw();
+  ClassHub.canCheck(brokenList.length>0);
+}
+function getAnswer(){return brokenList.map(function(m){return m;});}
+ClassHub.answer(getAnswer);
+ClassHub.restore(function(ans){
+  if(!Array.isArray(ans))return;
+  for(var r=0;r<walls.horizontal.length;r++)for(var c=0;c<walls.horizontal[r].length;c++)walls.horizontal[r][c].broken=false;
+  for(var r=0;r<walls.vertical.length;r++)for(var c=0;c<walls.vertical[r].length;c++)walls.vertical[r][c].broken=false;
+  for(var r=0;r<nR;r++)for(var c=0;c<nC;c++)rooms[r][c]=d.rooms[r][c];
+  brokenList=[];totalCost=0;treasurePos=null;playedOptimally=true;
+  for(var i=0;i<ans.length;i++){
+    var m=ans[i];if(!Array.isArray(m)||m.length!==3)continue;
+    var type=m[0],row=m[1],col=m[2];
+    if(!walls[type]||!walls[type][row]||!walls[type][row][col])continue;
+    var w=walls[type][row][col];if(w.broken)continue;
+    var discRow,discCol;
+    if(type==='horizontal'){discRow=row;if(rooms[row][col]===1)discCol=col+1;else if(col+1<nC&&rooms[row][col+1]===1)discCol=col;else continue;}
+    else{discCol=col;if(rooms[row][col]===1)discRow=row+1;else if(row+1<nR&&rooms[row+1][col]===1)discRow=row;else continue;}
+    if(discCol>=nC||discRow>=nR)continue;
+    var thickness=w.thickness;
+    if(wallDiscRooms(type,row,col)===2){playedOptimally=false;}
+    else{var minT=minThicknessOfDiscoveredWall(discRow,discCol);if(thickness>minT){playedOptimally=false;if(roomHasHiddenOrThinnerWall(discRow,discCol,thickness))fillUndiscoveredWalls(thickness-1);}}
+    brokenList.push([type,row,col]);totalCost+=thickness;
+    if(level==='easy'){for(var r=0;r<nR;r++)rooms[r][discCol]=1;}else rooms[discRow][discCol]=1;
+    w.broken=true;
+    if(allDiscovered())treasurePos={col:discCol,row:discRow};
+  }
+  draw();
+  ClassHub.canCheck(brokenList.length>0);
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  var msgEl=document.getElementById('msg');
+  msgEl.textContent='';msgEl.style.color='';
+  var savedRooms=[];for(var r=0;r<nR;r++){savedRooms.push([]);for(var c=0;c<nC;c++)savedRooms[r].push(rooms[r][c]);}
+  var savedBroken=[];for(var r=0;r<walls.horizontal.length;r++){savedBroken.push([]);for(var c=0;c<walls.horizontal[r].length;c++)savedBroken[r].push(walls.horizontal[r][c].broken);}
+  var savedBrokenV=[];for(var r=0;r<walls.vertical.length;r++){savedBrokenV.push([]);for(var c=0;c<walls.vertical[r].length;c++)savedBrokenV[r].push(walls.vertical[r][c].broken);}
+  var savedCost=totalCost;var savedTreasure=treasurePos;
+  for(var r=0;r<nR;r++)for(var c=0;c<nC;c++)rooms[r][c]=d.rooms[r][c];
+  for(var r=0;r<walls.horizontal.length;r++)for(var c=0;c<walls.horizontal[r].length;c++)walls.horizontal[r][c].broken=false;
+  for(var r=0;r<walls.vertical.length;r++)for(var c=0;c<walls.vertical[r].length;c++)walls.vertical[r][c].broken=false;
+  totalCost=0;treasurePos=null;
+  draw();
+  await ClassHub.wait(300);
+  var runCost=0;
+  for(var i=0;i<brokenList.length;i++){
+    var m=brokenList[i];
+    var type=m[0],row=m[1],col=m[2];
+    var w=walls[type][row][col];
+    var discRow,discCol;
+    if(type==='horizontal'){discRow=row;if(rooms[row][col]===1)discCol=col+1;else if(col+1<nC&&rooms[row][col+1]===1)discCol=col;else continue;}
+    else{discCol=col;if(rooms[row][col]===1)discRow=row+1;else if(row+1<nR&&rooms[row+1][col]===1)discRow=row;else continue;}
+    runCost+=w.thickness;
+    if(level==='easy'){for(var r=0;r<nR;r++)rooms[r][discCol]=1;}else rooms[discRow][discCol]=1;
+    w.broken=true;
+    if(allDiscovered())treasurePos={col:discCol,row:discRow};
+    totalCost=runCost;
+    draw();
+    var isBad=v.marks&&Array.isArray(v.marks)&&v.marks.indexOf(i)!==-1;
+    if(isBad){
+      var roomEl=document.getElementById('room-'+discRow+'-'+discCol);
+      if(roomEl){roomEl.setAttribute('fill','var(--ch-bad)');ClassHub.shake(roomEl);}
+    } else if(v.right){
+      var roomEl=document.getElementById('room-'+discRow+'-'+discCol);
+      if(roomEl)roomEl.setAttribute('fill','var(--ch-good)');
+    }
+    var countText=ns('text');
+    if(type==='horizontal'){countText.setAttribute('x',cx(col)+R+HL/2);countText.setAttribute('y',cy(row)-HW/2-6);}
+    else{countText.setAttribute('x',cx(col)+HW/2+6);countText.setAttribute('y',cy(row)+R+HL/2+4);}
+    countText.setAttribute('text-anchor','middle');
+    countText.setAttribute('fill',isBad?'var(--ch-bad)':(v.right?'var(--ch-good)':'var(--ch-text)'));
+    countText.setAttribute('font-size','13');countText.setAttribute('font-weight','bold');
+    countText.textContent=runCost;
+    board.appendChild(countText);
+    await ClassHub.wait(400);
+  }
+  if(v.right){
+    var circles=board.querySelectorAll('circle');
+    for(var i=0;i<circles.length;i++)circles[i].setAttribute('fill','var(--ch-good)');
+    if(v.score<1){
+      msgEl.textContent=v.message;msgEl.style.color='var(--ch-warn)';
+    } else {
+      ClassHub.pop(document.getElementById('play'));
+    }
+  } else {
+    for(var r=0;r<nR;r++)for(var c=0;c<nC;c++){
+      if(savedRooms[r][c]===0){
+        var el=document.getElementById('room-'+r+'-'+c);
+        if(el)el.setAttribute('fill','var(--ch-bad)');
+      }
+    }
+    msgEl.textContent=v.message;msgEl.style.color='var(--ch-bad)';
+  }
+  for(var r=0;r<nR;r++)for(var c=0;c<nC;c++)rooms[r][c]=savedRooms[r][c];
+  for(var r=0;r<walls.horizontal.length;r++)for(var c=0;c<walls.horizontal[r].length;c++)walls.horizontal[r][c].broken=savedBroken[r][c];
+  for(var r=0;r<walls.vertical.length;r++)for(var c=0;c<walls.vertical[r].length;c++)walls.vertical[r][c].broken=savedBrokenV[r][c];
+  totalCost=savedCost;treasurePos=savedTreasure;
+  setTimeout(function(){draw();locked=false;},3000);
+});
+draw();
+})();
+</script></body></html>

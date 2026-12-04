@@ -1,0 +1,51 @@
+{
+  "id": "FR-2019-03-prediction",
+  "year": "2019",
+  "kind": "page",
+  "title": "Predictions",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-03-prediction",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Your goal is to understand why some kangaroos receive flowers, and others don't.",
+        "Click on the \"try\" button to make flowers appear.",
+        "Look carefully at the content of the cell above each kangaroo.",
+        "Then, click on the \"next\" button, then click on the kangaroos that will receive flowers, to give them a flower pot."
+      ],
+      "question": "Which kangaroos will receive flowers?",
+      "explain": "A kangaroo receives a flower only when a crocodile is directly above it. The four selected kangaroos are exactly those with a crocodile above.",
+      "grader": "FR-2019-03-prediction",
+      "step": 0
+    },
+    {
+      "body": [
+        "Your goal is to understand why some kangaroos receive flowers, and others don't.",
+        "Click on the \"try\" button to make flowers appear.",
+        "Look carefully at the content of the cells below and above each kangaroo.",
+        "Then, click on the \"next\" button, then click on the kangaroos that will receive flowers, to give them a flower pot."
+      ],
+      "question": "Which kangaroos will receive flowers?",
+      "explain": "A kangaroo receives a flower when there is exactly one crocodile directly above or below it, but not both. The five selected kangaroos are exactly those with one crocodile next to them.",
+      "grader": "FR-2019-03-prediction",
+      "step": 1
+    },
+    {
+      "body": [
+        "Your goal is to understand why some kangaroos receive flowers, and others don't.",
+        "Click on the \"try\" button to make flowers appear.",
+        "Look carefully at the content of the cells below and above each kangaroo.",
+        "Then, click on the \"next\" button, then click on the kangaroos that will receive flowers, to give them a flower pot."
+      ],
+      "question": "Which kangaroos will receive flowers?",
+      "explain": "A kangaroo receives a flower if it has a crocodile above and a bear below, or a bear above and nothing below, or nothing above and a crocodile below.",
+      "grader": "FR-2019-03-prediction",
+      "step": 2
+    }
+  ],
+  "height": 540,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

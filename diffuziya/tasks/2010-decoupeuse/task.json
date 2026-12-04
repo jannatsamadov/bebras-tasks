@@ -1,0 +1,37 @@
+{
+  "id": "2010-decoupeuse",
+  "year": "2010",
+  "kind": "card",
+  "title": "The cutting machine",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-decoupeuse",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A machine cuts different shapes out of a sheet of plastic.",
+        "It has two cutting templates: a square and a circle. The templates have the same length and width. The machine follows this program:",
+        "1. Place the square and the circle anywhere on the plastic sheet.",
+        "2. Do either operation 2a or operation 2b.",
+        "2a. Cut the plastic only where the two templates overlap.",
+        "2b. Cut the plastic wherever at least one of the two templates covers it.",
+        "For example, if operation 1 gives the situation in picture 1, the program can either do operation 2a and get the cut in picture 2a, or do operation 2b and get the cut in picture 2b.",
+        "img:exemple1.jpg|Image 1",
+        "img:exemple2.jpg|Image 2a",
+        "img:exemple3.jpg|Image 2b"
+      ],
+      "question": "Which shape can the machine NOT cut?",
+      "explain": "The machine can only cut the area shared by the two templates, or the area covered by at least one of them. Shape A would need a half-circle removed from a square, which is neither of these."
+    }
+  ],
+  "options": [
+    "img:reponseA.jpg",
+    "img:reponseB.jpg",
+    "img:reponseC.jpg",
+    "img:reponseD.jpg"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

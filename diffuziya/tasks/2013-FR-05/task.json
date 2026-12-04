@@ -1,0 +1,61 @@
+{
+  "id": "2013-FR-05",
+  "year": "2013",
+  "kind": "page",
+  "title": "Painting robot",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-05",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver bought a programmable robot to paint the floor of his house.",
+        "Here are some example programs and what they do:",
+        "1S: moves 1 cell south.",
+        "3E 1O: moves 3 cells east, then 1 cell west.",
+        "3S 2E 1N: moves 3 cells south, then 2 cells east, then 1 cell north.",
+        "4(3S 2E): repeats 4 times in a row: move 3 cells south, then 2 cells east.",
+        "Help Beaver write a program of fewer than 50 characters that paints the pattern on the left. The robot starts on the red cell."
+      ],
+      "question": "Write a program that paints the pattern on the left.",
+      "explain": "The block 2S 3E moves the robot 2 cells down and 3 cells right, painting one step of the staircase. Repeated 3 times, 3(2S 3E) paints the whole pattern.",
+      "grader": "2013-FR-05",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver bought a programmable robot to paint the floor of his house.",
+        "Here are some example programs and what they do:",
+        "1S: moves 1 cell south.",
+        "3E 1O: moves 3 cells east, then 1 cell west.",
+        "3S 2E 1N: moves 3 cells south, then 2 cells east, then 1 cell north.",
+        "4(3S 2E): repeats 4 times in a row: move 3 cells south, then 2 cells east.",
+        "Help Beaver write a program of fewer than 50 characters that paints the pattern on the left. The robot starts on the red cell."
+      ],
+      "question": "Write a program that paints the pattern on the left.",
+      "explain": "1S 1N 2E paints the cell below the start and the first three cells of the top row. Then 6(2S 1N 2E) repeats a step of 2 down, 1 up and 2 right six times, and the final 1S paints the bottom right cell.",
+      "grader": "2013-FR-05",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver bought a programmable robot to paint the floor of his house.",
+        "Here are some example programs and what they do:",
+        "1S: moves 1 cell south.",
+        "3E 1O: moves 3 cells east, then 1 cell west.",
+        "3S 2E 1N: moves 3 cells south, then 2 cells east, then 1 cell north.",
+        "3E 4(3S 2E 1N): moves 3 cells east, then runs the program above 4 times in a row.",
+        "2(3E 4(3S 2E 1N)) 1N: runs the program above twice, then moves 1 cell north.",
+        "Help Beaver write a program of fewer than 50 characters that paints the pattern on the left. The robot starts on the red cell."
+      ],
+      "question": "Write a program that paints the pattern on the left.",
+      "explain": "The block 1S 2E 1S 1O moves the robot 2 cells down and 1 cell right, so repeating it 5 times paints the left staircase. Then 3E 10N runs up the middle column, and the outer 2(...) repeats all of it for the right part.",
+      "grader": "2013-FR-05",
+      "step": 2
+    }
+  ],
+  "height": 300,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

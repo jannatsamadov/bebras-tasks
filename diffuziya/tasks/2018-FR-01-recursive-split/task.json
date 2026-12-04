@@ -1,0 +1,52 @@
+{
+  "id": "2018-FR-01-recursive-split",
+  "year": "2018",
+  "kind": "page",
+  "title": "Recursive Split",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-01-recursive-split",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "We start with a white square, that we will color according to some rules that you can change.",
+        "We start by coloring this square into 4 smaller green or blue squares.",
+        "We then color each of these squares into 4 smaller squares, white, green or blue.",
+        "Change the coloring rules to obtain the objective."
+      ],
+      "question": "Change the rules so the final result matches the objective.",
+      "explain": "The rule for white makes a blue-green pattern. The rule for green and the rule for blue are set so that when every square is split again, the 16 small squares match the objective exactly.",
+      "grader": "2018-FR-01-recursive-split",
+      "step": 0
+    },
+    {
+      "body": [
+        "We start with a white square, that we will color according to some rules that you can change.",
+        "We start by coloring this square into 4 smaller green or blue squares.",
+        "We then color each of these squares into 4 smaller squares, green or blue.",
+        "Change the coloring rules to obtain the objective."
+      ],
+      "question": "Change the rules so the final result matches the objective.",
+      "explain": "All three rules are set so that white becomes a checkerboard of green and blue, and both green and blue become the opposite checkerboard, producing the diamond pattern in the objective.",
+      "grader": "2018-FR-01-recursive-split",
+      "step": 1
+    },
+    {
+      "body": [
+        "We start with a white square, that we will color according to some rules that you can change.",
+        "We start with a white square, and color it into 4 smaller squares, white, green or blue.",
+        "We then color each of these squares into 4 smaller squares, white, green or blue.",
+        "We then color each of these smaller squares into 4 even smaller squares, white, green or blue.",
+        "Change the coloring rules to obtain the objective."
+      ],
+      "question": "Change the rules so the final result matches the objective.",
+      "explain": "The three rules are set so that after splitting three times, the 64 tiny squares form the exact pattern shown in the objective.",
+      "grader": "2018-FR-01-recursive-split",
+      "step": 2
+    }
+  ],
+  "height": 660,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

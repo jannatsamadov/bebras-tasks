@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-SI-01 (Janez Demsar (SI), France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SI-01 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <svg id="graph" style="overflow:visible"></svg>
+  <div id="names" class="ch-row" style="max-width:560px"></div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const NAMES=['Mounira','Nicolas','Kevin','Angela','Farid','Boris','Nathan','Yamina','Anna','Hasna','Barbara','Daniela','Clara'];
+const LEVELS=[
+  {w:421,h:270,n:7,source:4,heard:[0,5],notHeard:[2],
+   pos:[[67,160],[145,237],[354,237],[249,160],[171,59],[249,84],[354,34]],
+   edges:[[1,3],[2,1],[6,2],[0,1],[3,0],[5,3],[4,0],[4,5],[4,6],[3,6]],
+   lab:[['end',0,-25],['start',0,25],['middle',0,25],['start',10,25],['middle',0,-25],['end',-15,25],['middle',0,-25]]},
+  {w:421,h:348,n:10,source:0,heard:[1,9],notHeard:[5,6],
+   pos:[[67,313],[249,313],[67,160],[145,237],[249,237],[354,237],[249,160],[171,59],[249,84],[354,34]],
+   edges:[[0,1],[0,2],[3,0],[3,4],[3,6],[4,5],[5,9],[2,3],[6,2],[6,8],[2,7],[7,8],[8,9],[6,9]],
+   lab:[['middle',0,25],['middle',0,25],['end',0,-25],['start',0,25],['middle',0,25],['middle',0,25],['start',10,25],['middle',0,-25],['end',-15,25],['middle',0,-25]]},
+  {w:512,h:550,n:13,source:8,heard:[7,4],notHeard:[3,11],
+   pos:[[96,416],[288,416],[96,224],[416,512],[416,416],[192,320],[288,320],[416,320],[288,224],[288,128],[169,82],[288,32],[413,81]],
+   edges:[[0,1],[0,2],[2,5],[5,0],[1,3],[1,4],[3,4],[5,6],[6,4],[6,7],[7,12],[8,5],[2,8],[2,10],[10,9],[10,11],[9,12],[11,12],[8,9],[8,12],[7,8]],
+   lab:[['middle',0,25],['middle',0,-25],['end',0,-25],['middle',0,25],['start',0,-25],['start',10,25],['middle',0,-25],['middle',0,25],['start',25,0],['end',-10,20],['middle',0,-25],['middle',0,25],['middle',0,-25]]}
+];
+const L=LEVELS[Math.min(ClassHub.step,2)];
+const R=15;
+const COL={primary:'var(--ch-primary)',good:'var(--ch-good)',bad:'var(--ch-bad)',muted:'var(--ch-muted)',surface:'var(--ch-surface)',text:'var(--ch-text)',goodSoft:'var(--ch-good-soft)',badSoft:'var(--ch-bad-soft)'};
+const graph=document.getElementById('graph');
+const namesEl=document.getElementById('names');
+const msgEl=document.getElementById('msg');
+const edgeEls=[], vertexEls=[], tiles=[];
+let choice=null, locked=false;
+
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function attrs(el,o){for(const k in o)el.setAttribute(k,o[k]);return el;}
+
+function drawGraph(){
+  graph.setAttribute('viewBox','0 0 '+L.w+' '+L.h);
+  graph.setAttribute('width','100%');
+  graph.style.maxWidth=L.w+'px';
+  graph.innerHTML='';
+  L.edges.forEach(function(e,k){
+    const a=L.pos[e[0]], b=L.pos[e[1]];
+    const dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy), ux=dx/len, uy=dy/len;
+    const sx=a[0]+ux*R, sy=a[1]+uy*R;
+    const tx=b[0]-ux*(R+1), ty=b[1]-uy*(R+1);
+    const bx=tx-ux*12, by=ty-uy*12;
+    const line=attrs(ns('line'),{x1:sx,y1:sy,x2:bx,y2:by,'stroke-width':3,'stroke-linecap':'round'});
+    const head=attrs(ns('polygon'),{points:tx+','+ty+' '+(bx-uy*6)+','+(by+ux*6)+' '+(bx+uy*6)+','+(by-ux*6)});
+    graph.appendChild(line);
+    graph.appendChild(head);
+    edgeEls[k]={line:line,head:head};
+  });
+  L.pos.forEach(function(p,i){
+    const c=attrs(ns('circle'),{cx:p[0],cy:p[1],r:R});
+    graph.appendChild(c);
+    const spec=L.lab[i];
+    const t=attrs(ns('text'),{x:p[0]+spec[1],y:p[1]+spec[2],'text-anchor':spec[0],'dominant-baseline':'central','font-size':16,'font-weight':'bold'});
+    t.textContent=NAMES[i];
+    t.style.fill=COL.text;
+    graph.appendChild(t);
+    vertexEls[i]={circle:c};
+  });
+  resetGraph();
+}
+
+function setEdge(k,color){
+  edgeEls[k].line.style.stroke=color;
+  edgeEls[k].head.style.fill=color;
+}
+function setVertex(i,stroke,width,fill){
+  const c=vertexEls[i].circle;
+  c.style.stroke=stroke;
+  c.setAttribute('stroke-width',width);
+  c.style.fill=fill||COL.surface;
+}
+function resetGraph(){
+  edgeEls.forEach(function(e,k){setEdge(k,COL.muted);});
+  vertexEls.forEach(function(v,i){setVertex(i,COL.primary,2.5);});
+}
+
+function buildTiles(){
+  NAMES.forEach(function(name,k){
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='ch-tile';
+    b.textContent=name;
+    b.style.fontSize='15px';
+    b.style.minHeight='44px';
+    b.addEventListener('click',function(){pick(k);});
+    b.addEventListener('touchend',function(e){e.preventDefault();pick(k);});
+    namesEl.appendChild(b);
+    tiles.push(b);
+  });
+}
+function paintTiles(){
+  tiles.forEach(function(b,k){b.classList.toggle('selected',k===choice);});
+}
+function clearMarks(){
+  msgEl.textContent='';
+  resetGraph();
+  tiles.forEach(function(b){b.classList.remove('right','wrong');});
+  paintTiles();
+}
+function setChoice(k){
+  choice=k;
+  clearMarks();
+  ClassHub.canCheck(k!==null);
+}
+function pick(k){
+  if(locked||k===choice)return;
+  ClassHub.sound('pick');
+  setChoice(k);
+}
+
+drawGraph();
+buildTiles();
+setChoice(null);
+
+ClassHub.answer(function(){return choice;});
+ClassHub.restore(function(ans){
+  setChoice(typeof ans==='number'&&Number.isInteger(ans)&&ans>=0&&ans<NAMES.length?ans:null);
+});
+
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  msgEl.textContent='';
+  const pickIdx=v.marks&&typeof v.marks.choice==='number'?v.marks.choice:choice;
+  if(v.right){
+    vertexEls.forEach(function(_,i){setVertex(i,COL.good,4,COL.goodSoft);});
+    edgeEls.forEach(function(_,k){setEdge(k,COL.good);});
+    if(tiles[pickIdx])tiles[pickIdx].classList.add('right');
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+    return;
+  }
+  const reached=L.pos.map(function(){return false;});
+  let frontier=[];
+  if(pickIdx!==L.source){
+    reached[L.source]=true;
+    frontier=[L.source];
+    setVertex(L.source,COL.good,4,COL.goodSoft);
+  }
+  while(frontier.length){
+    const next=[];
+    L.edges.forEach(function(e,k){
+      if(frontier.indexOf(e[0])<0)return;
+      const b=e[1];
+      if(reached[b]||b===pickIdx)return;
+      reached[b]=true;
+      next.push(b);
+      setEdge(k,COL.good);
+    });
+    if(!next.length)break;
+    next.forEach(function(b){setVertex(b,COL.good,4,COL.goodSoft);});
+    ClassHub.sound('tap');
+    await ClassHub.wait(500);
+    frontier=next;
+  }
+  L.heard.forEach(function(i){if(!reached[i])setVertex(i,COL.bad,5,COL.badSoft);});
+  L.notHeard.forEach(function(i){if(reached[i])setVertex(i,COL.bad,5,COL.badSoft);});
+  if(pickIdx!==null&&pickIdx<L.n)setVertex(pickIdx,COL.bad,6,COL.badSoft);
+  if(tiles[pickIdx]){
+    tiles[pickIdx].classList.add('wrong');
+    ClassHub.shake(tiles[pickIdx]);
+  }
+  msgEl.textContent=v.message;
+  locked=false;
+});
+})();
+</script>
+</body></html>

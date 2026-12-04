@@ -1,0 +1,35 @@
+{
+  "id": "2010-art-castor",
+  "year": "2010",
+  "kind": "card",
+  "title": "The Art of Beaver",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-art-castor",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has invented a system that uses combinations of letters to describe sculptures. A sculpture is described by a triple (K, M, List), where K is the base, made of material M, and List is a list of smaller sculptures placed on top of the base K.",
+        "[ ] describes an empty list with nothing in it.",
+        "[a] describes a list with just one smaller sculpture, a.",
+        "[a, b] describes a list of two smaller sculptures, a and b.",
+        "Examples:",
+        "[[cylindre.png]] | (Cylinder, glass, [ ])",
+        "[[cylindre_globe.png]] | (Cylinder, concrete, [(globe, bricks, [ ])])",
+        "img:art_castor.png"
+      ],
+      "question": "Which expression describes this sculpture?",
+      "explain": "Answer A is correct: its brackets match the sculpture, which is a brick cube whose list holds a steel cylinder with a wooden globe on it, and a second steel cylinder. Answers B and D have syntax errors, so they don't match any sculpture, and answer C puts a cylinder, a globe and another cylinder side by side on the cube."
+    }
+  ],
+  "options": [
+    "(cube, bricks, [(cylinder, steel, [(globe, wood, [])]), (cylinder, steel, [])])",
+    "(cube, bricks, [(cylinder, steel, []), (globe, wood),[]),(cylinder, steel, [])])",
+    "(cube, bricks, [(cylinder, steel, []), (globe, wood,[]),(cylinder, steel, [])])",
+    "(cube, bricks, [(cylinder, steel, [], wood, globe, steel, cylinder, []])"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

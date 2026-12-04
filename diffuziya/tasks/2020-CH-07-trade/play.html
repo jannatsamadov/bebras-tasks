@@ -1,0 +1,265 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2020/2020-CH-07-trade (Arthur Charguéraud, Mathias Hiron, Marielle Léonard), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-CH-07-trade -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div id="wrap" style="position:relative;width:100%;max-width:770px">
+    <svg id="board" style="display:block;width:100%;touch-action:none;user-select:none"></svg>
+    <button id="ready" class="ch-btn primary" style="display:none;position:absolute;left:56.5%;top:53.5%;width:35%;height:35px;padding:0"></button>
+  </div>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;color:var(--ch-bad)"></div>
+</div>
+<script>
+(function(){
+const LV=[
+  {per:3,first:1,target:7,beavers:[[1,3],[3,5],[5,0],[0,4],[4,7]]},
+  {per:4,first:1,target:6,beavers:[[1,3],[2,5],[3,0],[7,4],[1,5],[4,2],[7,5],[1,0],[1,4],[4,7],[1,0],[1,2],[7,6],[7,2],[4,3],[0,3]]},
+  {per:4,first:-1,target:6,beavers:[[4,5],[1,5],[3,1],[0,3],[7,6],[1,0],[3,2],[0,4],[7,4],[1,7],[2,1],[2,4],[7,0],[2,0],[5,2],[3,5]]}
+];
+const EM=['🍰','🥕','🪙','🐟','🍦','🍃','🍎','💎'];
+const step=ClassHub.step||0, D=LV[step], B=D.beavers, T=D.target, HARD=step===2;
+const W=770, YZ=step===0?258:470, H=YZ+150, SVGNS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('board');
+const msgEl=document.getElementById('msg');
+const readyBtn=document.getElementById('ready');
+const playEl=document.getElementById('play');
+svg.setAttribute('viewBox','0 0 '+W+' '+H);
+svg.style.maxWidth=W+'px';
+if(HARD){readyBtn.style.display='';readyBtn.textContent='My team is ready';}
+
+let seq=[], slots=new Array(12).fill(null), slotOf={}, ready=false, item=HARD?null:D.first;
+let mark=null, hi=null, walked=0, greenAll=false, locked=false, drag=null, ghost=null;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(SVGNS,tag);
+  for(const k in attrs){e.setAttribute(k,attrs[k]);}
+  if(parent){parent.appendChild(e);}
+  return e;
+}
+function homePos(b){
+  if(HARD){return {x:2+(b%4)*92,y:16+Math.floor(b/4)*106};}
+  const x0=(W-(D.per*126-36))/2;
+  return {x:x0+(b%D.per)*126,y:16+Math.floor(b/D.per)*106};
+}
+function slotPos(k){return {x:390+(k%4)*90,y:16+Math.floor(k/4)*100};}
+function inSeq(b){return seq.indexOf(b)>=0;}
+function inSlots(b){return slots.indexOf(b)>=0;}
+function members(){return slots.filter(v=>v!==null).concat(seq);}
+function changed(){mark=null;walked=0;hi=null;greenAll=false;showMsg('');}
+function showMsg(text,color){msgEl.textContent=text;msgEl.style.color=color||'var(--ch-bad)';}
+function upd(){ClassHub.canCheck(seq.length>0&&(!HARD||ready));}
+function strokeFor(idx){
+  if(greenAll)return ClassHub.color('good');
+  if(mark===idx)return ClassHub.color('bad');
+  if(hi===idx)return ClassHub.color('primary');
+  return ClassHub.color('line');
+}
+function drawBeaver(parent,b,x,y,stroke,sw,faded){
+  const g=el('g',{class:'bv','data-b':b,transform:'translate('+x+','+y+')',style:'cursor:grab'+(faded?';opacity:.5':'')},parent);
+  el('rect',{x:0,y:0,width:90,height:100,rx:12,fill:ClassHub.color('soft'),stroke:stroke,'stroke-width':sw},g);
+  el('text',{x:45,y:66,'text-anchor':'middle','font-size':52},g).textContent='🦫';
+  el('text',{x:16,y:28,'text-anchor':'middle','font-size':24},g).textContent=EM[B[b][0]];
+  el('text',{x:74,y:94,'text-anchor':'middle','font-size':24},g).textContent=EM[B[b][1]];
+  return g;
+}
+function draw(){
+  svg.innerHTML='';
+  const mem=members();
+  for(let b=0;b<B.length;b++){
+    if(mem.indexOf(b)>=0)continue;
+    const p=homePos(b);
+    drawBeaver(svg,b,p.x,p.y,ClassHub.color('line'),2,HARD&&ready);
+  }
+  if(HARD){
+    el('rect',{x:390,y:16,width:360,height:300,rx:8,fill:'none',stroke:ClassHub.color('line'),'stroke-dasharray':'6 4'},svg);
+    for(let k=0;k<12;k++){
+      if(slots[k]===null)continue;
+      const p=slotPos(k);
+      drawBeaver(svg,slots[k],p.x,p.y,ClassHub.color('line'),2,false);
+    }
+    const notice=el('text',{x:570,y:404,'text-anchor':'middle','font-size':14,fill:ClassHub.color('text')},svg);
+    notice.textContent=ready?'Now drag beavers into the grey area.':'Drag beavers into the team box.';
+  }
+  if(!HARD||ready){
+    for(let i=0;i<7;i++){
+      el('rect',{x:70+i*90,y:YZ,width:90,height:100,rx:6,fill:ClassHub.color('soft'),stroke:ClassHub.color('line'),'stroke-width':2},svg);
+    }
+  }
+  for(let i=0;i<seq.length;i++){
+    drawBeaver(svg,seq[i],70+i*90,YZ,strokeFor(i),4,false);
+  }
+  if(mark==='end'&&seq.length<7){
+    el('rect',{x:70+seq.length*90,y:YZ,width:90,height:100,rx:6,fill:'none',stroke:ClassHub.color('bad'),'stroke-width':4},svg);
+  }
+  el('text',{x:10,y:YZ-10,'font-size':14,'font-weight':'bold',fill:ClassHub.color('text')},svg).textContent='Current item';
+  el('text',{x:760,y:YZ-10,'text-anchor':'end','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')},svg).textContent='Item to find';
+  el('rect',{x:10,y:YZ+23,width:54,height:54,rx:8,fill:'none',stroke:ClassHub.color('primary'),'stroke-width':2},svg);
+  el('text',{x:37,y:YZ+60,'text-anchor':'middle','font-size':34,fill:ClassHub.color('text')},svg).textContent=(HARD&&!ready)?'?':EM[item];
+  el('rect',{x:706,y:YZ+23,width:54,height:54,rx:8,fill:'none',stroke:ClassHub.color('primary'),'stroke-width':2},svg);
+  el('text',{x:733,y:YZ+60,'text-anchor':'middle','font-size':34,fill:ClassHub.color('text')},svg).textContent=EM[T];
+  if(walked>0){
+    const path=[EM[item]].concat(seq.slice(0,walked).map(b=>EM[B[b][1]])).join(' → ');
+    el('text',{x:70,y:YZ+150-14,'font-size':24,fill:ClassHub.color('text')},svg).textContent=path;
+  }
+  if(HARD){
+    readyBtn.textContent=ready?'Change my team':'My team is ready';
+  }
+  upd();
+}
+function canDrag(b){return !(HARD&&ready&&!inSeq(b)&&!inSlots(b));}
+function toSvg(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+function ghostAt(e){
+  const p=toSvg(e);
+  if(!ghost){ghost=el('text',{'font-size':52,'text-anchor':'middle','pointer-events':'none'},svg);ghost.textContent='🦫';}
+  ghost.setAttribute('x',p.x);ghost.setAttribute('y',p.y+18);
+}
+function removeFromSlots(b){const k=slots.indexOf(b);if(k>=0)slots[k]=null;}
+function toSeq(b,x){
+  const was=inSeq(b);
+  if(!was&&seq.length>=7)return false;
+  if(HARD&&!was){const k=slots.indexOf(b);slotOf[b]=k;slots[k]=null;}
+  seq=seq.filter(v=>v!==b);
+  let idx=0;
+  for(let i=0;i<seq.length;i++){if(x>70+i*90+45)idx=i+1;}
+  seq.splice(idx,0,b);
+  return true;
+}
+function dropAt(b,x,y){
+  const inSeqZ=y>=YZ-12&&y<=YZ+112&&x>=70&&x<=700;
+  if(HARD&&ready){
+    if(inSeqZ&&(inSlots(b)||inSeq(b)))return toSeq(b,x);
+    if(inSeq(b)){seq=seq.filter(v=>v!==b);slots[slotOf[b]]=b;return true;}
+    return false;
+  }
+  if(HARD){
+    if(x>=390&&x<=750&&y>=16&&y<=316){
+      const k=Math.min(2,Math.floor((y-16)/100))*4+Math.min(3,Math.floor((x-390)/90));
+      removeFromSlots(b);
+      slots[k]=b;
+      return true;
+    }
+    if(inSlots(b)){removeFromSlots(b);return true;}
+    return false;
+  }
+  if(inSeqZ)return toSeq(b,x);
+  if(inSeq(b)){seq=seq.filter(v=>v!==b);return true;}
+  return false;
+}
+svg.addEventListener('pointerdown',function(e){
+  if(locked)return;
+  const t=e.target.closest?e.target.closest('g.bv'):null;
+  if(!t)return;
+  const b=Number(t.getAttribute('data-b'));
+  if(!canDrag(b))return;
+  e.preventDefault();
+  drag=b;
+  svg.setPointerCapture(e.pointerId);
+  ghostAt(e);
+  ClassHub.sound('pick');
+});
+svg.addEventListener('pointermove',function(e){if(drag!==null)ghostAt(e);});
+function endDrag(e){
+  if(drag===null)return;
+  const p=toSvg(e), b=drag;
+  drag=null;
+  if(ghost){ghost.remove();ghost=null;}
+  if(dropAt(b,p.x,p.y)){changed();ClassHub.sound('place');}
+  draw();
+}
+svg.addEventListener('pointerup',endDrag);
+svg.addEventListener('pointercancel',endDrag);
+
+function findSeq(it,team){
+  for(let i=0;i<team.length;i++){
+    const bv=B[team[i]];
+    if(bv[0]===it){
+      if(bv[1]===T)return true;
+      const rest=team.slice();rest.splice(i,1);
+      if(findSeq(bv[1],rest))return true;
+    }
+  }
+  return false;
+}
+function teamFault(mem){
+  for(let it=0;it<8;it++){if(it!==T&&!findSeq(it,mem))return it;}
+  return -1;
+}
+function stepsFrom(it,mem){
+  let cur=T, left=mem.slice(), n=0;
+  while(cur!==it&&n<2){
+    let j=-1;
+    for(let k=0;k<left.length;k++){if(B[left[k]][1]===cur){j=k;break;}}
+    if(j<0)break;
+    cur=B[left[j]][0];n++;left.splice(j,1);
+  }
+  return n;
+}
+function readyTeam(){
+  const mem=members();
+  if(mem.length===0){showMsg('Your team is empty.');return;}
+  const fault=teamFault(mem);
+  if(fault>=0)item=fault;
+  else{do{item=Math.floor(Math.random()*8);}while(stepsFrom(item,mem)<2);}
+  ready=true;
+  changed();
+  draw();
+}
+function changeTeam(){
+  for(const b of seq){slots[slotOf[b]]=b;}
+  seq=[];ready=false;item=null;
+  changed();
+  draw();
+}
+readyBtn.addEventListener('click',function(){
+  if(locked)return;
+  if(ready)changeTeam();else readyTeam();
+});
+
+const okInt=v=>Number.isInteger(v)&&v>=0&&v<B.length;
+ClassHub.answer(()=>HARD
+  ?{team:members().sort((a,b)=>a-b),item:ready?item:null,seq:seq.slice()}
+  :seq.slice());
+ClassHub.restore(function(a){
+  changed();
+  if(!HARD){
+    seq=Array.isArray(a)?a.filter((v,i,arr)=>okInt(v)&&arr.indexOf(v)===i).slice(0,7):[];
+  }else{
+    slots=new Array(12).fill(null);slotOf={};seq=[];
+    const team=a&&Array.isArray(a.team)?a.team.filter(okInt).slice(0,12):[];
+    team.forEach((b,i)=>{slots[i]=b;});
+    const sq=a&&Array.isArray(a.seq)?a.seq.filter(v=>team.indexOf(v)>=0).slice(0,7):[];
+    for(const b of sq){const k=slots.indexOf(b);slotOf[b]=k;slots[k]=null;seq.push(b);}
+    ready=!!a&&Number.isInteger(a.item)&&a.item>=0&&a.item<8;
+    item=ready?a.item:null;
+  }
+  draw();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  changed();
+  draw();
+  const n=v.right?seq.length:(v.marks&&typeof v.marks.seq==='number'?Math.min(v.marks.seq,seq.length):seq.length);
+  for(let i=0;i<n;i++){
+    hi=i;draw();ClassHub.sound('tap');
+    await ClassHub.wait(350);
+    hi=null;walked=i+1;draw();
+  }
+  if(v.right){
+    greenAll=true;draw();
+    await ClassHub.wait(600);
+    if(v.score<1)showMsg(v.message,'var(--ch-warn)');
+    else ClassHub.pop(playEl);
+  }else{
+    if(v.marks&&typeof v.marks.seq==='number')mark=v.marks.seq<seq.length?v.marks.seq:'end';
+    draw();
+    showMsg(v.message,'var(--ch-bad)');
+  }
+  locked=false;
+});
+draw();
+})();
+</script>
+</body></html>

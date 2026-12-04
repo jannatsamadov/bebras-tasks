@@ -1,0 +1,52 @@
+{
+  "id": "2020-FR-05-css",
+  "year": "2020",
+  "kind": "page",
+  "title": "Styling",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-05-css",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Move some blue stickers into the dashed areas.",
+        "The two columns of text must be identical.",
+        "For example, the text in area #1 should be centered and bold."
+      ],
+      "question": "Move the blue stickers so that both columns of text match.",
+      "explain": "Area 1 is centered and bold, so its dashed area holds Centered and Bold. Areas 2 and 3 are in italic, so their dashed area holds Italic.",
+      "grader": "2020-FR-05-css",
+      "step": 0
+    },
+    {
+      "body": [
+        "Move some blue stickers into the dashed areas.",
+        "The two columns of text must be identical.",
+        "For example, the text in area #1 should be centered and bold.",
+        "In the bottom-right section, select the name of the style that you want to associate with each area.",
+        "In the bottom-left section, pick the properties that you want to set for each style. These properties will be applied to all the areas that have this style."
+      ],
+      "question": "Pick the properties for each style, then the style for each area, so that both columns match.",
+      "explain": "Style A has Centered and Bold, and Style B has Italic. Areas 1 and 3 use Style A, and areas 2 and 4 use Style B.",
+      "grader": "2020-FR-05-css",
+      "step": 1
+    },
+    {
+      "body": [
+        "Move some blue stickers into the dashed areas.",
+        "The two columns of text must be identical.",
+        "For example, the text in area #1 should be centered, in capital letters, and underlined.",
+        "In the bottom-right section, select the name of the style or styles that you want to associate with each area.",
+        "In the bottom-left section, pick the properties that you want to set for each style. These properties will be applied to all the areas that have this style."
+      ],
+      "question": "Pick the properties for each style, then the styles for each area, so that both columns match.",
+      "explain": "Style A has Centered, UPPERCASE and Underlined, Style B has Bold and Italic, and Style C has Colored. Area 4 uses styles A and C, and area 5 uses styles B and C.",
+      "grader": "2020-FR-05-css",
+      "step": 2
+    }
+  ],
+  "height": 640,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "2018-FR-15-marbles-sequence",
+  "year": "2018",
+  "kind": "page",
+  "title": "Marbles Sequence",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-15-marbles-sequence",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Click on the buttons to make marbles drop one by one until you form the same sequence as the objective."
+      ],
+      "question": "Which buttons do you click, in order, to produce the objective sequence?",
+      "explain": "Clicking ramp 2 three times gives A, B, C matching the first three objective marbles, then ramp 1 twice gives A, B, then ramp 2 three times gives A, B, C, and so on. The full sequence of 15 clicks is: 2, 2, 2, 1, 1, 2, 2, 2, 1, 1, 1, 1, 2, 1, 1.",
+      "grader": "2018-FR-15-marbles-sequence",
+      "step": 0
+    },
+    {
+      "body": [
+        "Click on the buttons to make marbles drop one by one until you form the same sequence as the objective."
+      ],
+      "question": "Which buttons do you click, in order, to produce the objective sequence?",
+      "explain": "For each group of 6 marbles (A, B, C, D, C, E), you click ramp 1 twice for A and B, ramp 3 twice for C and D, ramp 1 once for C, and ramp 3 once for E. Repeating this pattern three times gives all 18 correct marbles.",
+      "grader": "2018-FR-15-marbles-sequence",
+      "step": 1
+    },
+    {
+      "body": [
+        "Click on the buttons to make marbles drop one by one until you form the same sequence as the objective."
+      ],
+      "question": "Which buttons do you click, in order, to produce the objective sequence?",
+      "explain": "To get seven A's you must combine the leading A's from several ramps: ramp 4 gives four A's, ramp 5 gives three A's. Then ramp 1 and ramp 3 each give a B, and ramps 1, 2, 3 each give a C. This 12-marble block is done twice for all 24 marbles.",
+      "grader": "2018-FR-15-marbles-sequence",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

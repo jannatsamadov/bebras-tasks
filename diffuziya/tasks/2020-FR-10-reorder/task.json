@@ -1,0 +1,48 @@
+{
+  "id": "2020-FR-10-reorder",
+  "year": "2020",
+  "kind": "page",
+  "title": "Flipping",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-10-reorder",
+  "ai": [
+    "model=claude-haiku-5-5; client=port.mjs; at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Reorganize the shapes so that identical shapes are all next to each other.",
+        "You can flip a group of shapes, by dragging a section of the grid to select them. The order of these shapes will be inverted.",
+        "To get all the points, you need to use only 3 operations."
+      ],
+      "question": "Make each kind of shape one group.",
+      "explain": "Flip the 3rd to 5th shapes, then the 5th to 10th, then the 7th to 12th. The 7 hexagons end up at the left and the 5 stars at the right, using 3 operations.",
+      "grader": "2020-FR-10-reorder",
+      "step": 0
+    },
+    {
+      "body": [
+        "Reorganize the shapes so that identical shapes are all next to each other.",
+        "You can flip a group of shapes, by dragging a section of the grid to select them. The order of these shapes will be inverted.",
+        "To get all the points, you need to use only 3 operations."
+      ],
+      "question": "Make each kind of shape one group.",
+      "explain": "Flip the 2nd to 7th shapes, then the 4th to 10th, then the 5th to 8th. That gives 5 hexagons, then 2 reverse triangles, then 5 stars, using 3 operations.",
+      "grader": "2020-FR-10-reorder",
+      "step": 1
+    },
+    {
+      "body": [
+        "Reorganize the shapes so that identical shapes are all next to each other.",
+        "You can flip a group of shapes, by dragging a section of the grid to select them. The order of these shapes will be inverted.",
+        "To get all the points, you need to use only 5 operations."
+      ],
+      "question": "Make each kind of shape one group.",
+      "explain": "Flip the 2nd to 6th, the 3rd to 14th, the 4th to 13th, the 6th to 9th and the 7th to 12th shapes: that is 5 operations. Then the 4 hexagons, 4 stars, 3 pentagons and 4 reverse triangles each form one group.",
+      "grader": "2020-FR-10-reorder",
+      "step": 2
+    }
+  ],
+  "height": 200,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

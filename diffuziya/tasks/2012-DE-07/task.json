@@ -1,0 +1,34 @@
+{
+  "id": "2012-DE-07",
+  "year": "2012",
+  "kind": "card",
+  "title": "Robot Selection",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-DE-07",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has 15 robots, shown below. These robots can listen to orders and carry them out.",
+        "img:2012-DE-07-Robots.png",
+        "Beaver wants to send the robots he needs to help him with his repairs to his dam. To do this, he gives the robots the following orders:",
+        "1. If you have three small wheels, stop obeying orders for good!",
+        "2. If you have both legs and an arm, go to the dam!",
+        "3. If you have legs or an arm, stop obeying orders for good!",
+        "4. Go to the dam!"
+      ],
+      "question": "After this series of orders, how many robots end up at the dam? (just type the number)",
+      "explain": "Robots with three small wheels stop obeying at the first order, so they never reach the dam. The robot with both legs and an arm goes to the dam at the second order, and the 4 other robots still obeying at the fourth order also arrive, for 5 in total."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "5"
+    ],
+    "integer": true
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

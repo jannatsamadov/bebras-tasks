@@ -1,0 +1,200 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-09 (Arthur Chargueraud, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-09 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="palace"></svg>
+  <input id="seq" class="ch-input" type="text" autocomplete="off" autocapitalize="characters" style="width:100%;max-width:320px;text-align:center;font-size:18px;letter-spacing:2px">
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+var step = ClassHub.step || 0;
+var BASE = [["C","E","A","D","B"],["D","A","E","B","C"],["A","B","C","D","E"]];
+var DATA = [
+  {Y:[[2,2,2,2],[3,3,3,3],[2,2,2,2],[3,3,3,3]], X:[[0,1,0,1,0],[0,1,0,1,0],[0,1,0,1,0]], prince:[2,3]},
+  {Y:[[2,3,0,3,2,1],[null,2,2,null,3,null],[3,null,3,4,null,4],[1,1,null,null,2,1],[3,3,3,1,4,0]], X:[[0,1,4,1,4,0,3],[0,1,null,1,null,0,1],[0,null,2,1,3,null,3],[2,0,null,2,0,3,4]], prince:[2,5]},
+  {Y:[[3,1,0,2,0,2],[2,null,3,0,2,null],[null,2,0,null,null,1],[1,0,2,0,3,3],[0,2,0,3,0,1]], X:[[1,0,2,1,null,1,3],[0,1,null,1,3,1,0],[0,3,null,3,null,null,2],[2,null,1,null,1,2,0]], prince:[2,4]}
+];
+var D = DATA[step], hard = step === 2, base = BASE[step];
+var nbRows = D.X.length, nbCol = D.Y[0].length;
+var NS = 'http://www.w3.org/2000/svg';
+var svg = document.getElementById('palace');
+var input = document.getElementById('seq');
+var msgEl = document.getElementById('msg');
+var play = document.getElementById('play');
+var locked = false;
+var letters = [], cells = [], rooms = [], hall = null, princess = null;
+
+function el(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
+function lt(id, s) { if (id === null) return null; return base[hard ? (id + s) % 5 : id]; }
+function rcx(c) { return 185 + 70 * c; }
+function rcy(r) { return 75 + 70 * r; }
+function cell(e, fill, stroke, width) { var o = {el: e, fill: fill, stroke: stroke, width: width}; cells.push(o); return o; }
+
+var rightEdge = 160 + 70 * nbCol;
+var W = rightEdge + 100, H = 60 + 70 * nbRows;
+svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+svg.setAttribute('width', '100%');
+svg.style.maxWidth = W + 'px';
+
+var defs = el('defs', {}, svg);
+var mk = el('marker', {id: 'ah', markerWidth: 8, markerHeight: 8, refX: 7, refY: 4, orient: 'auto'}, defs);
+el('path', {d: 'M0,0 L8,4 L0,8 z', fill: ClassHub.color('text')}, mk);
+
+for (var r = 0; r < nbRows; r++) {
+  rooms[r] = [];
+  for (var c = 0; c < nbCol; c++) {
+    rooms[r][c] = cell(el('rect', {x: 160 + 70 * c, y: 50 + 70 * r, width: 50, height: 50}, svg), ClassHub.color('soft'), ClassHub.color('text'), 1.5);
+    rooms[r][c].el.setAttribute('fill', ClassHub.color('soft'));
+    rooms[r][c].el.setAttribute('stroke', ClassHub.color('text'));
+  }
+}
+function corridor(x, y, w, h, id, tx, ty) {
+  var rect = cell(el('rect', {x: x, y: y, width: w, height: h}, svg), ClassHub.color('primary'), ClassHub.color('text'), 1);
+  rect.el.setAttribute('fill', ClassHub.color('primary'));
+  rect.el.setAttribute('stroke', ClassHub.color('text'));
+  var t = el('text', {x: tx, y: ty, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 14, 'font-weight': 'bold', fill: ClassHub.color('surface')}, svg);
+  letters.push({t: t, id: id});
+  return rect;
+}
+var yRect = [], xRect = [];
+for (var r = 0; r <= nbRows; r++) {
+  yRect[r] = [];
+  for (var c = 0; c < nbCol; c++) {
+    var id = D.Y[r][c];
+    yRect[r][c] = id === null ? null : corridor(175 + 70 * c, 30 + 70 * r, 20, 20, id, 185 + 70 * c, 40 + 70 * r);
+  }
+}
+for (var r = 0; r < nbRows; r++) {
+  xRect[r] = [];
+  for (var c = 0; c <= nbCol; c++) {
+    var id = D.X[r][c];
+    if (id === null) { xRect[r][c] = null; continue; }
+    if (r === 1 && c === 0) {
+      hall = cell(el('rect', {x: 70, y: 125, width: 90, height: 20}, svg), ClassHub.color('warn'), ClassHub.color('text'), 1);
+      hall.el.setAttribute('fill', ClassHub.color('warn'));
+      hall.el.setAttribute('stroke', ClassHub.color('text'));
+      var t = el('text', {x: 115, y: 135, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 14, 'font-weight': 'bold', fill: ClassHub.color('surface')}, svg);
+      letters.push({t: t, id: id});
+      xRect[r][c] = hall;
+    } else {
+      xRect[r][c] = corridor(140 + 70 * c, 55 + 70 * r, 20, 20, id, 150 + 70 * c, 65 + 70 * r);
+    }
+  }
+}
+
+var pr = D.prince[0], pc = D.prince[1];
+el('image', {href: 'prince.png', x: rcx(pc) - 17.5, y: rcy(pr) - 14, width: 35, height: 28}, svg);
+el('line', {x1: rightEdge + 6, y1: rcy(pr), x2: rcx(pc) + 25, y2: rcy(pr), stroke: ClassHub.color('text'), 'stroke-width': 2, 'marker-end': 'url(#ah)'}, svg);
+el('text', {x: rightEdge + 8, y: rcy(pr) + 5, 'font-size': 16, 'font-weight': 'bold', fill: ClassHub.color('text')}, svg).textContent = 'Prince';
+
+princess = el('g', {}, svg);
+el('image', {href: 'princess.png', x: 0, y: 0, width: 35, height: 28}, princess);
+function moveTo(x, y, instant) {
+  princess.style.transition = instant ? 'none' : 'transform 0.3s';
+  princess.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+}
+function atHall() { moveTo(20, 121, true); }
+
+function paint(s) {
+  for (var i = 0; i < letters.length; i++) letters[i].t.textContent = lt(letters[i].id, s);
+}
+function reset() {
+  paint(0);
+  for (var i = 0; i < cells.length; i++) {
+    cells[i].el.setAttribute('fill', cells[i].fill);
+    cells[i].el.setAttribute('stroke', cells[i].stroke);
+    cells[i].el.setAttribute('stroke-width', cells[i].width);
+  }
+  atHall();
+}
+function showMsg(m) { msgEl.textContent = m || ''; }
+
+function walk(seq) {
+  var path = [];
+  if (!seq.length || seq.charAt(0) !== lt(D.X[1][0], 0)) return path;
+  path.push([1, 0]);
+  var r = 1, c = 0;
+  for (var i = 1; i < seq.length; i++) {
+    var ch = seq.charAt(i);
+    var cand = [[D.Y[r][c], -1, 0], [D.Y[r + 1][c], 1, 0], [D.X[r][c], 0, -1], [D.X[r][c + 1], 0, 1]];
+    var mv = null;
+    for (var j = 0; j < cand.length; j++) {
+      if (lt(cand[j][0], i) === ch) { mv = cand[j]; break; }
+    }
+    if (!mv) break;
+    var nr = r + mv[1], nc = c + mv[2];
+    if (nr < 0 || nc < 0 || nr >= nbRows || nc >= nbCol) break;
+    r = nr; c = nc;
+    path.push([r, c]);
+  }
+  return path;
+}
+
+ClassHub.answer(function(){ return norm(input.value); });
+ClassHub.canCheck(false);
+ClassHub.restore(function(ans){
+  input.value = typeof ans === 'string' ? ans : '';
+  showMsg('');
+  reset();
+  ClassHub.canCheck(norm(input.value).length > 0);
+});
+input.addEventListener('input', function(){
+  if (locked) return;
+  showMsg('');
+  reset();
+  ClassHub.canCheck(norm(input.value).length > 0);
+});
+
+ClassHub.onVerdict(async function(v){
+  locked = true;
+  input.disabled = true;
+  reset();
+  showMsg('');
+  var path = walk(norm(input.value));
+  var stepMs = Math.max(70, Math.min(400, Math.floor(3600 / Math.max(1, path.length))));
+  for (var j = 0; j < path.length; j++) {
+    moveTo(rcx(path[j][1]) - 17.5, rcy(path[j][0]) - 14);
+    ClassHub.sound('tap');
+    await ClassHub.wait(stepMs);
+    if (hard) paint(j + 1);
+  }
+  if (v.right) {
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].fill === ClassHub.color('soft')) {
+        cells[i].el.setAttribute('stroke', ClassHub.color('good'));
+        cells[i].el.setAttribute('stroke-width', 3);
+      } else {
+        cells[i].el.setAttribute('fill', ClassHub.color('good'));
+      }
+    }
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  } else {
+    var m = v.marks || {};
+    var bad = m.hall ? hall : (m.room ? rooms[m.room[0]][m.room[1]] : null);
+    if (bad) {
+      bad.el.setAttribute('fill', ClassHub.color('bad'));
+      bad.el.setAttribute('stroke', ClassHub.color('bad'));
+      bad.el.setAttribute('stroke-width', 3);
+    }
+    showMsg(v.message);
+  }
+  input.disabled = false;
+  locked = false;
+});
+
+reset();
+})();
+</script>
+</body></html>

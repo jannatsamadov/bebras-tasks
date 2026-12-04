@@ -1,0 +1,50 @@
+{
+  "id": "2018-FR-14-sort-columns",
+  "year": "2018",
+  "kind": "page",
+  "title": "Sort Columns",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-14-sort-columns",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Clicking on a \"sort\" button changes the order of the columns so that on the row of the clicked button, the small spheres are placed to the left of the big spheres.",
+        "During this operation, each column is moved as little as possible.",
+        "Click on the buttons to place the columns in the correct order, as shown on the objective."
+      ],
+      "question": "Click the sort buttons to put the columns in the objective order.",
+      "explain": "Press sort on row a, then row e, then row c. Row c puts A, B and C to the left of D, giving A B C D.",
+      "grader": "2018-FR-14-sort-columns",
+      "step": 0
+    },
+    {
+      "body": [
+        "Clicking on a \"sort\" button changes the order of the columns so that on the row of the clicked button, the spheres are sorted from the smallest on the left, to the biggest on the right.",
+        "During this operation, each column is moved as little as possible.",
+        "Click on the buttons to place the columns in the correct order, as shown on the objective.",
+        "To obtain a full score, do this in 3 steps."
+      ],
+      "question": "Sort the columns to match the objective using only 3 sort buttons.",
+      "explain": "Press sort on row a, then row c, then row e. Row e makes the groups A B C, then D, then E F, and the first two sorts put each group in the right order.",
+      "grader": "2018-FR-14-sort-columns",
+      "step": 1
+    },
+    {
+      "body": [
+        "Clicking on a \"sort\" button changes the order of the columns so that on the row of the clicked button, the spheres are sorted by increasing order.",
+        "During this operation, each column is moved as little as possible.",
+        "Click on the buttons to place the columns in the correct order, as shown on the objective.",
+        "To obtain a full score, do this in 3 steps."
+      ],
+      "question": "Sort the columns to match the objective using only 3 sort buttons.",
+      "explain": "Press sort on row g, then row f, then row d. Row d makes the groups A B C, D E F and G H, and the first two sorts put each group in the right order.",
+      "grader": "2018-FR-14-sort-columns",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

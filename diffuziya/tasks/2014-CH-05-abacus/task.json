@@ -1,0 +1,45 @@
+{
+  "id": "2014-CH-05-abacus",
+  "year": "2014",
+  "kind": "page",
+  "title": "Abacus",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-CH-05-abacus",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Position the blue balls to get the value 54 029.",
+        "Click on the blue balls to understand what they represent."
+      ],
+      "question": "Move the blue balls so the abacus shows 54 029.",
+      "explain": "Each column is one digit, and the rightmost column counts units. For 54 029, the rightmost column has 9 balls up, the next has 2, the hundreds column has none, then 4 and 5.",
+      "grader": "2014-CH-05-abacus",
+      "step": 0
+    },
+    {
+      "body": [
+        "Position the blue balls to get the value 1 859 071.",
+        "Click on the blue balls to understand what they represent."
+      ],
+      "question": "Move the blue balls so the abacus shows 1 859 071.",
+      "explain": "A moved unit ball counts 1 and a moved five ball counts 5, so each column shows its digit. The thousands column holds 9 (one five ball and four unit balls), and the hundreds column holds 0 (no ball moved).",
+      "grader": "2014-CH-05-abacus",
+      "step": 1
+    },
+    {
+      "body": [
+        "Position the blue balls to get the value 185 907 134.",
+        "Click on the blue balls to understand what they represent."
+      ],
+      "question": "Move the blue balls so the abacus shows 185 907 134.",
+      "explain": "Each column counts in base 16, so one column can show up to 15: a five ball counts 5 and a unit ball counts 1. The leftmost column shows 11 (two five balls and one unit ball), and the rightmost shows 14 (two five balls and four unit balls).",
+      "grader": "2014-CH-05-abacus",
+      "step": 2
+    }
+  ],
+  "height": 400,
+  "original_license": "CC BY-NC-SA 3.0 + CC BY-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

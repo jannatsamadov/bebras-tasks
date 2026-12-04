@@ -1,0 +1,54 @@
+{
+  "id": "2013-FR-04",
+  "year": "2013",
+  "kind": "page",
+  "title": "Chocolate Boxes",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver wants to put some chocolates into these two boxes:",
+        "img:red_box.png",
+        "img:green_box.png",
+        "The diagram below shows the method he follows. He starts at the rectangle “Start” and follows the arrow to find the next instruction. When he comes to a question, he follows the arrow that matches the answer.",
+        "Beaver stops when he reaches the rectangle “End”. How many chocolates are in the round box at that point?"
+      ],
+      "question": "How many chocolates are in the round box at the end?",
+      "explain": "The square box goes from 40 to 30 and then to 20, in two moves of 10, and the round box gets 10 each time: 0 + 10 + 10 = 20. At 20, the square box does not have more than 20 chocolates, so Beaver stops.",
+      "grader": "2013-FR-04",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver wants to put some chocolates into these two boxes:",
+        "img:red_box.png",
+        "img:green_box.png",
+        "The diagram below shows the method he follows. He starts at the rectangle “Start” and follows the arrow to find the next instruction. When he comes to a question, he follows the arrow that matches the answer.",
+        "Beaver stops when he reaches the rectangle “End”. How many chocolates are in the round box at that point?"
+      ],
+      "question": "How many chocolates are in the round box at the end?",
+      "explain": "Each loop moves 1 chocolate from the square box (80) to the round box, until the square box has 5 left. That is 75 moves. The round box goes from 2 to 2 + 75 = 77.",
+      "grader": "2013-FR-04",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver wants to put some chocolates into these two boxes:",
+        "img:red_box.png",
+        "img:green_box.png",
+        "The diagram below shows the method he follows. He starts at the rectangle “Start” and follows the arrow to find the next instruction. When he comes to a question, he follows the arrow that matches the answer.",
+        "Beaver stops when he reaches the rectangle “End”. How many chocolates are in the round box at that point?"
+      ],
+      "question": "How many chocolates are in the round box at the end?",
+      "explain": "The square box goes 30, 27, 24, 21, 18, 15: five moves of 3, each adding 3 to the round box. The round box goes from 10 to 10 + 15 = 25. At 15, the square box does not have more than 17 chocolates, so Beaver stops.",
+      "grader": "2013-FR-04",
+      "step": 2
+    }
+  ],
+  "height": 600,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

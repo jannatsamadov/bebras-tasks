@@ -1,0 +1,36 @@
+{
+  "id": "2010-quatre-grenouilles",
+  "year": "2010",
+  "kind": "card",
+  "title": "Four Frogs",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-quatre-grenouilles",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has a magician robot. It moves along a straight line of squares and is controlled by symbols.",
+        "img:robot.jpg | The magician robot moves forward one square.",
+        "img:grenouille.jpg | The magician robot makes a frog appear in the square in front of it.",
+        "You can use numbers to make the magician robot carry out a command several times in a row.",
+        "img:4robots.jpg | The magician robot does this four times: move forward one square. So it moves forward 4 squares.",
+        "img:4grenouilles.jpg | The magician robot does this four times: make a frog appear in the square in front of it. Now there are four frogs in the square in front of it.",
+        "You can use parentheses to make the magician robot carry out several commands several times.",
+        "img:parenthese.jpg | The magician robot does this four times: move forward one square, then move forward one square. So it moves forward 4 times 2 squares (8 squares).",
+        "The magician robot is allowed to move onto a square that has one or more frogs in it."
+      ],
+      "question": "Which sequence of symbols makes the magician robot create 4 frogs in a row of 4 squares (one frog per square)?",
+      "explain": "Answer C is correct: the robot moves forward one square, then makes a frog appear in the square in front of it, and repeats this four times. This creates four frogs side by side, one in each square."
+    }
+  ],
+  "options": [
+    "img:reponseA.jpg",
+    "img:reponseB.jpg",
+    "img:reponseC.jpg",
+    "img:reponseD.jpg"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

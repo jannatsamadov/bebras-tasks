@@ -1,0 +1,57 @@
+{
+  "id": "2012-FR-04",
+  "year": "2012",
+  "kind": "card",
+  "title": "Anonymisation",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Medical records contain sensitive data that must never be made public. However, statistics about a group of patients can be very useful, for example to study how often diseases occur or how they spread. A hospital may therefore release \"anonymised\" information about its patients. For example, Table 1 below lists the hospital's patients who were born on 1 January.",
+        "Separately, it is fairly easy to get a list of the people living in a town, for example from the town hall. Table 2 below is the complete list of people born on 1 January who live in the town with postal code 18250.",
+        "Date of birth | Sex | Postal code | Disease",
+        "01/01/1974 | Male | 29400 | Diabetes",
+        "01/01/1976 | Male | 18250 | Kidney stones",
+        "01/01/1976 | Female | 29400 | Breast cancer",
+        "01/01/1976 | Female | 29400 | Hepatitis",
+        "01/01/1984 | Female | 18250 | Heart problem",
+        "01/01/1985 | Female | 16300 | Kidney stones",
+        "01/01/1987 | Female | 25340 | Skin cancer",
+        "01/01/1998 | Male | 18250 | Diabetes",
+        "01/01/1998 | Female | 18250 | Lung infection",
+        "Postal code | Date of birth | Sex | Name",
+        "18250 | 01/01/1958 | Female | Alice Chalin",
+        "18250 | 01/01/1976 | Male | Bob Smith",
+        "18250 | 01/01/1976 | Male | Greg Patters",
+        "18250 | 01/01/1984 | Female | Dominique Gray",
+        "18250 | 01/01/1984 | Female | Kathelin Pry",
+        "18250 | 01/01/1998 | Female | Melanie Barau",
+        "18250 | 01/01/1998 | Male | Romain Dortai",
+        "18250 | 01/01/1998 | Female | Isabelle Isy",
+        "18250 | 01/01/1999 | Male | Martin Klaus",
+        "Table 1. Hospital patients born on 1 January | Table 2. Residents of town 18250 born on 1 January",
+        "By combining the information in the two tables above, you can find a person who is definitely ill."
+      ],
+      "question": "What is the name of this person?",
+      "explain": "In Table 2, only one person could be the man born on 1 January 1998 with postal code 18250 who has diabetes in Table 1: Romain Dortai. Since he is the only possible match, he is definitely ill (with diabetes)."
+    }
+  ],
+  "options": [
+    "Alice Chalin",
+    "Bob Smith",
+    "Greg Patters",
+    "Dominique Gray",
+    "Kathelin Pry",
+    "Melanie Barau",
+    "Romain Dortai",
+    "Isabelle Isy",
+    "Martin Klaus",
+    "Mehdi Duroc"
+  ],
+  "answer": 6,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

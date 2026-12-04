@@ -1,0 +1,51 @@
+{
+  "id": "2018-FR-05-treasure",
+  "year": "2018",
+  "kind": "page",
+  "title": "Treasure Hunt",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-05-treasure",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Round rooms are connected with hallways that are sometimes blocked by walls.",
+        "For example, here is a hallway blocked by three walls:",
+        "Break the smallest possible number of walls to discover rooms and find the treasure.",
+        "To break all the walls of a hallway, click on the hallway."
+      ],
+      "question": "Click hallways to break walls and discover all rooms with the fewest wall breaks.",
+      "explain": "Breaking hallway (1,0) costs 1 wall and discovers column 1 for all rows, then (0,1) costs 2 walls and discovers column 2, then (0,2) costs 3 walls and discovers column 3 — total 6 walls, which is the minimum.",
+      "grader": "2018-FR-05-treasure",
+      "step": 0
+    },
+    {
+      "body": [
+        "Round rooms are connected with hallways that are sometimes blocked by walls.",
+        "For example, here is a hallway blocked by three walls:",
+        "Break the smallest possible number of walls to discover rooms and find the treasure.",
+        "To break all the walls of a hallway, click on the hallway."
+      ],
+      "question": "Click hallways to break walls and discover all rooms with the fewest wall breaks.",
+      "explain": "Starting from room (0,0), you break vertical (0,0) costing 2 walls to reach (1,0), then horizontal (1,0) costing 2 to reach (1,1), continuing greedily with the thinnest frontier wall until all 12 rooms are found — total 20 walls broken.",
+      "grader": "2018-FR-05-treasure",
+      "step": 1
+    },
+    {
+      "body": [
+        "Round rooms are connected with hallways that are sometimes blocked by walls.",
+        "Here is an example of a hallway blocked by a wall of thickness 12 units:",
+        "Break the smallest possible total wall thickness to discover rooms and find the treasure.",
+        "To break a wall, click on the hallway."
+      ],
+      "question": "Click hallways to break walls and discover all rooms with the lowest total wall thickness.",
+      "explain": "Starting from room (0,0), you break vertical (0,0) costing 8 meters to reach (1,0), then horizontal (1,0) costing 8 to reach (1,1), continuing to always pick the thinnest available wall on the frontier until all 16 rooms are discovered — total 120 meters broken.",
+      "grader": "2018-FR-05-treasure",
+      "step": 2
+    }
+  ],
+  "height": 500,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

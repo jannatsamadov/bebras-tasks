@@ -1,0 +1,35 @@
+{
+  "id": "2010-cuisson-au-four",
+  "year": "2010",
+  "kind": "card",
+  "title": "Cooking in the Oven",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-cuisson-au-four",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver's oven grill has three settings: “position 1”, “position 2” and “off”. The oven door is normally closed, but Beaver can open it at any time, for example to check the food.",
+        "The temperature changes depending on the grill setting and whether the door is open or closed:",
+        "- Door closed and grill on position 1: the temperature goes up by 10 °C every 5 seconds.",
+        "- Door closed and grill on position 2: the temperature goes up by 20 °C every 5 seconds.",
+        "- Door closed and grill off: the temperature goes down by 5 °C every 10 seconds until it reaches room temperature.",
+        "- Door open, grill on any position: the temperature goes down by 15 °C every 5 seconds until it reaches room temperature.",
+        "The diagram below shows the temperature in Beaver's oven over the last 2 minutes (120 seconds):",
+        "img:cuisson.png"
+      ],
+      "question": "What did NOT happen to Beaver's oven during the last 2 minutes?",
+      "explain": "The graph never shows a drop of 5 °C in 10 seconds, so the grill was never off with the door closed. The other three things each happened at least once during the 120 seconds."
+    }
+  ],
+  "options": [
+    "The grill changed from position 2 to position 1.",
+    "The grill was turned off and the door stayed closed.",
+    "The grill stayed on position 1 for more than 20 seconds.",
+    "The oven door was opened."
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "2011-LT-14",
+  "year": "2011",
+  "kind": "card",
+  "title": "Trip to Lithuania",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-LT-14",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver is going to visit his cousins in Lithuania, near the city of Alytus. Before he leaves, he wants to know how many people live in Alytus. He finds two documents:",
+        "- A map where 7 cities are connected in a line, starting with the city with the largest population and going down in order to the city with the smallest population.",
+        "- A chart showing the populations of these 7 cities.",
+        "img:2011-LT-mapLT_small.png",
+        "img:2011-LT-14_chart.png"
+      ],
+      "question": "Help Beaver find the population of Alytus.",
+      "explain": "Reading Alytus's value on the chart gives 63 651. This is the fourth option."
+    }
+  ],
+  "options": [
+    "44 910",
+    "109 034",
+    "336 817",
+    "63 651"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "2013-FR-05a",
+  "year": "2013",
+  "kind": "page",
+  "title": "Robot Painter",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-05a",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver bought a programmable robot to paint the floor of his house.",
+        "Here are some example programs and what they do:",
+        "1S: moves 1 cell south.",
+        "3E 1O: moves 3 cells east, then 1 cell west.",
+        "3S 2E 1N: moves 3 cells south, then 2 cells east, then 1 cell north.",
+        "4(3S 2E): repeats the following 4 times: moves 3 cells south, then 2 cells east.",
+        "Help Beaver write a program with fewer than 50 characters that paints the pattern on the left. The robot starts on the red cell."
+      ],
+      "question": "Write a program that paints the pattern on the left.",
+      "explain": "Each of the 7 repeats of 1S 1N 2E 1S moves the robot down 1 row and 2 cells to the right, so the 7 repeats paint the whole pattern and nothing else.",
+      "grader": "2013-FR-05a",
+      "step": 0
+    }
+  ],
+  "height": 300,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

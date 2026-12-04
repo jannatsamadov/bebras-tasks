@@ -1,0 +1,42 @@
+{
+  "id": "2017-FR-11-graph-isomorphism",
+  "year": "2017",
+  "kind": "page",
+  "title": "Constellation",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-11-graph-isomorphism",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Move the blue circles on the left to be exactly like the objective figure on the right."
+      ],
+      "question": "Place all blue circles on the dotted placeholders so the shapes match exactly.",
+      "explain": "The blue circle that hangs by a single line goes on the placeholder that also hangs by a single line in the red shape. Then its neighbor is placed next, and the rest follow until all five circles match.",
+      "grader": "2017-FR-11-graph-isomorphism",
+      "step": 0
+    },
+    {
+      "body": [
+        "Move the blue circles on the left to be exactly like the objective figure on the right."
+      ],
+      "question": "Place all nine blue circles on the dotted placeholders so the shapes match exactly.",
+      "explain": "In the red shape, one circle hangs by a single line and another has five lines. Find those matching blue circles and place them first. Then place their neighbors step by step until all nine circles match.",
+      "grader": "2017-FR-11-graph-isomorphism",
+      "step": 1
+    },
+    {
+      "body": [
+        "Move the blue circles on the left to be exactly like the objective figure on the right."
+      ],
+      "question": "Place all twelve blue circles on the dotted placeholders so the shapes match exactly.",
+      "explain": "Count the lines from each circle in the red shape: four circles have 4 lines and eight have 3 lines. The four circles with 4 lines form a chain. Place them first along that chain, then fit the circles with 3 lines around them.",
+      "grader": "2017-FR-11-graph-isomorphism",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "FR-2019-15-shape-compression",
+  "year": "2019",
+  "kind": "page",
+  "title": "Shape Compression",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-15-shape-compression",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has a machine that transforms a sequence of shapes according to some rules.",
+        "Find a sequence of shapes that give a result identical to the target.",
+        "Click on the shapes in the gray buttons to change them. For example, click on."
+      ],
+      "question": "Change the shapes in your sequence so the result matches the target.",
+      "explain": "The sequence triangle, star, triangle, star, star, triangle, triangle produces: circle-rectangle, circle, circle-rectangle, circle, circle, circle-rectangle, circle-rectangle, which matches the target of 11 shapes exactly.",
+      "grader": "FR-2019-15-shape-compression",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver has a machine that transforms a sequence of shapes according to some rules.",
+        "Find rules and a sequence of shapes that give a result identical to the target.",
+        "Click on the buttons to add or remove shapes.",
+        "Click on the shapes in the gray buttons to change them. For example, click on."
+      ],
+      "question": "Set the rules and the sequence so the result matches the target.",
+      "explain": "With star becoming rectangle-circle, triangle becoming circle-rectangle-circle, and pentagon becoming circle-circle, the sequence star, star, pentagon, star, triangle gives exactly the 11 shapes of the target.",
+      "grader": "FR-2019-15-shape-compression",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver has a machine that transforms a sequence of shapes according to some rules.",
+        "Find rules and a sequence of shapes that give a result identical to the target.",
+        "Click on the buttons to add or remove shapes.",
+        "Click on the shapes in the gray buttons to change them. For example, click on.",
+        "To get all the points, your sequence should only contain 6 shapes."
+      ],
+      "question": "Set the rules and a sequence of exactly 6 shapes so the result matches the target.",
+      "explain": "With star becoming rectangle-circle, triangle becoming circle-rectangle-rectangle, and pentagon becoming rectangle-circle-rectangle, the 6-shape sequence star, triangle, pentagon, pentagon, triangle, star produces exactly the 16 shapes of the target.",
+      "grader": "FR-2019-15-shape-compression",
+      "step": 2
+    }
+  ],
+  "height": 620,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

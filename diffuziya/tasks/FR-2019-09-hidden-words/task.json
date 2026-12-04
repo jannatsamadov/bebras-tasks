@@ -1,0 +1,57 @@
+{
+  "id": "FR-2019-09-hidden-words",
+  "year": "2019",
+  "kind": "page",
+  "title": "Passwords",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-09-hidden-words",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Drag cards from the grid into the answer area, to form a password made of 5 symbols.",
+        "The first card is the card from cell A1.",
+        "Each card indicates which cell contains the next card.",
+        "img:example.png",
+        "For example, after this card, you need to put the card located in column C, row 2."
+      ],
+      "question": "Form one password of 5 symbols, starting with the card from cell A1.",
+      "explain": "P in A1 says C2, so the next card is %. Then % says B3, ~ says C1, and - says E3, where the . has no pointer, so the password is P%~-.",
+      "grader": "FR-2019-09-hidden-words",
+      "step": 0
+    },
+    {
+      "body": [
+        "Drag cards from the grid into the answer area, to form a password made of 5 symbols.",
+        "We don't tell you where the first card is from.",
+        "Each card indicates which cell contains the next card.",
+        "The last card is from cell F3.",
+        "img:example.png",
+        "For example, after this card, you need to put the card located in column C, row 2."
+      ],
+      "question": "Form one password of 5 symbols.",
+      "explain": "The card + in C3 says D2, where X says B2, then the ! there says E1, and that ! says F3, where the last card . sits, so the password is +X!!.",
+      "grader": "FR-2019-09-hidden-words",
+      "step": 1
+    },
+    {
+      "body": [
+        "Drag cards from the grid into the answer area, to form three passwords made of 5 symbols each.",
+        "For each password:",
+        "We don't tell you where the first card is from.",
+        "Each card indicates which cell contains the next card.",
+        "The last card is from cell C6.",
+        "img:example.png",
+        "For example, after this card, you need to put the card located in column C, row 2."
+      ],
+      "question": "Form three passwords of 5 symbols each.",
+      "explain": "The three passwords start at A4, B6 and A6, so each one has its own first card. For example, ^ in A4 says C5, then $ says B3, \\ says A2, and < says C6, where the last card . sits: ^$\\<.",
+      "grader": "FR-2019-09-hidden-words",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

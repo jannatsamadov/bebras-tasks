@@ -1,0 +1,185 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-TW-05-summed-area (Te-Chin Chu, dieter@csie.ntnu.edu.tw, Taiwan ; Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-TW-05-summed-area -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <div class="ch-card" style="padding:8px;text-align:center">
+    <div style="font-weight:bold;margin-bottom:4px;font-size:13px;color:var(--ch-text)">Example</div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+      <div style="flex:0 1 150px;min-width:0"><svg id="ex-table"></svg></div>
+      <div style="flex:0 1 150px;min-width:0"><svg id="ex-map"></svg></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px">
+    <div style="flex:0 1 240px;min-width:0"><svg id="table-svg"></svg></div>
+    <div style="flex:0 1 240px;min-width:0"><svg id="map-svg"></svg></div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const SIZE=6, PAPER=180, CELL=30;
+const BEAVERS=[[1,1],[3,2],[3,4],[4,0],[5,3]];
+const EXAMPLE=[[0,3],[1,1],[2,4],[5,4],[4,2]];
+const tableSvg=document.getElementById('table-svg');
+const mapSvg=document.getElementById('map-svg');
+const exTable=document.getElementById('ex-table');
+const exMap=document.getElementById('ex-map');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+let grid=emptyGrid();
+let flags={};
+let locked=false;
+
+function emptyGrid(){return Array.from({length:SIZE},()=>Array(SIZE).fill(false));}
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function keyOf(x,y){return x+','+y;}
+function cellsOf(g){
+  const out=[];
+  for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++)if(g[x][y])out.push([x,y]);
+  return out;
+}
+function prefixSums(items){
+  const m=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+  for(const [x,y] of items)m[x][y]=1;
+  const S=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+  for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++){
+    S[x][y]=m[x][y]+(x>0?S[x-1][y]:0)+(y>0?S[x][y-1]:0)-(x>0&&y>0?S[x-1][y-1]:0);
+  }
+  return S;
+}
+function setup(svg,maxW){
+  svg.setAttribute('viewBox','0 0 '+PAPER+' '+PAPER);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=maxW+'px';
+  svg.innerHTML='';
+}
+function drawTable(svg,S,maxW){
+  setup(svg,maxW);
+  for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++){
+    const r=ns('rect');
+    r.setAttribute('x',x*CELL);r.setAttribute('y',y*CELL);r.setAttribute('width',CELL);r.setAttribute('height',CELL);
+    r.setAttribute('fill','none');r.setAttribute('stroke',ClassHub.color('text'));r.setAttribute('stroke-width',2);
+    svg.appendChild(r);
+    const t=ns('text');
+    t.setAttribute('x',x*CELL+CELL/2);t.setAttribute('y',y*CELL+CELL/2);
+    t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');
+    t.setAttribute('font-size',16);t.setAttribute('fill',ClassHub.color('text'));
+    t.textContent=S[x][y];
+    svg.appendChild(t);
+  }
+}
+function drawMap(svg,maxW,cells,fl,interactive){
+  setup(svg,maxW);
+  const bg=ns('image');
+  bg.setAttribute('href','bg_map_claire.png');
+  bg.setAttribute('x',0);bg.setAttribute('y',0);bg.setAttribute('width',PAPER);bg.setAttribute('height',PAPER);
+  bg.setAttribute('opacity',0.5);
+  svg.appendChild(bg);
+  for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++){
+    const r=ns('rect');
+    r.setAttribute('x',x*CELL);r.setAttribute('y',y*CELL);r.setAttribute('width',CELL);r.setAttribute('height',CELL);
+    r.setAttribute('fill','none');r.setAttribute('stroke',ClassHub.color('text'));r.setAttribute('stroke-width',2);
+    r.style.pointerEvents='none';
+    svg.appendChild(r);
+  }
+  for(const [x,y] of cells){
+    const img=ns('image');
+    img.setAttribute('href','castor_tete_original.png');
+    img.setAttribute('x',x*CELL+2);img.setAttribute('y',y*CELL+2);
+    img.setAttribute('width',26);img.setAttribute('height',26);
+    img.style.pointerEvents='none';
+    svg.appendChild(img);
+  }
+  for(const k of Object.keys(fl)){
+    const [x,y]=k.split(',').map(Number);
+    const hl=ns('rect');
+    hl.setAttribute('x',x*CELL+2);hl.setAttribute('y',y*CELL+2);
+    hl.setAttribute('width',CELL-4);hl.setAttribute('height',CELL-4);
+    hl.setAttribute('fill','none');hl.setAttribute('stroke',ClassHub.color(fl[k]==='bad'?'bad':'good'));
+    hl.setAttribute('stroke-width',4);hl.setAttribute('data-hl',k);
+    hl.style.pointerEvents='none';
+    svg.appendChild(hl);
+  }
+  if(interactive){
+    for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++){
+      const hit=ns('rect');
+      hit.setAttribute('x',x*CELL);hit.setAttribute('y',y*CELL);hit.setAttribute('width',CELL);hit.setAttribute('height',CELL);
+      hit.setAttribute('fill','transparent');
+      hit.style.cursor='pointer';
+      hit.addEventListener('click',()=>toggle(x,y));
+      svg.appendChild(hit);
+    }
+  }
+}
+function render(){
+  drawMap(mapSvg,240,cellsOf(grid),flags,!locked);
+  ClassHub.canCheck(cellsOf(grid).length>0);
+}
+function clearMsg(){msgEl.textContent='';}
+function showMsg(m){msgEl.textContent=m;}
+function toggle(x,y){
+  if(locked)return;
+  clearMsg();
+  flags={};
+  grid[x][y]=!grid[x][y];
+  ClassHub.sound(grid[x][y]?'place':'tap');
+  render();
+}
+
+drawTable(tableSvg,prefixSums(BEAVERS),240);
+drawTable(exTable,prefixSums(EXAMPLE),150);
+drawMap(exMap,150,EXAMPLE,{},false);
+
+ClassHub.answer(()=>cellsOf(grid));
+ClassHub.restore(function(ans){
+  grid=emptyGrid();
+  if(Array.isArray(ans)){
+    for(const c of ans){
+      if(Array.isArray(c)&&Number.isInteger(c[0])&&Number.isInteger(c[1])&&c[0]>=0&&c[0]<SIZE&&c[1]>=0&&c[1]<SIZE)grid[c[0]][c[1]]=true;
+    }
+  }
+  flags={};
+  clearMsg();
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  clearMsg();
+  flags={};
+  const answer=cellsOf(grid);
+  const wrong=new Set(v.marks&&v.marks.cells?v.marks.cells.map(c=>keyOf(c[0],c[1])):[]);
+  const delay=answer.length?Math.min(400,3000/answer.length):0;
+  const shown=[];
+  drawMap(mapSvg,240,[],{},false);
+  for(const [x,y] of answer){
+    const k=keyOf(x,y);
+    shown.push([x,y]);
+    if(v.right)flags[k]='good';
+    else if(v.marks&&v.marks.cells)flags[k]=wrong.has(k)?'bad':'good';
+    drawMap(mapSvg,240,shown,flags,false);
+    if(flags[k]==='bad'){
+      ClassHub.sound('tap');
+      const hl=mapSvg.querySelector('rect[data-hl="'+k+'"]');
+      if(hl){hl.setAttribute('fill',ClassHub.color('bad'));await ClassHub.wait(delay/2);hl.setAttribute('fill','none');}
+      await ClassHub.wait(delay/2);
+    }else{
+      await ClassHub.wait(delay);
+    }
+  }
+  if(v.right){
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+  }else if(v.message){
+    showMsg(v.message);
+  }
+  locked=false;
+  render();
+});
+render();
+})();
+</script>
+</body></html>

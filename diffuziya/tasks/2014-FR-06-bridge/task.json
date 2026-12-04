@@ -1,0 +1,45 @@
+{
+  "id": "2014-FR-06-bridge",
+  "year": "2014",
+  "kind": "page",
+  "title": "Cross the Bridge",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-06-bridge",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A Beaver wants to pass a series of balls on a bridge. The bridge can supports only 6 kg.",
+        "The weight of each ball is written on it in kg. Try to change the balls order to cross the bridge without any damage."
+      ],
+      "question": "Drag the balls to change their order so they all cross the bridge.",
+      "explain": "The 5 kg ball goes at the start, next to the 1 kg ball: 5 + 1 = 6 kg, the most the bridge takes. Then 1 + 4 = 5 kg and 4 + 2 = 6 kg, so every pair is within the limit.",
+      "grader": "2014-FR-06-bridge",
+      "step": 0
+    },
+    {
+      "body": [
+        "A Beaver wants to pass a series of balls on a bridge. The bridge can supports only 10 kg.",
+        "The weight of each ball is written on it in kg. Try to change the balls order to cross the bridge without any damage."
+      ],
+      "question": "Drag the balls to change their order so they all cross the bridge.",
+      "explain": "The 9 kg ball goes at the end, next to the 1 kg ball: 1 + 9 = 10 kg, the most the bridge takes. Every other pair is also 10 kg or less, such as 3 + 7 = 10 and 7 + 2 = 9.",
+      "grader": "2014-FR-06-bridge",
+      "step": 1
+    },
+    {
+      "body": [
+        "A Beaver wants to pass a series of balls on a bridge. The bridge can supports only 14 kg.",
+        "The weight of each ball is written on it in kg. Try to change the balls order to cross the bridge without any damage."
+      ],
+      "question": "Drag the balls to change their order so they all cross the bridge.",
+      "explain": "The 13 kg ball goes at the end, next to the 1 kg ball: 1 + 13 = 14 kg, the most the bridge takes. Heavy and light balls alternate, such as 11 + 3 = 14 and 12 + 2 = 14.",
+      "grader": "2014-FR-06-bridge",
+      "step": 2
+    }
+  ],
+  "height": 230,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

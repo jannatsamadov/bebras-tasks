@@ -1,0 +1,45 @@
+{
+  "id": "2014-FR-08-maze",
+  "year": "2014",
+  "kind": "page",
+  "title": "The Two Marbles",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-08-maze",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Write a program to get the two marbles out of the maze. Each command leads the balls in a certain direction.",
+        "Begin by following the example to understand how it's works. Then drag the commands to modify the program."
+      ],
+      "question": "Write a program that gets both marbles out of the maze.",
+      "explain": "The red marble goes up, right, down and right, and leaves the maze at the bottom-right exit at the 4th command. The blue marble goes down, right, down, left, down and right, and leaves by the same exit at the 8th command.",
+      "grader": "2014-FR-08-maze",
+      "step": 0
+    },
+    {
+      "body": [
+        "Write a program to get the two marbles out of the maze. Each command leads the balls in a certain direction.",
+        "Begin by following the example to understand how it's works. Then drag the commands to modify the program."
+      ],
+      "question": "Write a program that gets both marbles out of the maze.",
+      "explain": "The red marble goes up, right, up and right to the top-right corner, then down to row 4, while the blue marble goes down and right and waits behind it. Red then goes left, down and right out at the 10th command, and blue follows with left, down, right, down and right.",
+      "grader": "2014-FR-08-maze",
+      "step": 1
+    },
+    {
+      "body": [
+        "Write a program to get the two marbles out of the maze. Each command leads the balls in a certain direction.",
+        "Begin by following the example to understand how it's works. Then drag the commands to modify the program."
+      ],
+      "question": "Write a program that gets both marbles out of the maze.",
+      "explain": "The red marble goes right, up, left, down, right, down and right, and leaves the maze at the bottom-right exit at the 7th command. The blue marble goes down, right and down beside it, then up, left, down, right, down and right, and leaves by the same exit at the 13th command.",
+      "grader": "2014-FR-08-maze",
+      "step": 2
+    }
+  ],
+  "height": 600,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

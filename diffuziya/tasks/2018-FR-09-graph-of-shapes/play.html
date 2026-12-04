@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2018/2018-FR-09-graph-of-shapes (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-09-graph-of-shapes -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="graph-svg"></svg>
+  <svg id="bar-svg"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const LEVELS=[
+  {w:600,h:185,pos:{start:[64,160],v_2:[192,160],v_4:[384,32],v_5:[448,160],finish:[576,160],v_0:[320,160],v_1:[256,32]},
+   edges:[['start','v_2'],['v_1','v_4'],['v_2','v_1'],['v_4','v_5'],['v_5','finish'],['v_2','v_0'],['v_0','v_5']],
+   shapes:[1,0,2,1,0]},
+  {w:550,h:330,pos:{start:[32,160],v_1:[224,160],finish:[416,160],v_0:[128,32],v_3:[352,256],v_4:[224,320],v_6:[96,256],v_8:[320,32]},
+   edges:[['start','v_1'],['v_1','v_0'],['v_0','v_8'],['v_8','v_1'],['v_1','v_3'],['v_3','v_4'],['v_4','v_6'],['v_6','v_1'],['v_1','finish']],
+   shapes:[0,2,1,2,1,2,1,2,2,1,2,0]},
+  {w:600,h:310,pos:{start:[32,160],v_1:[192,160],v_2:[32,32],v_3:[192,32],v_4:[192,288],v_5:[352,288],finish:[512,160],v_0:[352,160],v_8:[352,32],v_9:[512,32]},
+   edges:[['start','v_1'],['v_0','finish'],['v_1','v_0'],['v_0','v_5'],['v_5','v_4'],['v_4','v_1'],['v_1','v_3'],['v_3','v_2'],['v_2','v_1'],['v_0','v_9'],['v_9','v_8'],['v_8','v_0']],
+   shapes:[0,1,2,2,1,1,2,2,1,1,0,0,2,0,0,2,1]}
+];
+const L=LEVELS[Math.min(ClassHub.step,LEVELS.length-1)];
+const N=L.shapes.length;
+const SW=43;
+const graphSvg=document.getElementById('graph-svg');
+const barSvg=document.getElementById('bar-svg');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+const col=function(name){return ClassHub.color(name);};
+let ans=L.edges.map(function(){return -1;});
+let locked=false;
+let refs={};
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function setup(svg,w,h){
+  svg.innerHTML='';
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=w+'px';
+}
+function drawShape(k,x,y,parent){
+  if(k===0)return el('circle',{cx:x,cy:y,r:16.5,fill:col('text')},parent);
+  if(k===1){
+    const pts=[[0,-1],[0.27,-0.3],[1,-0.3],[0.4,0.2],[0.6,0.8],[0,0.4],[-0.6,0.8],[-0.4,0.2],[-1,-0.3],[-0.27,-0.3]]
+      .map(function(p){return (x+p[0]*18.5)+' '+(y+p[1]*18.5);});
+    return el('path',{d:'M'+pts.join(' L')+' Z',fill:col('primary')},parent);
+  }
+  return el('path',{d:'M'+(x-16.5)+' '+(y+16.5)+' L'+(x+16.5)+' '+(y+16.5)+' L'+x+' '+(y-16.5)+' Z',fill:col('warn')},parent);
+}
+function render(){
+  msgEl.textContent='';
+  ClassHub.canCheck(ans.some(function(x){return x>=0;}));
+  setup(graphSvg,L.w,L.h);
+  refs={lines:[],arrows:[],buttons:[],halos:{},circles:{},cursor:null,beaver:null};
+  L.edges.forEach(function(ed,i){
+    const p=L.pos[ed[0]],q=L.pos[ed[1]];
+    refs.lines[i]=el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:col('muted'),'stroke-width':5,'stroke-linecap':'round'},graphSvg);
+    const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+    const off=ed[1]==='finish'?20:9;
+    const tx=q[0]-ux*off,ty=q[1]-uy*off,bx=tx-ux*13,by=ty-uy*13;
+    refs.arrows[i]=el('polygon',{points:tx+','+ty+' '+(bx-uy*6.5)+','+(by+ux*6.5)+' '+(bx+uy*6.5)+','+(by-ux*6.5),fill:col('muted')},graphSvg);
+  });
+  Object.keys(L.pos).forEach(function(v){
+    const p=L.pos[v];
+    const big=v==='start'||v==='finish';
+    refs.halos[v]=el('circle',{cx:p[0],cy:p[1],r:big?22:12,fill:'none',stroke:'none','stroke-width':4},graphSvg);
+    refs.circles[v]=el('circle',{cx:p[0],cy:p[1],r:6,fill:col('text')},graphSvg);
+  });
+  L.edges.forEach(function(ed,i){
+    const p=L.pos[ed[0]],q=L.pos[ed[1]];
+    const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+    const g=el('g',{style:'cursor:pointer'},graphSvg);
+    el('rect',{x:mx-32,y:my-32,width:64,height:64,fill:'transparent'},g);
+    refs.buttons[i]=el('rect',{x:mx-20,y:my-20,width:40,height:40,rx:5,fill:col('soft'),stroke:col('muted'),'stroke-width':1.5},g);
+    if(ans[i]>=0)drawShape(ans[i],mx,my,g);
+    g.addEventListener('click',function(){pick(i);});
+  });
+  const fx=L.pos.finish,sx=L.pos.start;
+  el('image',{href:'house.png',x:fx[0]-17.5,y:fx[1]-17.5,width:35,height:35,style:'pointer-events:none'},graphSvg);
+  refs.beaver=el('g',{style:'transition:transform 0.3s linear;pointer-events:none;transform:translate('+sx[0]+'px,'+sx[1]+'px)'},graphSvg);
+  el('image',{href:'castor.png',x:-19,y:-19,width:38,height:38},refs.beaver);
+
+  setup(barSvg,SW*N+50,112);
+  el('text',{x:0,y:16,'font-size':16,fill:col('text')},barSvg).textContent='Instructions :';
+  el('rect',{x:21.5,y:53,width:SW*N+6,height:43,fill:col('surface'),stroke:col('text'),'stroke-width':1.5},barSvg);
+  L.shapes.forEach(function(k,i){drawShape(k,46+SW*i,74.5,barSvg);});
+  refs.cursor=el('g',{style:'transition:transform 0.3s linear,opacity 0.3s;transform:translate(0px,0px)'},barSvg);
+  el('polygon',{points:'40,40 52,40 46,50',fill:col('text')},refs.cursor);
+  el('polygon',{points:'40,108 52,108 46,98',fill:col('text')},refs.cursor);
+}
+function pick(i){
+  if(locked)return;
+  ans[i]=ans[i]>=2?-1:ans[i]+1;
+  ClassHub.sound('tap');
+  render();
+}
+function walkOf(a){
+  const path=[];
+  let v='start',i=0;
+  while(v!=='finish'&&i<N){
+    const cand=[];
+    L.edges.forEach(function(ed,e){if(ed[0]===v&&a[e]===L.shapes[i])cand.push(e);});
+    if(cand.length!==1)break;
+    v=L.edges[cand[0]][1];
+    path.push({edge:cand[0],to:v});
+    i++;
+  }
+  return path;
+}
+function paint(i,c,w){
+  refs.lines[i].setAttribute('stroke',c);
+  refs.lines[i].setAttribute('stroke-width',w);
+  refs.arrows[i].setAttribute('fill',c);
+}
+function mark(i,c){
+  refs.buttons[i].setAttribute('stroke',c);
+  refs.buttons[i].setAttribute('stroke-width',3);
+}
+function moveBeaver(v){
+  refs.beaver.style.transform='translate('+L.pos[v][0]+'px,'+L.pos[v][1]+'px)';
+}
+function moveCursor(i){
+  refs.cursor.style.transform='translate('+(SW*i)+'px,0px)';
+  refs.cursor.style.opacity=i<N?'1':'0';
+}
+async function blink(h){
+  for(let t=0;t<2;t++){
+    h.setAttribute('stroke',col('bad'));
+    await ClassHub.wait(150);
+    h.setAttribute('stroke','none');
+    await ClassHub.wait(150);
+  }
+  h.setAttribute('stroke',col('bad'));
+}
+
+ClassHub.answer(function(){return ans.slice();});
+ClassHub.restore(function(a){
+  ans=L.edges.map(function(_,i){
+    const x=Array.isArray(a)?a[i]:undefined;
+    return x===-1||x===0||x===1||x===2?x:-1;
+  });
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  render();
+  const path=walkOf(ans);
+  const ms=Math.min(400,Math.round(4500/N));
+  for(let k=0;k<path.length;k++){
+    paint(path[k].edge,col('primary'),7);
+    moveBeaver(path[k].to);
+    moveCursor(k+1);
+    ClassHub.sound('tap');
+    await ClassHub.wait(ms);
+  }
+  const m=v.marks||{};
+  if(v.right){
+    for(let i=0;i<L.edges.length;i++){
+      paint(i,col('good'),7);
+      mark(i,col('good'));
+    }
+    Object.keys(refs.circles).forEach(function(k){refs.circles[k].setAttribute('fill',col('good'));});
+    ClassHub.sound('place');
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+  }else{
+    const edges=m.edges||[];
+    edges.forEach(function(i){
+      paint(i,col('bad'),7);
+      mark(i,col('bad'));
+    });
+    if(edges.length){
+      ClassHub.sound('tap');
+      await ClassHub.wait(350);
+    }
+    if(m.vertex&&refs.halos[m.vertex])await blink(refs.halos[m.vertex]);
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+render();
+})();
+</script>
+</body></html>

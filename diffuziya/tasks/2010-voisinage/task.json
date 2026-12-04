@@ -1,0 +1,31 @@
+{
+  "id": "2010-voisinage",
+  "year": "2010",
+  "kind": "card",
+  "title": "Neighbouring regions",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-voisinage",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Neighbouring regions on a map can be shown as a graph. In this kind of graph, each vertex (circle) stands for a region.",
+        "A line between two vertices means that the two regions are neighbours.",
+        "This graph shows which of seven regions on a map are neighbours.",
+        "img:enonce.jpg"
+      ],
+      "question": "Which one of these maps matches the graph?",
+      "explain": "Map B is the only one that matches the graph. Map A has a region with just one neighbour, but the graph has none like that. Map C has only six regions instead of seven. Map D has no region with four neighbours, but two circles in the graph have four each."
+    }
+  ],
+  "options": [
+    "img:reponseA.jpg",
+    "img:reponseB.jpg",
+    "img:reponseC.jpg",
+    "img:reponseD.jpg"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

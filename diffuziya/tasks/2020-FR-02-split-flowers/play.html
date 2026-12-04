@@ -1,0 +1,237 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2020/2020-FR-02-split-flowers (Arthur Charguéraud, Mathias Hiron, Marielle Léonard), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-02-split-flowers -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="main-svg" style="display:block;width:100%;max-width:770px;touch-action:none"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const VERSIONS = [
+  { lines: 1, mushrooms: [[81,73,0],[160,120,0],[250,60,0],[330,160,0],[400,65,0],[480,120,0],[550,203,0],[600,73,0],[690,150,0],[192,218,0],[407,250,0],[640,357,0],[101,300,1],[261,330,1],[88,496,1],[187,421,1],[285,526,1],[423,492,1],[349,403,1],[477,407,1],[566,515,1],[688,512,1],[80,410,1]] },
+  { lines: 2, mushrooms: [[111,73,0],[160,120,0],[250,60,0],[250,215,0],[400,65,0],[480,120,0],[550,183,0],[600,73,0],[690,150,0],[407,250,0],[285,526,0],[350,422,0],[678,525,0],[477,407,0],[566,515,0],[82,190,1],[640,357,1],[191,300,1],[281,330,1],[72,496,1],[80,371,1],[688,252,1],[180,410,1]] },
+  { lines: 3, mushrooms: [[81,73,0],[160,120,0],[250,60,0],[330,160,0],[400,65,0],[480,120,0],[530,203,0],[600,73,0],[690,170,2],[192,218,0],[425,315,2],[640,357,1],[101,300,1],[261,330,1],[88,496,1],[187,421,1],[285,526,1],[423,492,2],[349,403,1],[477,407,1],[566,515,1],[688,512,1],[80,410,1]] }
+];
+const X0 = 66, X1 = 704, Y0 = 66, Y1 = 524;
+const FX = 20, FY = 20, FW = 730, FH = 550;
+const PW = 770, PH = 590;
+const data = VERSIONS[Math.min(ClassHub.step, VERSIONS.length - 1)];
+const svg = document.getElementById('main-svg');
+const msgEl = document.getElementById('msg');
+const NS = 'http://www.w3.org/2000/svg';
+let lines = [];
+let marksShown = null;
+let locked = false;
+let drag = null;
+
+function ns(tag) { return document.createElementNS(NS, tag); }
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+function defaultLines() {
+  const out = [];
+  for (let i = 0; i < data.lines; i++) {
+    const y = 46 * (i + 1) + 20;
+    out.push([{ x: X0, y: y }, { x: X1, y: y }]);
+  }
+  return out;
+}
+
+function fromAnswer(ans) {
+  const ok = Array.isArray(ans) && ans.length === data.lines && ans.every(function (L) {
+    return Array.isArray(L) && L.length === 2 && L.every(function (p) {
+      return Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+    });
+  });
+  return ok ? ans.map(function (L) { return L.map(function (p) { return { x: p[0], y: p[1] }; }); }) : defaultLines();
+}
+
+function linePath(L) {
+  const x1 = L[0].x, y1 = L[0].y, x2 = L[1].x, y2 = L[1].y;
+  if (x1 === x2) return 'M' + x1 + ' ' + FY + 'V' + (FY + FH);
+  if (y1 === y2) return 'M' + FX + ' ' + y1 + 'H' + (FX + FW);
+  const a = (y2 - y1) / (x2 - x1);
+  const b = y1 - a * x1;
+  const pts = [];
+  for (let k = 0; k < 2; k++) {
+    let x = k === 0 ? FX : FX + FW;
+    let y = a * x + b;
+    if (y < FY) { y = FY; x = (y - b) / a; }
+    else if (y > FY + FH) { y = FY + FH; x = (y - b) / a; }
+    pts.push({ x: x, y: y });
+  }
+  return 'M' + pts[0].x + ' ' + pts[0].y + 'L' + pts[1].x + ' ' + pts[1].y;
+}
+
+function mushroom(x, y, type) {
+  const g = ns('g');
+  const stem = ns('rect');
+  stem.setAttribute('x', x - 4); stem.setAttribute('y', y);
+  stem.setAttribute('width', 8); stem.setAttribute('height', 12); stem.setAttribute('rx', 2);
+  stem.setAttribute('fill', ClassHub.color('surface')); stem.setAttribute('stroke', ClassHub.color('text')); stem.setAttribute('stroke-width', 1.5);
+  const cap = ns('path');
+  const d = type === 0 ? 'M' + (x - 12) + ' ' + y + ' A12 11 0 0 1 ' + (x + 12) + ' ' + y + ' Z'
+    : type === 1 ? 'M' + (x - 15) + ' ' + y + ' A15 6 0 0 1 ' + (x + 15) + ' ' + y + ' Z'
+    : 'M' + (x - 13) + ' ' + y + ' L' + x + ' ' + (y - 14) + ' L' + (x + 13) + ' ' + y + ' Z';
+  cap.setAttribute('d', d);
+  cap.setAttribute('fill', ClassHub.color(['primary', 'warn', 'muted'][type]));
+  cap.setAttribute('stroke', ClassHub.color('text')); cap.setAttribute('stroke-width', 1.5);
+  g.appendChild(stem);
+  g.appendChild(cap);
+  return g;
+}
+
+function render() {
+  svg.setAttribute('viewBox', '0 0 ' + PW + ' ' + PH);
+  svg.innerHTML = '';
+  const field = ns('rect');
+  field.setAttribute('x', FX); field.setAttribute('y', FY); field.setAttribute('width', FW); field.setAttribute('height', FH);
+  field.setAttribute('rx', 8); field.setAttribute('fill', ClassHub.color('soft'));
+  field.setAttribute('stroke', ClassHub.color('line')); field.setAttribute('stroke-width', 2);
+  svg.appendChild(field);
+  data.mushrooms.forEach(function (m) { svg.appendChild(mushroom(m[0], m[1], m[2])); });
+  lines.forEach(function (L) {
+    const p = ns('path');
+    p.setAttribute('d', linePath(L));
+    p.setAttribute('class', 'ln');
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', ClassHub.color('text')); p.setAttribute('stroke-width', 3);
+    p.setAttribute('stroke-dasharray', '8 6'); p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('opacity', 0.7);
+    svg.appendChild(p);
+  });
+  if (marksShown) {
+    marksShown.forEach(function (k) {
+      const m = data.mushrooms[k];
+      if (!m) return;
+      const c = ns('circle');
+      c.setAttribute('class', 'mk');
+      c.setAttribute('cx', m[0]); c.setAttribute('cy', m[1]); c.setAttribute('r', 30);
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', ClassHub.color('bad')); c.setAttribute('stroke-width', 4);
+      svg.appendChild(c);
+    });
+  }
+  lines.forEach(function (L, i) {
+    L.forEach(function (p, h) {
+      const hit = ns('circle');
+      hit.setAttribute('cx', p.x); hit.setAttribute('cy', p.y); hit.setAttribute('r', 36);
+      hit.setAttribute('fill', 'transparent');
+      hit.style.cursor = 'grab';
+      hit.dataset.line = i; hit.dataset.h = h;
+      svg.appendChild(hit);
+      const c = ns('circle');
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 18);
+      c.setAttribute('fill', ClassHub.color('warn')); c.setAttribute('stroke', ClassHub.color('text')); c.setAttribute('stroke-width', 2);
+      c.style.pointerEvents = 'none';
+      svg.appendChild(c);
+    });
+  });
+}
+
+function pt(e) {
+  const p = svg.createSVGPoint();
+  p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function putAside(li, h) {
+  const p1 = lines[li][h], p2 = lines[li][1 - h];
+  const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+  let nx = x1, ny = y1;
+  if (x1 === x2) {
+    ny = y2 === Y0 ? Y1 : Y0;
+  } else if (y1 === y2) {
+    nx = x2 === X0 ? X1 : X0;
+  } else {
+    const a = (y2 - y1) / (x2 - x1);
+    const b = y1 - a * x1;
+    for (let k = 0; k < 4; k++) {
+      let cx, cy;
+      if (k < 2) { cx = k === 0 ? X0 : X1; cy = a * cx + b; }
+      else { cy = k === 2 ? Y0 : Y1; cx = (cy - b) / a; }
+      if (cx >= X0 && cx <= X1 && cy >= Y0 && cy <= Y1 && cx !== x2 && cy !== y2) { nx = cx; ny = cy; }
+    }
+  }
+  p1.x = nx; p1.y = ny;
+}
+
+svg.addEventListener('pointerdown', function (e) {
+  if (locked || e.target.dataset.h === undefined) return;
+  e.preventDefault();
+  const li = +e.target.dataset.line, hi = +e.target.dataset.h;
+  const p = pt(e);
+  const start = lines[li][hi];
+  drag = { line: li, h: hi, sx: start.x, sy: start.y, px: p.x, py: p.y };
+  marksShown = null;
+  msgEl.textContent = '';
+  svg.setPointerCapture(e.pointerId);
+  ClassHub.sound('pick');
+});
+svg.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  const p = pt(e);
+  const pos = lines[drag.line][drag.h];
+  pos.x = clamp(drag.sx + p.x - drag.px, X0, X1);
+  pos.y = clamp(drag.sy + p.y - drag.py, Y0, Y1);
+  render();
+});
+function release() {
+  if (!drag) return;
+  putAside(drag.line, drag.h);
+  drag = null;
+  ClassHub.sound('place');
+  render();
+}
+svg.addEventListener('pointerup', release);
+svg.addEventListener('pointercancel', release);
+
+ClassHub.answer(function () {
+  return lines.map(function (L) { return L.map(function (p) { return [Math.round(p.x), Math.round(p.y)]; }); });
+});
+ClassHub.canCheck(true);
+ClassHub.restore(function (ans) {
+  lines = fromAnswer(ans);
+  marksShown = null;
+  msgEl.textContent = '';
+  render();
+});
+ClassHub.onVerdict(async function (v) {
+  locked = true;
+  marksShown = null;
+  msgEl.textContent = '';
+  render();
+  const paths = svg.querySelectorAll('path.ln');
+  const colour = v.right ? ClassHub.color('good') : ClassHub.color('primary');
+  for (let i = 0; i < paths.length; i++) {
+    paths[i].setAttribute('stroke', colour);
+    paths[i].setAttribute('stroke-width', 5);
+    paths[i].setAttribute('opacity', 1);
+    ClassHub.sound('tap');
+    await ClassHub.wait(600);
+  }
+  if (v.right) {
+    await ClassHub.wait(400);
+    ClassHub.pop(document.getElementById('play'));
+  } else {
+    marksShown = v.marks && Array.isArray(v.marks.mushrooms) ? v.marks.mushrooms : null;
+    render();
+    const rings = svg.querySelectorAll('circle.mk');
+    if (rings.length) ClassHub.sound('tap');
+    for (let b = 0; b < 4; b++) {
+      rings.forEach(function (r) { r.setAttribute('opacity', b % 2 ? 1 : 0.2); });
+      await ClassHub.wait(180);
+    }
+    rings.forEach(function (r) { r.setAttribute('opacity', 1); });
+    msgEl.textContent = v.message || '';
+  }
+  locked = false;
+});
+
+lines = defaultLines();
+render();
+})();
+</script>
+</body></html>

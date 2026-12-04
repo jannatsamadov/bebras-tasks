@@ -1,0 +1,92 @@
+/*
+ * The platform's colours, one file for all (#361): the kits' pages (game.css imports it, anim.js draws with it) and the
+ * app (src/index.css imports it: the board, the pen on a result). Light on :root, dark under .dark (on <html>, as the
+ * app sets it). A part of a page in its own look — the board, a whiteboard in a dark app or a blackboard in a light
+ * one — wears .ch-light or .ch-dark. The names are the kit's (shared/lessonSpec.ts → ANIM_FORMAT, MINI_FORMAT).
+ */
+
+/* the app's Tailwind colours (slate, indigo, emerald, rose, amber; blue, orange, purple, teal, pink 500) */
+:root,
+.ch-light {
+  --ch-ink-l: 0;
+  --ch-text: oklch(27.9% 0.041 260.031);
+  --ch-muted: oklch(55.4% 0.046 257.417);
+  --ch-surface: #fff;
+  --ch-soft: oklch(96.8% 0.007 247.896);
+  --ch-line: oklch(92.9% 0.013 255.508);
+  --ch-line-strong: oklch(86.9% 0.022 252.894);
+  --ch-primary: oklch(58.5% 0.233 277.117);
+  --ch-primary-hover: oklch(51.1% 0.262 276.966);
+  --ch-primary-edge: oklch(45.7% 0.24 277.023);
+  --ch-primary-soft: oklch(96.2% 0.018 272.314);
+  --ch-primary-line: oklch(87% 0.065 274.039);
+  --ch-primary-text: oklch(51.1% 0.262 276.966);
+  --ch-good: oklch(69.6% 0.17 162.48);
+  --ch-good-hover: oklch(59.6% 0.145 163.225);
+  --ch-good-edge: oklch(50.8% 0.118 165.612);
+  --ch-good-soft: oklch(97.9% 0.021 166.113);
+  --ch-good-line: oklch(84.5% 0.143 164.978);
+  --ch-good-text: oklch(59.6% 0.145 163.225);
+  --ch-bad: oklch(64.5% 0.246 16.439);
+  --ch-bad-hover: oklch(58.6% 0.253 17.585);
+  --ch-bad-edge: oklch(51.4% 0.222 16.935);
+  --ch-bad-soft: oklch(96.9% 0.015 12.422);
+  --ch-bad-line: oklch(81% 0.117 11.638);
+  --ch-bad-text: oklch(58.6% 0.253 17.585);
+  --ch-warn: oklch(76.9% 0.188 70.08);
+  --ch-warn-soft: oklch(98.7% 0.022 95.277);
+  --ch-warn-text: oklch(66.6% 0.179 58.318);
+  /* more colours for graphs with several lines */
+  --an-blue: oklch(62.3% 0.214 259.815);
+  --an-orange: oklch(70.5% 0.213 47.604);
+  --an-purple: oklch(62.7% 0.265 303.9);
+  --an-teal: oklch(70.4% 0.14 182.503);
+  --an-pink: oklch(65.6% 0.241 354.308);
+}
+
+/* the app's dark palette (src/dark.css); the graph colours 400 */
+:root.dark,
+.ch-dark {
+  --ch-dark-surface: oklch(22.5% 0.032 264);
+  /* the board's own colours (#386) are at least this light here: chalk on the blackboard (shared/board.ts inkCss); 0 in
+     the light look (as chosen) */
+  --ch-ink-l: 0.75;
+  --ch-text: oklch(92.9% 0.013 255.508);
+  --ch-muted: oklch(70.4% 0.04 256.788);
+  --ch-surface: var(--ch-dark-surface);
+  --ch-soft: oklch(25.5% 0.032 264);
+  --ch-line: oklch(33% 0.036 264);
+  --ch-line-strong: oklch(40% 0.038 264);
+  --ch-primary-soft: color-mix(in oklab, oklch(58.5% 0.233 277.117) 12%, var(--ch-dark-surface));
+  --ch-primary-line: color-mix(in oklab, oklch(58.5% 0.233 277.117) 40%, var(--ch-dark-surface));
+  --ch-primary-text: oklch(67.3% 0.182 276.935);
+  --ch-good-soft: color-mix(in oklab, oklch(69.6% 0.17 162.48) 12%, var(--ch-dark-surface));
+  --ch-good-line: color-mix(in oklab, oklch(69.6% 0.17 162.48) 40%, var(--ch-dark-surface));
+  --ch-good-text: oklch(76.5% 0.177 163.223);
+  --ch-bad-soft: color-mix(in oklab, oklch(64.5% 0.246 16.439) 12%, var(--ch-dark-surface));
+  --ch-bad-line: color-mix(in oklab, oklch(64.5% 0.246 16.439) 40%, var(--ch-dark-surface));
+  --ch-bad-text: oklch(71.2% 0.194 13.428);
+  --ch-warn-soft: color-mix(in oklab, oklch(76.9% 0.188 70.08) 12%, var(--ch-dark-surface));
+  --ch-warn-text: oklch(82.8% 0.189 84.429);
+  --an-blue: oklch(70.7% 0.165 254.624);
+  --an-orange: oklch(75% 0.183 55.934);
+  --an-purple: oklch(71.4% 0.203 305.504);
+  --an-teal: oklch(77.7% 0.152 181.912);
+  --an-pink: oklch(71.8% 0.202 349.761);
+}
+
+/* the board's mesh (owner 2026-11-18: "qara üzərində mesh … join nöqtələrinə node"): the surface, a grid a little
+   lighter than the line colour, a node on each crossing. The board's writing surface wears it, and so does a kit
+   scene made from a board (Anim({ mesh: true })), so the one turns into the other on the same ground. */
+.ch-mesh,
+.an-stage.ch-mesh {
+  --ch-mesh: color-mix(in oklab, var(--ch-line) 75%, var(--ch-surface));
+  --ch-node: color-mix(in oklab, var(--ch-line-strong) 78%, var(--ch-muted));
+  background-color: var(--ch-surface);
+  background-image:
+    radial-gradient(circle at calc(50% + 0.5px) calc(50% + 0.5px), var(--ch-node) 1.5px, transparent 2px),
+    linear-gradient(to right, var(--ch-mesh) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ch-mesh) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -16px -16px, 0 0, 0 0;
+}

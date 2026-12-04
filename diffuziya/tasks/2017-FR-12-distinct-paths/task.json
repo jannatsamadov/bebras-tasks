@@ -1,0 +1,45 @@
+{
+  "id": "2017-FR-12-distinct-paths",
+  "year": "2017",
+  "kind": "page",
+  "title": "Distinct Paths",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-12-distinct-paths",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Draw all the possible paths that start from the black circle and pass once in each white box.",
+        "Click on the boxes to extend or reduce the path."
+      ],
+      "question": "Find all the different paths through every white box.",
+      "explain": "There are exactly 3 paths. Starting to the right leads to dead ends, so you must first go left, then you have choices that lead to 3 complete routes through all 11 white boxes.",
+      "grader": "2017-FR-12-distinct-paths",
+      "step": 0
+    },
+    {
+      "body": [
+        "Draw all the possible paths that start from the black circle and pass once in each white box.",
+        "Click on the boxes to extend or reduce the path."
+      ],
+      "question": "Find all the different paths through every white box.",
+      "explain": "There are exactly 5 paths. Going down first gives 3 paths, and going right three times before turning gives 2 more, covering all 10 white boxes each time.",
+      "grader": "2017-FR-12-distinct-paths",
+      "step": 1
+    },
+    {
+      "body": [
+        "Draw all the possible paths that start from the black circle and pass once in each white box.",
+        "Click on the boxes to extend or reduce the path."
+      ],
+      "question": "Find all the different paths through every white box.",
+      "explain": "There are exactly 6 paths. Going left first never works because you get stuck. You must go up first, then left, then down, then left again, which opens 3 paths going up and 3 going left, covering all 15 white boxes.",
+      "grader": "2017-FR-12-distinct-paths",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

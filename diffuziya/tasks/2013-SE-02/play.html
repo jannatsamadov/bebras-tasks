@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-SE-02 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SE-02 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div id="info" style="color:var(--ch-text);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+  <svg id="main-svg"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const N=8, MARGIN=10, SP=50, HALF=25, NODE_R=6;
+function createPoint(x,y){return x+N*(N-1-y);}
+const TERMINALS=[createPoint(0,0),createPoint(0,4),createPoint(0,5),createPoint(0,7),createPoint(1,3),createPoint(2,4),createPoint(2,6),createPoint(3,4),createPoint(3,7),createPoint(4,0),createPoint(4,1),createPoint(4,6),createPoint(5,0),createPoint(5,1),createPoint(5,7),createPoint(6,3),createPoint(7,0),createPoint(7,2),createPoint(7,3),createPoint(7,7)];
+function isValidEdge(e){return e<N*N?(e+1)%N!==0:(e-N*N)<N*(N-1);}
+function edgeEnds(e){return e<N*N?[e,e+1]:[e-N*N,e-N*N+N];}
+function nodeXY(i){return [MARGIN+(i%N)*SP,MARGIN+Math.floor(i/N)*SP];}
+const EDGES=[];
+for(let e=0;e<2*N*N;e++) if(isValidEdge(e)) EDGES.push(e);
+
+const svg=document.getElementById('main-svg');
+const infoEl=document.getElementById('info');
+const msgEl=document.getElementById('msg');
+let built=[], lit={}, labels={}, tint=false, litColor='primary', locked=false;
+
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function updateInfo(n){infoEl.textContent='Your network uses '+n+(n===1?' cable.':' cables.');}
+function edgeStyle(e){
+  if(lit[e]) return {color:ClassHub.color(litColor),width:5};
+  if(built.includes(e)) return {color:ClassHub.color(tint?'good':'text'),width:5};
+  return {color:ClassHub.color('line'),width:1.5};
+}
+function draw(){
+  svg.setAttribute('viewBox','0 0 400 400');
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth='400px';
+  svg.innerHTML='';
+  for(const e of EDGES){
+    const ends=edgeEnds(e);
+    const pa=nodeXY(ends[0]), pb=nodeXY(ends[1]);
+    const st=edgeStyle(e);
+    const l=ns('line');
+    l.setAttribute('x1',pa[0]);l.setAttribute('y1',pa[1]);
+    l.setAttribute('x2',pb[0]);l.setAttribute('y2',pb[1]);
+    l.setAttribute('stroke',st.color);l.setAttribute('stroke-width',st.width);l.setAttribute('stroke-linecap','round');
+    l.style.pointerEvents='none';
+    svg.appendChild(l);
+  }
+  for(const t of TERMINALS){
+    const xy=nodeXY(t);
+    const c=ns('circle');
+    c.setAttribute('cx',xy[0]);c.setAttribute('cy',xy[1]);c.setAttribute('r',NODE_R);
+    c.setAttribute('fill',ClassHub.color(tint?'good':'primary'));
+    c.setAttribute('stroke',ClassHub.color('text'));c.setAttribute('stroke-width',2);
+    c.style.pointerEvents='none';
+    svg.appendChild(c);
+  }
+  for(const e of EDGES){
+    if(!labels[e]) continue;
+    const ends=edgeEnds(e);
+    const pa=nodeXY(ends[0]), pb=nodeXY(ends[1]);
+    const t=ns('text');
+    t.setAttribute('x',(pa[0]+pb[0])/2);t.setAttribute('y',(pa[1]+pb[1])/2+6);
+    t.setAttribute('text-anchor','middle');t.setAttribute('font-size',16);
+    t.setAttribute('font-weight','bold');t.setAttribute('fill',ClassHub.color('text'));
+    t.setAttribute('stroke',ClassHub.color('surface'));t.setAttribute('stroke-width',4);t.setAttribute('paint-order','stroke');
+    t.style.pointerEvents='none';
+    t.textContent=labels[e];
+    svg.appendChild(t);
+  }
+  for(const e of EDGES){
+    const ends=edgeEnds(e);
+    const pa=nodeXY(ends[0]), pb=nodeXY(ends[1]);
+    const cx=(pa[0]+pb[0])/2, cy=(pa[1]+pb[1])/2;
+    const hit=ns('polygon');
+    hit.setAttribute('points',[[cx+HALF,cy],[cx,cy+HALF],[cx-HALF,cy],[cx,cy-HALF]].map(p=>p.join(',')).join(' '));
+    hit.setAttribute('fill','transparent');
+    hit.style.cursor='pointer';
+    hit.addEventListener('click',()=>toggle(e));
+    hit.addEventListener('touchend',function(ev){ev.preventDefault();toggle(e);});
+    svg.appendChild(hit);
+  }
+}
+function refresh(){
+  updateInfo(built.length);
+  draw();
+  ClassHub.canCheck(built.length>0);
+}
+function toggle(e){
+  if(locked) return;
+  tint=false;
+  msgEl.textContent='';
+  msgEl.style.color='var(--ch-bad)';
+  const i=built.indexOf(e);
+  if(i===-1){built.push(e);ClassHub.sound('place');}
+  else{built.splice(i,1);ClassHub.sound('tap');}
+  refresh();
+}
+ClassHub.answer(()=>built.slice());
+ClassHub.restore(function(ans){
+  built=Array.isArray(ans)?ans.slice():[];
+  lit={};labels={};tint=false;
+  msgEl.textContent='';
+  msgEl.style.color='var(--ch-bad)';
+  refresh();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  msgEl.textContent='';
+  const n=built.length;
+  const pause=n?Math.min(250,Math.floor(4000/n)):0;
+  litColor=v.right?'good':'primary';
+  for(let k=0;k<n;k++){
+    lit[built[k]]=true;
+    labels[built[k]]=k+1;
+    updateInfo(k+1);
+    draw();
+    ClassHub.sound('place');
+    await ClassHub.wait(pause);
+  }
+  lit={};labels={};
+  tint=!!v.right;
+  updateInfo(n);
+  draw();
+  if(v.right&&v.score>=1){
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else if(v.right){
+    msgEl.style.color='var(--ch-warn)';
+    msgEl.textContent=v.message;
+  }else{
+    msgEl.style.color='var(--ch-bad)';
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+refresh();
+})();
+</script>
+</body></html>

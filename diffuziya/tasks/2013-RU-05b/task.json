@@ -1,0 +1,31 @@
+{
+  "id": "2013-RU-05b",
+  "year": "2013",
+  "kind": "card",
+  "title": "Marble Run",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-RU-05b",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has a construction set for building marble runs with branches.",
+        "When a marble passes through a branch, it flips a flap, as shown below.",
+        "So the next marble to fall will go down the other branch. When that marble falls, it flips the flap back to its starting position.",
+        "Beaver has built the run shown on the right. He drops 103 marbles from the top, one after the other."
+      ],
+      "question": "Which outlet at the bottom will the 103rd marble (the last one) fall through?",
+      "explain": "Each marble that passes a branch flips its flap, so the next marble takes the other branch. Following all 103 marbles one after the other shows which outlet the last one reaches."
+    }
+  ],
+  "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

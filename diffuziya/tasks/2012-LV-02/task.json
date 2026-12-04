@@ -1,0 +1,30 @@
+{
+  "id": "2012-LV-02",
+  "year": "2012",
+  "kind": "card",
+  "title": "Log transport",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-LV-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "img:2012-LV-02.png",
+        "Beavers send logs down the rivers to move them between their villages. To avoid clogging the rivers, each village sends its logs on only one day a week. Until that day comes, the villages store the logs they receive.",
+        "The diagram on the side shows a map of the rivers and the day of the week on which each village sends its logs. For example, village B can send logs to villages E and F, but only on Saturday."
+      ],
+      "question": "Which path lets a log travel from village A to village H as quickly as possible?",
+      "explain": "A-B-F-H is fastest: the log leaves A on Thursday, goes from B to F on Saturday and reaches H on Monday of the same week. The other paths arrive later: A-B-E-H on Wednesday, and A-C-F-H and A-D-G-H only in the following week."
+    }
+  ],
+  "options": [
+    "A-B-E-H",
+    "A-B-F-H",
+    "A-C-F-H",
+    "A-D-G-H"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

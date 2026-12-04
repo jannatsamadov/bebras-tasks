@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2012/2012-HU-01a (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-HU-01a -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="board"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const svg=document.getElementById('board');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+let sel=null;
+let marked=null;
+let locked=false;
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag)}
+function same(a,b){return !!a&&!!b&&a[0]===b[0]&&a[1]===b[1];}
+function cellId(r,c){return 'cell-'+r+'-'+c;}
+function draw(){
+  svg.setAttribute('viewBox','0 0 300 300');
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth='300px';
+  svg.innerHTML='';
+  for(let r=0;r<3;r++){
+    for(let c=0;c<3;c++){
+      const cell=[r,c];
+      const rect=ns('rect');
+      rect.setAttribute('x',c*100+3);rect.setAttribute('y',r*100+3);
+      rect.setAttribute('width',94);rect.setAttribute('height',94);
+      rect.setAttribute('rx',6);
+      let fill=ClassHub.color('surface');
+      if(same(marked,cell)) fill=ClassHub.color('bad');
+      else if(same(sel,cell)) fill=ClassHub.color('good');
+      rect.setAttribute('fill',fill);
+      rect.setAttribute('stroke',ClassHub.color('text'));rect.setAttribute('stroke-width',2);
+      rect.id=cellId(r,c);
+      rect.style.cursor='pointer';
+      rect.dataset.r=r;rect.dataset.c=c;
+      rect.addEventListener('click',onCell);
+      svg.appendChild(rect);
+      if(same(sel,cell)){
+        const t=ns('text');
+        t.setAttribute('x',c*100+50);t.setAttribute('y',r*100+64);
+        t.setAttribute('text-anchor','middle');t.setAttribute('font-size',50);
+        t.setAttribute('font-weight','bold');t.setAttribute('fill',ClassHub.color('text'));
+        t.style.pointerEvents='none';
+        t.textContent='4';
+        svg.appendChild(t);
+      }
+    }
+  }
+  ClassHub.canCheck(!!sel);
+}
+function onCell(){
+  if(locked)return;
+  sel=[+this.dataset.r,+this.dataset.c];
+  marked=null;
+  msgEl.textContent='';
+  ClassHub.sound('place');
+  draw();
+}
+ClassHub.answer(()=>sel?[sel[0],sel[1]]:null);
+ClassHub.restore(function(ans){
+  const ok=Array.isArray(ans)&&ans.length===2&&Number.isInteger(ans[0])&&Number.isInteger(ans[1])&&ans[0]>=0&&ans[0]<=2&&ans[1]>=0&&ans[1]<=2;
+  sel=ok?[ans[0],ans[1]]:null;
+  marked=null;
+  msgEl.textContent='';
+  draw();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  msgEl.textContent='';
+  if(v.right){
+    const el=document.getElementById(cellId(sel[0],sel[1]));
+    if(el)el.setAttribute('fill',ClassHub.color('good'));
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+  }else{
+    const m=v.marks&&v.marks.cell;
+    if(m){
+      const el=document.getElementById(cellId(m[0],m[1]));
+      if(el){
+        for(let i=0;i<3;i++){
+          el.setAttribute('fill',ClassHub.color('bad'));
+          await ClassHub.wait(160);
+          el.setAttribute('fill',ClassHub.color('surface'));
+          await ClassHub.wait(160);
+        }
+      }
+      marked=[m[0],m[1]];
+      draw();
+    }
+    msgEl.textContent=v.message||'';
+  }
+  locked=false;
+});
+draw();
+})();
+</script>
+</body></html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2012/2012-FR-06 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-06 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+[hidden]{display:none!important}
+.panels{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}
+.panel{flex:1 1 300px;max-width:400px;padding:12px;margin:0}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:16px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:0.9fr 1fr 1fr;gap:4px;padding:0 8px;font-size:13px;font-weight:800;color:var(--ch-muted)}
+.drop{min-height:64px;margin-top:4px}
+.offer{display:grid;grid-template-columns:0.9fr 1fr 1fr;gap:4px;align-items:center;margin:2px 0;padding:4px 8px;min-height:32px;border:2px solid var(--ch-line);border-radius:0.75rem;font-size:15px;line-height:1.2;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.offer span:first-child{font-weight:800}
+.offer.ads{background:var(--ch-soft)}
+.offer.used{background:var(--ch-surface)}
+.offer.cur{border-color:var(--ch-primary)}
+.offer.good{border-color:var(--ch-good);background:var(--ch-surface)}
+.offer.bad{border-color:var(--ch-bad);background:var(--ch-surface)}
+.offer.drag{position:fixed;z-index:50;margin:0;pointer-events:none;cursor:grabbing;box-shadow:0 8px 20px rgb(0 0 0 / 0.25);opacity:0.92}
+.ph{margin:2px 0;border:2px dashed var(--ch-primary);border-radius:0.75rem}
+.hint{padding:14px 8px;text-align:center;font-size:14px;font-weight:700;color:var(--ch-muted)}
+#msg{min-height:1.4em;text-align:center;font-weight:bold;color:var(--ch-bad);font-size:14px}
+</style></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <div class="panels">
+    <section class="ch-card panel">
+      <div class="panel-title"><span>Available ads</span></div>
+      <div class="grid"><span>Name</span><span>Takes</span><span>Gives</span></div>
+      <div id="avail" class="drop"></div>
+    </section>
+    <section class="ch-card panel">
+      <div class="panel-title"><span>Used ads</span><span id="has" class="ch-badge" hidden></span></div>
+      <div class="grid"><span>Name</span><span>Takes</span><span>Gives</span></div>
+      <div id="used" class="drop"><div id="hint" class="hint">Drag the offers here, in the right order.</div></div>
+    </section>
+  </div>
+  <button id="restart" class="ch-btn ghost sm" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Restart</button>
+  <div id="msg"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var OFFERS = [
+    { id: 'i1', who: 'Anne', takes: 'paper clip', gives: 'ball' },
+    { id: 'i2', who: 'Mathilde', takes: 'paper clip', gives: 'basket' },
+    { id: 'i3', who: 'Lucie', takes: 'ball', gives: 'boat' },
+    { id: 'i4', who: 'Daniel', takes: 'boat', gives: 'robot' },
+    { id: 'i5', who: 'Marc', takes: 'ball', gives: 'bike' },
+    { id: 'i6', who: 'Thibault', takes: 'basket', gives: 'boat' },
+    { id: 'i7', who: 'Marie', takes: 'basket', gives: 'sofa' },
+    { id: 'i8', who: 'Sarah', takes: 'sofa', gives: 'ball' },
+    { id: 'i9', who: 'Pierre', takes: 'bike', gives: 'ball' },
+    { id: 'i10', who: 'Manon', takes: 'sofa', gives: 'rug' },
+    { id: 'i11', who: 'Xavier', takes: 'rug', gives: 'robot' },
+    { id: 'i12', who: 'Sophie', takes: 'paint', gives: 'rug' },
+    { id: 'i13', who: 'Romain', takes: 'bike', gives: 'robot' },
+    { id: 'i14', who: 'Lucas', takes: 'rug', gives: 'house' }
+  ];
+  var byId = {};
+  OFFERS.forEach(function (o) { byId[o.id] = o; });
+  var START = 'paper clip';
+
+  var used = [];
+  var locked = false;
+  var drag = null;
+
+  var playEl = document.getElementById('play');
+  var availEl = document.getElementById('avail');
+  var usedEl = document.getElementById('used');
+  var hint = document.getElementById('hint');
+  var hasEl = document.getElementById('has');
+  var msgEl = document.getElementById('msg');
+  var restartEl = document.getElementById('restart');
+
+  function offersIn(list) {
+    return Array.prototype.filter.call(list.children, function (c) { return c.classList.contains('offer'); });
+  }
+  function makeRow(o, where) {
+    var el = document.createElement('div');
+    el.className = 'offer ' + where;
+    el.dataset.id = o.id;
+    [o.who, o.takes, o.gives].forEach(function (text) {
+      var s = document.createElement('span');
+      s.textContent = text;
+      el.appendChild(s);
+    });
+    return el;
+  }
+  function syncHint() {
+    hint.hidden = usedEl.querySelector('.offer, .ph') !== null;
+  }
+  function render() {
+    availEl.textContent = '';
+    usedEl.textContent = '';
+    usedEl.appendChild(hint);
+    OFFERS.forEach(function (o) {
+      if (used.indexOf(o.id) < 0) availEl.appendChild(makeRow(o, 'ads'));
+    });
+    used.forEach(function (id) { usedEl.appendChild(makeRow(byId[id], 'used')); });
+    syncHint();
+    ClassHub.canCheck(used.length > 0);
+  }
+  function setUsed(list) {
+    used = list;
+    msgEl.textContent = '';
+    hasEl.hidden = true;
+    render();
+  }
+
+  function pointerDown(e) {
+    var el = e.target.closest ? e.target.closest('.offer') : null;
+    if (!el || locked || drag || e.button > 0) return;
+    e.preventDefault();
+    var r = el.getBoundingClientRect();
+    var ph = document.createElement('div');
+    ph.className = 'ph';
+    ph.style.height = r.height + 'px';
+    var origin = el.parentNode;
+    var next = el.nextSibling;
+    origin.insertBefore(ph, el);
+    document.body.appendChild(el);
+    el.classList.add('drag');
+    el.style.left = r.left + 'px';
+    el.style.top = r.top + 'px';
+    el.style.width = r.width + 'px';
+    drag = { row: el, ph: ph, origin: origin, next: next, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    ClassHub.sound('pick');
+    window.addEventListener('pointermove', pointerMove);
+    window.addEventListener('pointerup', pointerUp);
+    window.addEventListener('pointercancel', pointerUp);
+    pointerMove(e);
+  }
+  function pointerMove(e) {
+    var d = drag;
+    d.row.style.left = e.clientX - d.dx + 'px';
+    d.row.style.top = e.clientY - d.dy + 'px';
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var target = under && under.closest ? under.closest('.drop') : null;
+    d.ph.remove();
+    if (target) {
+      var before = null;
+      var rows = offersIn(target);
+      for (var i = 0; i < rows.length; i++) {
+        var b = rows[i].getBoundingClientRect();
+        if (e.clientY < b.top + b.height / 2) { before = rows[i]; break; }
+      }
+      target.insertBefore(d.ph, before);
+    } else if (d.next && d.next.parentNode === d.origin) {
+      d.origin.insertBefore(d.ph, d.next);
+    } else {
+      d.origin.appendChild(d.ph);
+    }
+    syncHint();
+  }
+  function pointerUp() {
+    var d = drag;
+    drag = null;
+    window.removeEventListener('pointermove', pointerMove);
+    window.removeEventListener('pointerup', pointerUp);
+    window.removeEventListener('pointercancel', pointerUp);
+    d.ph.parentNode.insertBefore(d.row, d.ph);
+    d.ph.remove();
+    d.row.classList.remove('drag');
+    d.row.removeAttribute('style');
+    var ids = offersIn(usedEl).map(function (c) { return c.dataset.id; });
+    if (ids.join() !== used.join()) {
+      ClassHub.sound('place');
+      setUsed(ids);
+    } else {
+      syncHint();
+    }
+  }
+  availEl.addEventListener('pointerdown', pointerDown);
+  usedEl.addEventListener('pointerdown', pointerDown);
+
+  restartEl.addEventListener('click', function () {
+    if (locked) return;
+    ClassHub.sound('tap');
+    setUsed([]);
+  });
+
+  ClassHub.answer(function () { return used.slice(); });
+  ClassHub.restore(function (ans) {
+    var list = [];
+    if (Array.isArray(ans)) {
+      ans.forEach(function (id) {
+        if (typeof id === 'string' && byId.hasOwnProperty(id) && list.indexOf(id) < 0) list.push(id);
+      });
+    }
+    setUsed(list);
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    restartEl.disabled = true;
+    var rows = offersIn(usedEl);
+    var marked = v.marks && Array.isArray(v.marks.items) ? v.marks.items : [];
+    var held = START;
+    hasEl.textContent = 'Has: ' + held;
+    hasEl.hidden = false;
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var offer = byId[row.dataset.id];
+      row.classList.add('cur');
+      ClassHub.sound('tap');
+      await ClassHub.wait(350);
+      row.classList.remove('cur');
+      if (marked.indexOf(i) >= 0) {
+        row.classList.add('bad');
+        ClassHub.shake(row);
+        break;
+      }
+      row.classList.add('good');
+      if (offer.takes === held) held = offer.gives;
+      hasEl.textContent = 'Has: ' + held;
+    }
+    if (v.right) {
+      await ClassHub.wait(400);
+      ClassHub.pop(playEl);
+    } else {
+      msgEl.textContent = v.message || '';
+    }
+    locked = false;
+    restartEl.disabled = false;
+  });
+  render();
+})();
+</script>
+</body></html>

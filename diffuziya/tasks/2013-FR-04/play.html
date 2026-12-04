@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-04 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-04 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="flow" style="width:100%;max-width:370px"></svg>
+  <div class="ch-row" style="align-items:center;gap:8px">
+    <label for="ans" style="color:var(--ch-text);font-weight:bold">Your answer:</label>
+    <input id="ans" class="ch-input" type="text" inputmode="numeric" autocomplete="off" style="width:120px;text-align:center">
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const DATA=[
+  {nbRound:0,nbSquare:40,threshold:20,step:10},
+  {nbRound:2,nbSquare:80,threshold:5,step:1},
+  {nbRound:10,nbSquare:30,threshold:17,step:3}
+];
+const d=DATA[ClassHub.step||0];
+const W=370,H=480,NS='http://www.w3.org/2000/svg';
+const flow=document.getElementById('flow');
+const ans=document.getElementById('ans');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+let locked=false;
+const boxRects=[],arrowEls=[];
+let counter=null;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k of Object.keys(attrs))e.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function chocs(n){return n===1?'chocolate':'chocolates';}
+const B=[
+  {x:10,y:10,w:67,h:54,text:['Start'],ends:true},
+  {x:132,y:10,w:186,h:55,text:['Put '+d.nbRound+' '+chocs(d.nbRound),'in the round box']},
+  {x:132,y:99,w:186,h:55,text:['Put '+d.nbSquare+' chocolates','in the square box']},
+  {x:90,y:189,w:270,h:55,text:['Are there strictly more than '+d.threshold,'chocolates in the square box?']},
+  {x:51,y:301,w:186,h:55,text:['Take out '+d.step+' '+chocs(d.step),'from the square box']},
+  {x:52,y:387,w:186,h:55,text:['Put '+d.step+' '+chocs(d.step),'in the round box']},
+  {x:281,y:387,w:67,h:54,text:['End'],ends:true}
+];
+function pt(b,side){
+  if(side==='top')return [b.x+b.w/2,b.y];
+  if(side==='bottom')return [b.x+b.w/2,b.y+b.h];
+  if(side==='left')return [b.x,b.y+b.h/2];
+  return [b.x+b.w,b.y+b.h/2];
+}
+
+flow.setAttribute('viewBox','0 0 '+W+' '+H);
+const defs=el('defs',{},flow);
+const mk=el('marker',{id:'ch-arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);
+el('path',{d:'M0,0 L10,5 L0,10 z',fill:ClassHub.color('text')},mk);
+
+const arrows=[
+  [pt(B[0],'right'),pt(B[1],'left')],
+  [pt(B[1],'bottom'),pt(B[2],'top')],
+  [pt(B[2],'bottom'),pt(B[3],'top')],
+  [pt(B[3],'bottom'),pt(B[4],'top')],
+  [pt(B[4],'bottom'),pt(B[5],'top')],
+  [pt(B[3],'bottom'),pt(B[6],'top')]
+];
+for(const [a,b] of arrows){
+  arrowEls.push(el('path',{d:'M'+a[0]+' '+a[1]+' L'+b[0]+' '+b[1],fill:'none',stroke:ClassHub.color('text'),'stroke-width':2,'marker-end':'url(#ch-arrow)'},flow));
+}
+const lb=pt(B[5],'bottom'),yLoop=lb[1]+20,xLoop=B[5].x-20,yBack=B[3].y+B[3].h/2,pBack=pt(B[3],'left');
+arrowEls.push(el('path',{d:'M'+lb[0]+' '+lb[1]+' V'+yLoop+' H'+xLoop+' V'+yBack+' H'+pBack[0],fill:'none',stroke:ClassHub.color('text'),'stroke-width':2,'marker-end':'url(#ch-arrow)'},flow));
+
+B.forEach(b=>{
+  const r=el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,fill:b.ends?ClassHub.color('soft'):'none',stroke:ClassHub.color('text'),'stroke-width':1.5},flow);
+  boxRects.push(r);
+  const cx=b.x+b.w/2,cy=b.y+b.h/2;
+  const t=el('text',{'font-size':16,'text-anchor':'middle',fill:ClassHub.color('text')},flow);
+  b.text.forEach((line,i)=>{
+    const s=el('tspan',{x:cx,y:cy+(i-(b.text.length-1)/2)*19+5},t);
+    s.textContent=line;
+  });
+});
+
+const pb=pt(B[3],'bottom');
+[['yes',pb[0]-60],['no',pb[0]+40]].forEach(([label,x])=>{
+  el('text',{x:x,y:pb[1]+20,'font-size':16,'text-anchor':'middle',fill:ClassHub.color('text')},flow).textContent=label;
+});
+
+counter=el('text',{x:355,y:42,'text-anchor':'end','font-size':20,'font-weight':'bold',fill:ClassHub.color('primary'),visibility:'hidden'},flow);
+
+function setColor(c){
+  boxRects.forEach(r=>r.setAttribute('stroke',c));
+  arrowEls.forEach(p=>p.setAttribute('stroke',c));
+}
+function reset(){
+  msgEl.textContent='';
+  counter.setAttribute('visibility','hidden');
+  counter.setAttribute('fill',ClassHub.color('primary'));
+  setColor(ClassHub.color('text'));
+}
+function answerNow(){
+  const s=ans.value.trim();
+  if(s==='')return null;
+  return /^\d+$/.test(s)&&Number.isSafeInteger(Number(s))?Number(s):s;
+}
+async function countTo(target){
+  let cur=d.nbRound;
+  counter.textContent=String(cur);
+  counter.setAttribute('visibility','visible');
+  const diff=target-cur;
+  if(diff!==0){
+    const size=Math.max(1,Math.ceil(Math.abs(diff)/80));
+    const dir=diff>0?1:-1;
+    ClassHub.sound('tap');
+    while(cur!==target){
+      cur=dir>0?Math.min(cur+size,target):Math.max(cur-size,target);
+      counter.textContent=String(cur);
+      await ClassHub.wait(40);
+    }
+  }
+}
+
+ClassHub.answer(answerNow);
+ClassHub.restore(function(a){
+  ans.value=(a===null||a===undefined)?'':String(a);
+  reset();
+  ClassHub.canCheck(ans.value.trim()!=='');
+});
+ans.addEventListener('input',function(){
+  if(locked)return;
+  reset();
+  ClassHub.canCheck(ans.value.trim()!=='');
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  ans.readOnly=true;
+  reset();
+  const a=answerNow();
+  if(typeof a==='number')await countTo(a);
+  if(v.right){
+    setColor(ClassHub.color('good'));
+    counter.setAttribute('fill',ClassHub.color('good'));
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+  }else{
+    if(typeof a==='number'&&v.marks)counter.setAttribute('fill',ClassHub.color('bad'));
+    ClassHub.shake(ans);
+    msgEl.textContent=v.message;
+  }
+  ans.readOnly=false;
+  locked=false;
+});
+})();
+</script>
+</body></html>

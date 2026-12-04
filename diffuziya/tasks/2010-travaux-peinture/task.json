@@ -1,0 +1,36 @@
+{
+  "id": "2010-travaux-peinture",
+  "year": "2010",
+  "kind": "card",
+  "title": "Painting Job",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-travaux-peinture",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver lives in an apartment building. At first, all the apartment doors were painted red.",
+        "img:enonce.jpg",
+        "A painter has been asked to paint the doors of the following apartments yellow.",
+        "- Apartment (2,2)",
+        "- Apartment (4,2)",
+        "- Apartment (3,3)",
+        "- Apartment (2,4)",
+        "- Apartment (4,4)",
+        "Apartment (x,y) means: floor x, door y."
+      ],
+      "question": "What will the building look like if the painter does his job correctly?",
+      "explain": "Answer D is correct, because it is the only one where the door of apartment (2,2) is painted yellow. The other options show different sets of painted doors, which do not match the five apartments on the painter's list."
+    }
+  ],
+  "options": [
+    "img:reponseA.jpg",
+    "img:reponseB.jpg",
+    "img:reponseC.jpg",
+    "img:reponseD.jpg"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

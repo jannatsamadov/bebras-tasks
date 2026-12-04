@@ -1,0 +1,289 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2017/2017-FR-04-faulty-wire (Arthur Charguéraud, Mathias Hiron, Nir Lavee, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-04-faulty-wire -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="main-svg"></svg>
+  <div style="font-size:16px;font-weight:bold;color:var(--ch-text)">Number of Searches: <span id="stepCounter">0</span>.</div>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;color:var(--ch-text)"></div>
+</div>
+<script>
+(function(){
+const LEVELS=[
+  {w:720,h:285,opt:4,
+   pos:{6:[224,112,0],7:[352,112,0],9:[480,112,0],10:[32,256,0],11:[160,256,0],12:[288,256,0],13:[416,256,0],14:[544,256,0],15:[672,256,0]},
+   edges:[[6,7],[7,9],[10,11],[11,12],[13,14],[14,15]]},
+  {w:740,h:402,opt:5,
+   pos:{0:[32,112,0],1:[128,112,0],2:[224,112,0],3:[320,112,0],4:[416,112,0],5:[512,112,0],6:[608,112,45],7:[608,208,90],8:[608,304,135],9:[512,304,180],10:[416,304,180],11:[320,304,180],12:[224,304,180],13:[128,304,180],14:[32,304,180]},
+   edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14]]},
+  {w:770,h:395,opt:5,
+   pos:{0:[389.2,107.6,0],1:[204.8,169.1,-30],2:[573.6,169.1,30],3:[112.6,261.3,-30],4:[297,261.3,30],5:[481.4,261.3,-30],6:[665.9,261.3,30],7:[66.5,353.5,-30],8:[158.7,353.5,30],9:[250.9,353.5,-30],10:[343.1,353.5,30],11:[435.3,353.5,-30],12:[527.5,353.5,30],13:[619.7,353.5,-30],14:[712,353.5,30]},
+   edges:[[0,1],[0,2],[1,3],[1,4],[3,7],[3,8],[4,9],[4,10],[2,5],[2,6],[5,11],[5,12],[6,13],[6,14]]}
+];
+const cfg=LEVELS[ClassHub.step||0];
+const N=cfg.edges.length;
+const adj={};
+for(const e of cfg.edges){
+  (adj[e[0]]=adj[e[0]]||[]).push(e[1]);
+  (adj[e[1]]=adj[e[1]]||[]).push(e[0]);
+}
+const svg=document.getElementById('main-svg');
+const playEl=document.getElementById('play');
+const counterEl=document.getElementById('stepCounter');
+const msgEl=document.getElementById('msg');
+let pairs=[], pending=null, last=null, ov={}, locked=false;
+
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function col(n){return ClassHub.color(n);}
+function P(v){return [cfg.pos[v][0],cfg.pos[v][1]];}
+function far(v){
+  const t=cfg.pos[v][2]*Math.PI/180;
+  return [cfg.pos[v][0]+80*Math.sin(t), cfg.pos[v][1]-80*Math.cos(t)];
+}
+function ek(a,b){return a<b?a+','+b:b+','+a;}
+function ends(k){return k.split(',').map(Number);}
+function valid(q){
+  return Array.isArray(q) && q.length===2 && typeof q[0]==='number' && typeof q[1]==='number' &&
+    q[0]!==q[1] && !!cfg.pos[q[0]] && !!cfg.pos[q[1]];
+}
+function pathOf(a,b){
+  const parent={}; parent[a]=null;
+  const queue=[a];
+  for(let i=0;i<queue.length;i++){
+    const nb=adj[queue[i]]||[];
+    for(const w of nb){
+      if(!(w in parent)){parent[w]=queue[i]; queue.push(w);}
+    }
+  }
+  if(!(b in parent)) return null;
+  const out=[];
+  let c=b;
+  while(parent[c]!==null){out.push(ek(c,parent[c])); c=parent[c];}
+  return out;
+}
+function mark(st,k){if(!st.p[k]){st.p[k]=true; st.n++;}}
+function search(st,a,b){
+  const p=pathOf(a,b);
+  if(!p) return {a:a,b:b,kind:'none',path:null,found:false};
+  let got=0;
+  for(const k of p) if(st.p[k]) got++;
+  if(p.length-got <= (N-st.n)/2){
+    for(const k of p) mark(st,k);
+    return {a:a,b:b,kind:'clear',path:p,found:false};
+  }
+  const inP={};
+  for(const k of p) inP[k]=true;
+  for(const e of cfg.edges){
+    const k=ek(e[0],e[1]);
+    if(!inP[k]) mark(st,k);
+  }
+  return {a:a,b:b,kind:'obstructed',path:p,found:p.length===1};
+}
+function replay(list){
+  const st={p:{},n:0};
+  let r=null;
+  for(const q of list) r=search(st,q[0],q[1]);
+  return r;
+}
+function report(r){
+  if(!r) return ['',null];
+  if(r.kind==='none') return ['Click on two covers on the same pipe.','bad'];
+  if(r.kind==='clear') return ['Beaver did not find seeds on his way. Look elsewhere.',null];
+  if(r.found) return ['',null];
+  return ['Beaver saw seeds in one of '+r.path.length+' pieces of pipes. Continue to find where exactly.',null];
+}
+function showMsg(text,tone){
+  msgEl.textContent=text;
+  msgEl.style.color=tone==='bad'?col('bad'):tone==='warn'?col('warn'):col('text');
+}
+function line(A,B,stroke,width,opacity){
+  const l=ns('line');
+  l.setAttribute('x1',A[0]); l.setAttribute('y1',A[1]);
+  l.setAttribute('x2',B[0]); l.setAttribute('y2',B[1]);
+  l.setAttribute('stroke',stroke);
+  l.setAttribute('stroke-width',width);
+  l.setAttribute('stroke-linecap','round');
+  if(opacity!==undefined) l.setAttribute('stroke-opacity',opacity);
+  svg.appendChild(l);
+}
+function image(href,x,y,w,h){
+  const im=ns('image');
+  im.setAttribute('href',href);
+  im.setAttribute('x',x); im.setAttribute('y',y);
+  im.setAttribute('width',w); im.setAttribute('height',h);
+  im.style.pointerEvents='none';
+  svg.appendChild(im);
+}
+function drawCover(v){
+  const id=Number(v);
+  const x=cfg.pos[v][0], y=cfg.pos[v][1], ang=cfg.pos[v][2];
+  const g=ns('g');
+  g.setAttribute('transform','rotate('+ang+' '+x+' '+y+')');
+  g.style.cursor='pointer';
+  const body=ns('circle');
+  body.setAttribute('cx',x); body.setAttribute('cy',y); body.setAttribute('r',25);
+  body.setAttribute('fill',col('line'));
+  const edged=ov.good||ov.badVert===id||pending===id;
+  body.setAttribute('stroke',ov.good?col('good'):ov.badVert===id?col('bad'):pending===id?col('primary'):col('text'));
+  body.setAttribute('stroke-width',edged?5:3);
+  g.appendChild(body);
+  const base=ns('path');
+  base.setAttribute('d','M'+(x-15)+' '+(y-20)+' V'+(y-30)+' H'+(x+15)+' V'+(y-20));
+  base.setAttribute('fill',col('line'));
+  base.setAttribute('stroke',col('text'));
+  base.setAttribute('stroke-width',3);
+  g.appendChild(base);
+  const lid=ns('g');
+  if(pending===id) lid.setAttribute('transform','rotate(-90 '+(x-17)+' '+(y-30)+')');
+  for(const d of ['M'+(x-19)+' '+(y-36)+' H'+(x+19), 'M'+(x-16)+' '+(y-31)+' H'+(x+16)]){
+    const p=ns('path');
+    p.setAttribute('d',d);
+    p.setAttribute('stroke',col('text'));
+    p.setAttribute('stroke-width',5);
+    lid.appendChild(p);
+  }
+  g.appendChild(lid);
+  const hit=ns('circle');
+  hit.setAttribute('cx',x); hit.setAttribute('cy',y); hit.setAttribute('r',40);
+  hit.setAttribute('fill','transparent');
+  g.appendChild(hit);
+  g.addEventListener('click',function(){onCover(id);});
+  svg.appendChild(g);
+}
+function draw(){
+  svg.setAttribute('viewBox','0 0 '+cfg.w+' '+cfg.h);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=cfg.w+'px';
+  svg.innerHTML='';
+  for(const e of cfg.edges){
+    const A=P(e[0]), B=P(e[1]);
+    line(A,B,ov.good?col('good'):col('text'),36);
+    line(A,B,col('line'),30);
+  }
+  for(const k in ov.badEdges||{}){
+    const e=ends(k);
+    line(P(e[0]),P(e[1]),col('bad'),30,0.7);
+  }
+  if(last && last.path){
+    for(const k of last.path){
+      const e=ends(k), A=P(e[0]), B=P(e[1]);
+      const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+      if(last.kind==='clear'){
+        line(A,B,col('bad'),30,0.35);
+        const c=ns('path');
+        c.setAttribute('d','M'+(mid[0]-6)+' '+(mid[1]-6)+' L'+(mid[0]+6)+' '+(mid[1]+6)+' M'+(mid[0]-6)+' '+(mid[1]+6)+' L'+(mid[0]+6)+' '+(mid[1]-6));
+        c.setAttribute('stroke',col('bad')); c.setAttribute('stroke-width',4); c.setAttribute('stroke-linecap','round');
+        svg.appendChild(c);
+      } else if(last.found){
+        line(A,B,col('good'),30,0.5);
+        const t=ns('path');
+        t.setAttribute('d','M'+(mid[0]-6)+' '+(mid[1]-2)+' L'+mid[0]+' '+(mid[1]+7)+' L'+(mid[0]+10)+' '+(mid[1]-11));
+        t.setAttribute('fill','none'); t.setAttribute('stroke',col('good')); t.setAttribute('stroke-width',4);
+        t.setAttribute('stroke-linecap','round'); t.setAttribute('stroke-linejoin','round');
+        svg.appendChild(t);
+      } else {
+        line(A,B,col('warn'),30,0.5);
+      }
+    }
+  }
+  for(const v of Object.keys(cfg.pos)) drawCover(v);
+  const beaverAt=pending!==null?pending:(last&&last.kind!=='none'?last.b:null);
+  if(beaverAt!==null){
+    const f=far(beaverAt);
+    image('castor.png',f[0]-20,f[1]-17.5,40,35);
+    if(last && last.found && pending===null) image('seeds.png',f[0]+22,f[1]-10,36,26);
+  }
+}
+function redraw(){
+  counterEl.textContent=pairs.length;
+  ClassHub.canCheck(pairs.length>0);
+  draw();
+}
+function onCover(v){
+  if(locked) return;
+  showMsg('',null);
+  ov={};
+  if(pending===null){
+    last=null;
+    pending=v;
+    ClassHub.sound('pick');
+    draw();
+    return;
+  }
+  if(pending===v){
+    last=null;
+    pending=null;
+    draw();
+    return;
+  }
+  const a=pending;
+  pending=null;
+  pairs.push([a,v]);
+  last=replay(pairs);
+  const info=report(last);
+  showMsg(info[0],info[1]);
+  redraw();
+  ClassHub.sound(last.found?'flip':'place');
+}
+ClassHub.answer(function(){return pairs.map(function(q){return [q[0],q[1]];});});
+ClassHub.canCheck(false);
+ClassHub.restore(function(ans){
+  pairs=[];
+  if(Array.isArray(ans)) for(const q of ans) if(valid(q)) pairs.push([q[0],q[1]]);
+  pending=null;
+  ov={};
+  last=replay(pairs);
+  showMsg('',null);
+  redraw();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  pending=null;
+  ov={};
+  const list=pairs.slice();
+  const st={p:{},n:0};
+  const per=Math.min(800,Math.floor(3800/Math.max(1,list.length)));
+  for(let i=0;i<list.length;i++){
+    last=search(st,list[i][0],list[i][1]);
+    const info=report(last);
+    showMsg(info[0],info[1]);
+    counterEl.textContent=i+1;
+    draw();
+    ClassHub.sound('tap');
+    await ClassHub.wait(per);
+  }
+  const m=v.marks||{};
+  if(v.right){
+    ov.good=true;
+    draw();
+    await ClassHub.wait(600);
+    if(v.score<1){
+      showMsg(v.message,'warn');
+    }else{
+      ClassHub.pop(playEl);
+    }
+  }else{
+    ov.badEdges={};
+    for(const k of (m.edges||[])) ov.badEdges[k]=true;
+    if(m.vertex!==undefined && m.vertex!==null){
+      for(let i=0;i<3;i++){
+        ov.badVert=Number(m.vertex); draw();
+        await ClassHub.wait(200);
+        ov.badVert=null; draw();
+        await ClassHub.wait(150);
+      }
+      ov.badVert=Number(m.vertex); draw();
+    }else{
+      draw();
+    }
+    showMsg(v.message,'bad');
+  }
+  locked=false;
+});
+redraw();
+})();
+</script>
+</body></html>

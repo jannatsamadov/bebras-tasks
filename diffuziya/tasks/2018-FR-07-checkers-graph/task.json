@@ -1,0 +1,45 @@
+{
+  "id": "2018-FR-07-checkers-graph",
+  "year": "2018",
+  "kind": "page",
+  "title": "Checker's graph",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-07-checkers-graph",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Move the tokens in the grid so that your diagram has the same connexions as the objective.",
+        "There is a connexion between two tokens if they are on the same row or same column in the grid."
+      ],
+      "question": "Move the tokens so your diagram matches the objective.",
+      "explain": "A and B are in the same column, B and C are in the same row, and C and D are in the same column. No other two tokens share a row or a column.",
+      "grader": "2018-FR-07-checkers-graph",
+      "step": 0
+    },
+    {
+      "body": [
+        "Move the tokens in the grid so that your diagram has the same connexions as the objective.",
+        "There is a connexion between two tokens if they are on the same row or same column in the grid."
+      ],
+      "question": "Move the tokens so your diagram matches the objective.",
+      "explain": "A, B and C are all in the top row, so they are connected to each other. D is in B's column, E is in C's column, and D and E share the fourth row.",
+      "grader": "2018-FR-07-checkers-graph",
+      "step": 1
+    },
+    {
+      "body": [
+        "Move the tokens in the grid so that your diagram has the same connexions as the objective.",
+        "There is a connexion between two tokens if they are on the same row or same column in the grid."
+      ],
+      "question": "Move the tokens so your diagram matches the objective.",
+      "explain": "A, D and G are all in the top row, C, E and H are in the third row, and C, D and F are in the first column. B shares a column with E and a row with F.",
+      "grader": "2018-FR-07-checkers-graph",
+      "step": 2
+    }
+  ],
+  "height": 480,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

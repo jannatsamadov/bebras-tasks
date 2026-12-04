@@ -1,0 +1,51 @@
+{
+  "id": "2014-FR-04-gattaca",
+  "year": "2014",
+  "kind": "page",
+  "title": "Gattaca",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-04-gattaca",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "img:castor_small.png",
+        "Beavers challenges you to the next game. When you click on a box, it draws a letter from C, A, S or T.",
+        "Your goal is to get the word « CATS » By clicking on the minimum number of boxes.",
+        "Beavers is forced to make this word appear somewhere, but beware, it has an effective strategy to keep you away from succeeding to finding it easily!"
+      ],
+      "question": "Find the word CATS with as few clicks as you can.",
+      "explain": "Box 16 shows a C, and boxes 17, 18 and 19 then show A, T and S, so CATS fills boxes 16 to 19. Each box you open rules out the places where the word cannot fit.",
+      "grader": "2014-FR-04-gattaca",
+      "step": 0
+    },
+    {
+      "body": [
+        "img:castor_small.png",
+        "Beavers challenges you to the next game. When you click on a box, it draws a letter from C, A, S or T.",
+        "Your goal is to get the word « CATS » By clicking on the minimum number of boxes.",
+        "Beavers is forced to make this word appear somewhere, but beware, it has an effective strategy to keep you away from succeeding to finding it easily!"
+      ],
+      "question": "Find the word CATS with as few clicks as you can.",
+      "explain": "Boxes 26 to 29 show C, A, T and S, so CATS is in those four boxes. The other boxes you open only rule out the places where the word cannot fit.",
+      "grader": "2014-FR-04-gattaca",
+      "step": 1
+    },
+    {
+      "body": [
+        "img:castor_small.png",
+        "Beavers challenges you to the next game. When you click on a box, it draws a letter from C, A, S or T.",
+        "Your goal is to get the word « SATTACA » By clicking on the minimum number of boxes.",
+        "Beavers is forced to make this word appear somewhere, but beware, it has an effective strategy to keep you away from succeeding to finding it easily! The sequence can be either on the first line or on the second."
+      ],
+      "question": "Find the word SATTACA with as few clicks as you can.",
+      "explain": "On the second line, boxes 24 to 30 show S, A, T, T, A, C and A, so SATTACA is there. Each box you open rules out the places where the word cannot fit.",
+      "grader": "2014-FR-04-gattaca",
+      "step": 2
+    }
+  ],
+  "height": 220,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

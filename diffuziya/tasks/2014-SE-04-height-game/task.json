@@ -1,0 +1,60 @@
+{
+  "id": "2014-SE-04-height-game",
+  "year": "2014",
+  "kind": "page",
+  "title": "Paragliding",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SE-04-height-game",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Three beavers are making paragliding. A beaver can fly higher than the other beavers. A beaver may also be in front of other beavers.",
+        "Beavers transmit radio information about their position in the sky.",
+        "Castor A: “I am in front of two beavers.”",
+        "Castor B: “There is no beaver higher than me; and there is a beaver behind me.”",
+        "Castor C: “One beaver is higher than me and another one is lower than me.”",
+        "Can you find the position of the beavers in the sky?"
+      ],
+      "question": "Drag each beaver into a grid box.",
+      "explain": "B has no beaver higher than it, so it is on the top row, and C, with one beaver above and one below, is in the middle row. A is in front of both others, so it is in the right column, B is in the middle column, and C is behind it in the left column.",
+      "grader": "2014-SE-04-height-game",
+      "step": 0
+    },
+    {
+      "body": [
+        "Four beavers are making paragliding. A beaver can fly higher than the other beavers. A beaver may also be in front of other beavers.",
+        "Beavers transmit radio information about their position in the sky.",
+        "Castor A: “There are 2 beavers higher than me and 1 lower than me.”",
+        "Castor B: “There is no beaver in front of me.”",
+        "Castor C: “There are 3 beavers lower than me: 1 in front of me and 2 behind me.”",
+        "Castor D: “There are 3 beavers in front of me and no beaver lower than me.”",
+        "Can you find the position of the beavers in the sky?"
+      ],
+      "question": "Drag each beaver into a grid box.",
+      "explain": "C is the highest beaver, with three lower than it, so it is on the top row. D has no beaver lower than it, so it is on the bottom row, and with three beavers in front of it, it is in the far-left column; B has no beaver in front of it, so it is in the far-right column.",
+      "grader": "2014-SE-04-height-game",
+      "step": 1
+    },
+    {
+      "body": [
+        "Five beavers are making paragliding. A beaver can fly higher than the other beavers. A beaver may also be in front of other beavers.",
+        "Beavers transmit radio information about their position in the sky.",
+        "Beaver A: “There are 3 beavers higher than me: 1 in front of me, and 2 behind me.”",
+        "Beaver B: “There are 4 beavers higher than me: 3 in front of me, and 1 behind me.”",
+        "Beaver C: “There is only one beaver higher than me, and it is before me.”",
+        "Beaver D: “There is no beaver higher than me.”",
+        "Beaver E: “There are only 2 beavers higher than me, and the two are in front of me.”",
+        "Can you find the position of the beavers in the sky?"
+      ],
+      "question": "Drag each beaver into a grid box.",
+      "explain": "D has no beaver higher than it, so it is on the top row, and B, with four beavers higher, is on the bottom row. E has two beavers higher and both are in front of it, so it is in the third row, far-left column, and C, with only D higher and in front of it, is in the second row, middle column.",
+      "grader": "2014-SE-04-height-game",
+      "step": 2
+    }
+  ],
+  "height": 400,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

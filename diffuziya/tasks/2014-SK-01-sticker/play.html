@@ -1,0 +1,319 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-SK-01-sticker (Monika Gujberová, mgujberova@gmail.com , Slovakia. ; Mathias Hiron, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SK-01-sticker -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="main-svg" style="touch-action:none;user-select:none;-webkit-user-select:none"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const STICKERS=['easy0.png','easy1.png','easy2.png','easy3.png','fish_2.png','fish_3.png','aquarium_plant.png'];
+const LEVELS=[
+  {kind:'order',n:4,w:770,h:350,centers:[[165,245],[315,245],[465,245],[615,245]],fixed:[[0,1],[1,2],[2,3]]},
+  {kind:'order',n:6,w:770,h:550,centers:[[240,195],[540,195],[390,345],[240,495],[390,495],[540,495]],fixed:[[0,2],[1,2],[1,5],[2,3],[2,4]]},
+  {kind:'arrows',n:7,w:770,h:550,centers:[[230,160],[390,95],[550,160],[220,305],[560,305],[300,435],[480,435]],fixed:[]}
+];
+const L=LEVELS[ClassHub.step]||LEVELS[0];
+const NS='http://www.w3.org/2000/svg';
+const R=65, HALF=45, STRIP_Y=55;
+const svg=document.getElementById('main-svg');
+const msgEl=document.getElementById('msg');
+let slots=[], strip=[], links=[], pos=[], selected=null, locked=false, paint={}, drag=null;
+
+function init(){
+  pos=L.centers.map(c=>c.slice());
+  if(L.kind==='order'){
+    slots=new Array(L.n).fill(null);
+    strip=[];
+    for(let s=0;s<L.n;s++) strip.push(s);
+  }
+}
+init();
+
+function C(name){ return ClassHub.color(name); }
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+function toSvg(e){
+  const p=svg.createSVGPoint();
+  p.x=e.clientX; p.y=e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function stripCenter(k){ return [L.w/2+(k-(strip.length-1)/2)*90, STRIP_Y]; }
+function hasAnswer(){ return L.kind==='order' ? slots.some(s=>s!==null) : links.length>0; }
+function changed(){ paint={}; msgEl.textContent=''; render(); }
+
+function drawArrow(a,b,color,hitKey){
+  const dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy), ux=dx/len, uy=dy/len;
+  const sx=a[0]+ux*R, sy=a[1]+uy*R, ex=b[0]-ux*R, ey=b[1]-uy*R;
+  el('line',{x1:sx,y1:sy,x2:ex-ux*12,y2:ey-uy*12,stroke:color,'stroke-width':3,'stroke-linecap':'round'},svg);
+  const bx=ex-ux*14, by=ey-uy*14, px=-uy*6, py=ux*6;
+  el('polygon',{points:ex+','+ey+' '+(bx+px)+','+(by+py)+' '+(bx-px)+','+(by-py),fill:color},svg);
+  if(hitKey) el('line',{x1:sx,y1:sy,x2:ex,y2:ey,stroke:'transparent','stroke-width':24,'pointer-events':'stroke','data-kind':'edge','data-edge':hitKey},svg);
+}
+
+function drawSticker(id,cx,cy,from,paintKey){
+  const p=paintKey?paint[paintKey]:null;
+  const frame=p==='good'?[C('good'),4]:p==='bad'?[C('bad'),4]:[C('text'),1];
+  const g=el('g',{'data-kind':'piece','data-id':id,'data-from':from},svg);
+  el('rect',{x:cx-HALF,y:cy-HALF,width:90,height:90,rx:8,fill:C('soft'),stroke:frame[0],'stroke-width':frame[1]},g);
+  el('rect',{x:cx-40,y:cy-40,width:80,height:80,fill:C('surface')},g);
+  el('image',{href:STICKERS[id],x:cx-40,y:cy-40,width:80,height:80,'pointer-events':'none'},g);
+  return g;
+}
+
+function drawOrder(){
+  L.fixed.forEach(([a,b])=>drawArrow(L.centers[a],L.centers[b],C('text'),null));
+  L.centers.forEach(c=>el('rect',{x:c[0]-HALF,y:c[1]-HALF,width:90,height:90,rx:8,fill:C('soft')},svg));
+  slots.forEach((id,i)=>{ if(id!==null) drawSticker(id,L.centers[i][0],L.centers[i][1],String(i),'p'+i); });
+  strip.forEach((id,k)=>{ const c=stripCenter(k); drawSticker(id,c[0],c[1],'strip',null); });
+}
+
+function drawArrows(){
+  el('rect',{x:0,y:0,width:L.w,height:L.h,rx:12,fill:C('soft'),stroke:C('line'),'stroke-width':3},svg);
+  links.forEach(k=>{
+    const [a,b]=k.split(',').map(Number);
+    const p=paint['e'+k];
+    drawArrow(pos[a],pos[b],p==='bad'?C('bad'):p==='good'?C('good'):C('text'),k);
+  });
+  pos.forEach((c,v)=>{
+    const p=paint['v'+v];
+    const sel=selected===v;
+    const frame=sel?[C('primary'),5]:p==='good'?[C('good'),4]:p==='bad'?[C('bad'),4]:[C('text'),1];
+    const g=el('g',{'data-kind':'vertex','data-v':v},svg);
+    el('rect',{x:c[0]-HALF,y:c[1]-HALF,width:90,height:90,rx:8,fill:C('soft'),stroke:frame[0],'stroke-width':frame[1]},g);
+    el('rect',{x:c[0]-40,y:c[1]-40,width:80,height:80,fill:C('surface')},g);
+    el('image',{href:STICKERS[v],x:c[0]-40,y:c[1]-40,width:80,height:80,'pointer-events':'none'},g);
+  });
+}
+
+function render(){
+  svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=L.w+'px';
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  if(L.kind==='order') drawOrder(); else drawArrows();
+  ClassHub.canCheck(hasAnswer());
+}
+
+function targetAt(x,y){
+  for(let i=0;i<L.n;i++){
+    const c=L.centers[i];
+    if(Math.abs(x-c[0])<=60 && Math.abs(y-c[1])<=60) return i;
+  }
+  return 'strip';
+}
+
+function dropPiece(id,from,target){
+  if(from==='strip' && target==='strip') return;
+  if(from==='strip') strip.splice(strip.indexOf(id),1);
+  else slots[+from]=null;
+  if(target==='strip'){
+    strip.push(id);
+    return;
+  }
+  const occupant=slots[target];
+  if(occupant!==null){
+    if(from==='strip') strip.push(occupant);
+    else slots[+from]=occupant;
+  }
+  slots[target]=id;
+}
+
+function clickVertex(v){
+  if(selected===null){
+    selected=v;
+    ClassHub.sound('pick');
+  }else if(selected===v){
+    selected=null;
+  }else{
+    pair(selected,v);
+    selected=null;
+    ClassHub.sound('place');
+  }
+  changed();
+}
+
+function pair(a,b){
+  const ab=a+','+b, ba=b+','+a;
+  if(links.includes(ab)) return;
+  links=links.filter(k=>k!==ba);
+  links.push(ab);
+}
+
+function clampPos(p){
+  return [Math.min(Math.max(p[0],46),L.w-45), Math.min(Math.max(p[1],46),L.h-45)];
+}
+
+function goodPos(v,p){
+  for(let u=0;u<pos.length;u++){
+    if(u===v) continue;
+    if(Math.max(Math.abs(pos[u][0]-p[0]),Math.abs(pos[u][1]-p[1]))<130) return false;
+  }
+  return true;
+}
+
+svg.addEventListener('pointerdown',function(e){
+  if(locked || !e.isPrimary) return;
+  const p=toSvg(e);
+  const hit=e.target.closest?e.target.closest('[data-kind]'):null;
+  const kind=hit?hit.getAttribute('data-kind'):'none';
+  if(kind==='piece'){
+    const id=+hit.getAttribute('data-id');
+    const from=hit.getAttribute('data-from');
+    const c0=from==='strip'?stripCenter(strip.indexOf(id)):L.centers[+from];
+    drag={kind:'piece',id:id,from:from,x0:p.x,y0:p.y,cx0:c0[0],cy0:c0[1],moved:false,g:hit};
+  }else if(kind==='vertex'){
+    const v=+hit.getAttribute('data-v');
+    drag={kind:'vertex',v:v,x0:p.x,y0:p.y,start:pos[v].slice(),moved:false};
+  }else if(kind==='edge'){
+    drag={kind:'edge',key:hit.getAttribute('data-edge'),x0:p.x,y0:p.y,moved:false};
+  }else{
+    drag={kind:'none',x0:p.x,y0:p.y,moved:false};
+  }
+  svg.setPointerCapture(e.pointerId);
+});
+
+svg.addEventListener('pointermove',function(e){
+  if(!drag) return;
+  const p=toSvg(e);
+  const dx=p.x-drag.x0, dy=p.y-drag.y0;
+  if(!drag.moved){
+    if(Math.hypot(dx,dy)<5) return;
+    drag.moved=true;
+    if(drag.kind==='piece') svg.appendChild(drag.g);
+  }
+  if(drag.kind==='piece'){
+    drag.g.setAttribute('transform','translate('+dx+','+dy+')');
+  }else if(drag.kind==='vertex'){
+    const cand=clampPos([drag.start[0]+dx,drag.start[1]+dy]);
+    if(goodPos(drag.v,cand)){
+      pos[drag.v]=cand;
+      changed();
+    }
+  }
+});
+
+svg.addEventListener('pointerup',function(e){
+  if(!drag) return;
+  const d=drag;
+  drag=null;
+  if(d.kind==='piece'){
+    if(d.moved){
+      const p=toSvg(e);
+      dropPiece(d.id,d.from,targetAt(d.cx0+(p.x-d.x0),d.cy0+(p.y-d.y0)));
+      ClassHub.sound('place');
+      changed();
+    }
+  }else if(d.kind==='vertex'){
+    if(!d.moved) clickVertex(d.v);
+  }else if(d.kind==='edge'){
+    if(!d.moved){
+      links=links.filter(k=>k!==d.key);
+      ClassHub.sound('tap');
+      changed();
+    }
+  }else if(selected!==null){
+    selected=null;
+    changed();
+  }
+});
+
+svg.addEventListener('pointercancel',function(){
+  drag=null;
+  render();
+});
+
+ClassHub.answer(function(){
+  if(L.kind==='order') return slots.slice();
+  return links.map(k=>k.split(',').map(Number));
+});
+
+ClassHub.restore(function(ans){
+  paint={};
+  selected=null;
+  if(L.kind==='order'){
+    slots=new Array(L.n).fill(null);
+    const used={};
+    for(let i=0;i<L.n;i++){
+      const s=Array.isArray(ans)?ans[i]:null;
+      if(Number.isInteger(s) && s>=0 && s<L.n && !used[s]){
+        slots[i]=s;
+        used[s]=true;
+      }
+    }
+    strip=[];
+    for(let s=0;s<L.n;s++) if(!used[s]) strip.push(s);
+  }else{
+    links=[];
+    if(Array.isArray(ans)){
+      ans.forEach(e=>{
+        if(Array.isArray(e) && e.length===2 && e.every(x=>Number.isInteger(x) && x>=0 && x<L.n) && e[0]!==e[1]){
+          const k=e[0]+','+e[1];
+          if(!links.includes(k)) links.push(k);
+        }
+      });
+    }
+  }
+  render();
+});
+
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  selected=null;
+  paint={};
+  msgEl.textContent='';
+  const marks=v.marks||{};
+  const badSlots=marks.slots||[];
+  const badEdges=(marks.edges||[]).map(e=>e[0]+','+e[1]);
+  render();
+  if(L.kind==='order'){
+    for(let i=0;i<L.n;i++){
+      if(slots[i]===null) continue;
+      const bad=!v.right && badSlots.includes(i);
+      paint['p'+i]=bad?'bad':'good';
+      render();
+      if(bad){
+        const g=svg.querySelector('[data-from="'+i+'"]');
+        if(g) ClassHub.shake(g);
+        ClassHub.sound('tap');
+      }else{
+        ClassHub.sound('place');
+      }
+      await ClassHub.wait(400);
+    }
+  }else{
+    for(const k of links.slice()){
+      paint['e'+k]=!v.right && badEdges.includes(k)?'bad':'good';
+      render();
+      ClassHub.sound('tap');
+      await ClassHub.wait(350);
+    }
+  }
+  if(v.right){
+    if(L.kind==='order'){
+      slots.forEach((s,i)=>{ if(s!==null) paint['p'+i]='good'; });
+    }else{
+      pos.forEach((c,vi)=>{ paint['v'+vi]='good'; });
+    }
+    render();
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    msgEl.textContent=v.message||'';
+  }
+  locked=false;
+});
+
+ClassHub.onTheme(function(){ render(); });
+render();
+})();
+</script>
+</body></html>

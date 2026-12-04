@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2011/2011-FR-06 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-FR-06 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <svg id="board"></svg>
+  <input id="cmd" class="ch-input" type="text" value="GGBG" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:260px;max-width:100%;text-align:center;font-size:18px;letter-spacing:2px">
+  <button id="run" class="ch-btn ghost sm" type="button">Run</button>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const NR = 7, NC = 10, CELL = 44;
+const WALLS = [[0,0],[0,1],[0,6],[0,7],[1,0],[1,1],[2,4],[2,5],[2,8],[2,9],[3,0],[3,1],[3,8],[3,9],[4,0],[4,1],[4,4],[4,5],[4,6],[6,0],[6,1],[6,2],[6,3],[6,4],[6,6],[6,7],[6,8],[6,9]];
+const EXITS = [[0,4],[0,3]];
+const START = [4,9];
+const MOVES = {G:[0,-1], D:[0,1], H:[-1,0], B:[1,0]};
+const NS = 'http://www.w3.org/2000/svg';
+const board = document.getElementById('board');
+const input = document.getElementById('cmd');
+const msgEl = document.getElementById('msg');
+const play = document.getElementById('play');
+let locked = false;
+
+function norm(s){ return String(s == null ? '' : s).replace(/\s/g,'').toUpperCase(); }
+function has(list, r, c){ return list.some(p => p[0] === r && p[1] === c); }
+function el(tag, attrs){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+function walk(cmds){
+  for (const ch of cmds) if (!MOVES[ch]) return [START];
+  let r = START[0], c = START[1];
+  const path = [[r, c]];
+  for (let t = 0; ; t++) {
+    if (has(EXITS, r, c) || t === cmds.length) return path;
+    const m = MOVES[cmds[t]];
+    r += m[0];
+    c += m[1];
+    if (r < 0 || r >= NR || c < 0 || c >= NC) return path;
+    path.push([r, c]);
+    if (has(WALLS, r, c)) return path;
+  }
+}
+
+function draw(path, good, bad){
+  const W = NC * CELL, H = NR * CELL;
+  board.innerHTML = '';
+  board.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  board.setAttribute('width', '100%');
+  board.style.maxWidth = W + 'px';
+  const defs = el('defs', {});
+  const pat = el('pattern', {id: 'hatch', width: 10, height: 10, patternUnits: 'userSpaceOnUse'});
+  pat.appendChild(el('image', {href: '5.png', x: 0, y: 0, width: 10, height: 10, preserveAspectRatio: 'none'}));
+  defs.appendChild(pat);
+  board.appendChild(defs);
+  for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) {
+    const fill = has(WALLS, r, c) ? ClassHub.color('text') : has(EXITS, r, c) ? 'url(#hatch)' : ClassHub.color('surface');
+    board.appendChild(el('rect', {x: c * CELL, y: r * CELL, width: CELL, height: CELL, fill: fill, stroke: ClassHub.color('text'), 'stroke-width': 2}));
+  }
+  if (good) path.forEach(p => board.appendChild(el('rect', {x: p[1] * CELL, y: p[0] * CELL, width: CELL, height: CELL, fill: ClassHub.color('good'), 'fill-opacity': 0.55})));
+  if (bad) board.appendChild(el('rect', {x: bad[1] * CELL, y: bad[0] * CELL, width: CELL, height: CELL, fill: ClassHub.color('bad'), 'fill-opacity': 0.7}));
+  const cx = p => p[1] * CELL + CELL / 2;
+  const cy = p => p[0] * CELL + CELL / 2;
+  path.forEach((p, i) => {
+    if (i < path.length - 1) board.appendChild(el('image', {href: '3.png', x: cx(p) - 6, y: cy(p) - 6, width: 12, height: 12}));
+  });
+  const last = path[path.length - 1];
+  board.appendChild(el('image', {href: '4.png', x: cx(last) - 12, y: cy(last) - 12, width: 24, height: 24}));
+  path.forEach((p, i) => {
+    if (i === 0) return;
+    const t = el('text', {x: p[1] * CELL + 4, y: p[0] * CELL + 14, 'font-size': 13, 'font-weight': 'bold', fill: has(WALLS, p[0], p[1]) ? ClassHub.color('surface') : ClassHub.color('text')});
+    t.textContent = i;
+    board.appendChild(t);
+  });
+}
+
+// the original's example "GGBG" is filled in; Check is on once the student has changed it
+let edited = false, running = 0;
+function sync(){ ClassHub.canCheck(edited && norm(input.value) !== ''); }
+
+// Run (the original's "Exécuter", the text says to run the example): the robot walks the program, no verdict, then back to the start
+document.getElementById('run').addEventListener('click', async function(){
+  if (locked) return;
+  const me = ++running;
+  msgEl.textContent = '';
+  const path = walk(norm(input.value));
+  const ms = Math.max(120, Math.min(350, Math.floor(3600 / path.length)));
+  for (let i = 1; i <= path.length; i++) {
+    draw(path.slice(0, i), false, null);
+    if (i > 1) ClassHub.sound('tap');
+    await ClassHub.wait(ms);
+    if (me !== running || locked) return;
+  }
+  await ClassHub.wait(1200);
+  if (me === running && !locked) draw([START], false, null);
+});
+
+ClassHub.answer(function(){ return norm(input.value); });
+ClassHub.restore(function(ans){
+  edited = typeof ans === 'string' && ans !== '';
+  input.value = edited ? ans : 'GGBG';
+  running++;
+  msgEl.textContent = '';
+  draw([START], false, null);
+  sync();
+});
+ClassHub.onVerdict(async function(v){
+  running++;
+  locked = true;
+  input.disabled = true;
+  msgEl.textContent = '';
+  const path = walk(norm(input.value));
+  const ms = Math.max(120, Math.min(350, Math.floor(3600 / path.length)));
+  draw([START], false, null);
+  for (let i = 2; i <= path.length; i++) {
+    draw(path.slice(0, i), false, null);
+    ClassHub.sound('tap');
+    await ClassHub.wait(ms);
+  }
+  if (v.right) {
+    draw(path, true, null);
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  } else {
+    draw(path, false, v.marks && v.marks.cell ? v.marks.cell : null);
+    msgEl.textContent = v.message || '';
+  }
+  locked = false;
+  input.disabled = false;
+});
+input.addEventListener('input', function(){
+  if (locked) return;
+  edited = true;
+  running++;
+  msgEl.textContent = '';
+  draw([START], false, null);
+  sync();
+});
+draw([START], false, null);
+sync();
+})();
+</script>
+</body></html>

@@ -1,0 +1,47 @@
+{
+  "id": "2011-SK-08",
+  "year": "2011",
+  "kind": "card",
+  "title": "Lucie's Friends",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-SK-08",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Lucie and her friends have joined a social network. The picture below shows the network of Lucie's friends and her friends' friends.",
+        "img:2011-SK-08.png",
+        "In this picture, two people are joined by a line if they are friends on the social network. So Sira is Lucie's friend, but Jules is not a friend of Lucie."
+      ],
+      "question": "Below, tick the boxes next to the names of the people who are not Lucie's friends on this social network.",
+      "explain": "Lucie's friends are only the people linked directly to her by a line. Everyone else in the network, including friends of her friends, is not her friend and must be ticked."
+    }
+  ],
+  "options": [
+    "Thomas",
+    "Kim",
+    "Félix",
+    "Sarah",
+    "Sandy",
+    "Sira",
+    "Karim",
+    "Ahmed",
+    "Laure",
+    "Jules",
+    "Kévin",
+    "Manon"
+  ],
+  "many": true,
+  "answer": [
+    1,
+    3,
+    4,
+    7,
+    8,
+    9,
+    10
+  ],
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

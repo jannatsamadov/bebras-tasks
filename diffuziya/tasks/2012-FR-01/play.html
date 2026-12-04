@@ -1,0 +1,187 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2012/2012-FR-01 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-01 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div class="ch-card" style="padding:8px;text-align:center">
+    <div style="font-weight:bold;margin-bottom:4px;font-size:13px;color:var(--ch-text)">Goal</div>
+    <svg id="goal-svg"></svg>
+  </div>
+  <div id="board-wrap" style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <svg id="grid-svg"></svg>
+  </div>
+  <div id="count" style="min-height:1.2em;font-size:13px;color:var(--ch-muted)"></div>
+  <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px">
+    <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ch-text)">Beaver's moves:
+      <input id="in0" class="ch-input" type="text" maxlength="40" style="font-family:Courier,'Courier New',monospace;font-size:1.1em;width:190px" autocomplete="off"></label>
+    <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ch-text)">Raton's moves:
+      <input id="in1" class="ch-input" type="text" maxlength="40" style="font-family:Courier,'Courier New',monospace;font-size:1.1em;width:190px" autocomplete="off"></label>
+    <button id="run" class="ch-btn ghost sm" type="button" style="align-self:center">Run</button>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const DIRS={N:[-1,0],S:[1,0],O:[0,-1],E:[0,1]};
+const WALLS=[[0,0,0,0],[0,1,1,1],[0,0,0,0],[1,0,1,1],[0,0,0,0]];
+const START=[[0,3],[4,3]];
+const GOAL=[[4,3],[0,3]];
+const CS=56, PAD=8;
+const W=4*CS+2*PAD, H=5*CS+2*PAD;
+const in0=document.getElementById('in0');
+const in1=document.getElementById('in1');
+const goalSvg=document.getElementById('goal-svg');
+const gridSvg=document.getElementById('grid-svg');
+const boardWrap=document.getElementById('board-wrap');
+const countEl=document.getElementById('count');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+let locked=false;
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function inside(p){return p[0]>=0&&p[0]<=4&&p[1]>=0&&p[1]<=3;}
+function move(p,letter){const d=Object.prototype.hasOwnProperty.call(DIRS,letter)?DIRS[letter]:null;return d?[p[0]+d[0],p[1]+d[1]]:p.slice();}
+function hasCell(list,p){return list.some(q=>q[0]===p[0]&&q[1]===p[1]);}
+function drawBoard(svg,frogs,opts){
+  opts=opts||{};
+  const red=opts.red||[], green=opts.green||[];
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=W+'px';
+  svg.innerHTML='';
+  for(let r=0;r<5;r++){
+    for(let c=0;c<4;c++){
+      const rect=ns('rect');
+      const x=PAD+c*CS, y=PAD+r*CS;
+      rect.setAttribute('x',x);rect.setAttribute('y',y);
+      rect.setAttribute('width',CS);rect.setAttribute('height',CS);
+      rect.setAttribute('fill',WALLS[r][c]?ClassHub.color('text'):ClassHub.color('surface'));
+      const p=[r,c];
+      if(hasCell(red,p)){rect.setAttribute('stroke',ClassHub.color('bad'));rect.setAttribute('stroke-width',5);}
+      else if(hasCell(green,p)){rect.setAttribute('stroke',ClassHub.color('good'));rect.setAttribute('stroke-width',5);}
+      else{rect.setAttribute('stroke',ClassHub.color('line'));rect.setAttribute('stroke-width',1.5);}
+      svg.appendChild(rect);
+    }
+  }
+  const letters=['C','R'];
+  const colours=[ClassHub.color('warn'),ClassHub.color('muted')];
+  for(let i=0;i<2;i++){
+    if(!frogs[i])continue;
+    const cx=PAD+frogs[i][1]*CS+CS/2, cy=PAD+frogs[i][0]*CS+CS/2;
+    const circ=ns('circle');
+    circ.setAttribute('cx',cx);circ.setAttribute('cy',cy);circ.setAttribute('r',CS*0.36);
+    circ.setAttribute('fill',colours[i]);circ.setAttribute('stroke',ClassHub.color('text'));circ.setAttribute('stroke-width',2);
+    svg.appendChild(circ);
+    const t=ns('text');
+    t.setAttribute('x',cx);t.setAttribute('y',cy+7);t.setAttribute('text-anchor','middle');
+    t.setAttribute('font-size',20);t.setAttribute('font-weight','bold');t.setAttribute('fill',ClassHub.color('text'));
+    t.textContent=letters[i];
+    svg.appendChild(t);
+  }
+}
+function clearVerdictView(){
+  msgEl.textContent='';
+  countEl.textContent='';
+  drawBoard(gridSvg,START,{});
+}
+// the original's program of Beaver and Raton (5 jumps), which the text asks to run
+const DEFAULT=['OOOSS','OONNO'];
+let edited=false, running=0;
+function updateCanCheck(){
+  ClassHub.canCheck(edited&&(in0.value.trim()!==''||in1.value.trim()!==''));
+}
+function onInput(){
+  if(locked)return;
+  running++;
+  edited=true;
+  clearVerdictView();
+  updateCanCheck();
+}
+in0.addEventListener('input',onInput);
+in1.addEventListener('input',onInput);
+in0.value=DEFAULT[0];in1.value=DEFAULT[1];
+drawGoal();
+clearVerdictView();
+function drawGoal(){drawBoard(goalSvg,GOAL,{});}
+// Run (the original's "Exécuter"): the frogs jump until the program ends or a frog cannot go on; no verdict, then back to the start
+function free(p){return inside(p)&&!WALLS[p[0]][p[1]];}
+document.getElementById('run').addEventListener('click',async function(){
+  if(locked)return;
+  const me=++running;
+  clearVerdictView();
+  const seqs=[in0.value.trim().toUpperCase(),in1.value.trim().toUpperCase()];
+  const n=Math.max(seqs[0].length,seqs[1].length);
+  let p=[START[0].slice(),START[1].slice()];
+  for(let s=0;s<n;s++){
+    const np=[move(p[0],seqs[0][s]),move(p[1],seqs[1][s])];
+    if(!free(np[0])||!free(np[1])||(np[0][0]===np[1][0]&&np[0][1]===np[1][1]))break;
+    p=np;
+    drawBoard(gridSvg,p,{});
+    countEl.textContent='Jump '+(s+1);
+    ClassHub.sound('tap');
+    await ClassHub.wait(400);
+    if(me!==running||locked)return;
+  }
+  await ClassHub.wait(1200);
+  if(me===running&&!locked)clearVerdictView();
+});
+ClassHub.answer(()=>[in0.value.trim(),in1.value.trim()]);
+ClassHub.restore(function(ans){
+  const saved=Array.isArray(ans)&&typeof ans[0]==='string'&&typeof ans[1]==='string';
+  in0.value=saved?ans[0]:DEFAULT[0];
+  in1.value=saved?ans[1]:DEFAULT[1];
+  edited=saved;
+  running++;
+  clearVerdictView();
+  updateCanCheck();
+});
+ClassHub.onVerdict(async function(v){
+  running++;
+  locked=true;
+  in0.readOnly=true;in1.readOnly=true;
+  msgEl.textContent='';
+  countEl.textContent='';
+  const seqs=[in0.value.trim().toUpperCase(),in1.value.trim().toUpperCase()];
+  const n=Math.min(seqs[0].length,seqs[1].length);
+  const m=v.marks||{};
+  const crashed=typeof m.step==='number';
+  const stopAt=crashed?m.step:n-1;
+  const delay=Math.max(60,Math.min(400,Math.floor(4000/(stopAt+2))));
+  let p=[START[0].slice(),START[1].slice()];
+  const seen=[p[0],p[1]];
+  drawBoard(gridSvg,p,{});
+  for(let s=0;s<=stopAt&&s<n;s++){
+    const np=[move(p[0],seqs[0][s]),move(p[1],seqs[1][s])];
+    if(crashed&&s===m.step){
+      if(m.frog===undefined)p=np;
+      drawBoard(gridSvg,p,{red:[m.cell]});
+      ClassHub.sound('flip');
+      ClassHub.shake(boardWrap);
+      break;
+    }
+    p=np;
+    seen.push(p[0],p[1]);
+    drawBoard(gridSvg,p,{});
+    countEl.textContent='Jump '+(s+1);
+    ClassHub.sound('tap');
+    await ClassHub.wait(delay);
+  }
+  if(v.right){
+    drawBoard(gridSvg,p,{green:seen});
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+  }else{
+    if(!crashed){
+      drawBoard(gridSvg,p,{red:[p[0],p[1]]});
+      ClassHub.shake(boardWrap);
+    }
+    msgEl.textContent=v.message||'';
+    locked=false;
+    in0.readOnly=false;in1.readOnly=false;
+  }
+});
+})();
+</script>
+</body></html>

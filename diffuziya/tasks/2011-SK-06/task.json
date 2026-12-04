@@ -1,0 +1,32 @@
+{
+  "id": "2011-SK-06",
+  "year": "2011",
+  "kind": "card",
+  "title": "Turtle robot",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-SK-06",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The turtle robot follows these commands:",
+        "[[2011-SK-06-1.png]] Turn right (a quarter turn)",
+        "[[2011-SK-06-2.png]] Turn left (a quarter turn)",
+        "[[2011-SK-06-3.png]] Move slowly forward 10 steps",
+        "The robot has been programmed to move by running a sequence of commands in a loop. This means it runs the sequence once, and when it finishes, it starts again from the beginning, and so on."
+      ],
+      "question": "The turtle robot moved in a square. Which of the following sequences of commands did it repeat in a loop?",
+      "explain": "Repeating forward 10 steps, turn right, forward 10 steps, turn right in a loop traces a square with sides of 10 steps. The other sequences either turn left, use a different number of forward moves, or trace a rectangle or a straight back-and-forth path."
+    }
+  ],
+  "options": [
+    "[[2011-SK-06-3.png]] [[2011-SK-06-1.png]] [[2011-SK-06-3.png]] [[2011-SK-06-1.png]]",
+    "[[2011-SK-06-3.png]] [[2011-SK-06-1.png]] [[2011-SK-06-3.png]] [[2011-SK-06-2.png]]",
+    "[[2011-SK-06-1.png]] [[2011-SK-06-3.png]] [[2011-SK-06-1.png]] [[2011-SK-06-3.png]] [[2011-SK-06-3.png]]",
+    "[[2011-SK-06-1.png]] [[2011-SK-06-3.png]] [[2011-SK-06-3.png]] [[2011-SK-06-1.png]]"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

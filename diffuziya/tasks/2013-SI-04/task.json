@@ -1,0 +1,26 @@
+{
+  "id": "2013-SI-04",
+  "year": "2013",
+  "kind": "page",
+  "title": "Necklace Length",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SI-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has made a necklace, but he is not sure that it is the right size.",
+        "The drawing shows the clasps at each end of the necklace and the lengths of the strings between the beads.",
+        "If the necklace is stretched by pulling on the clasps, what will its length be between the two clasps?"
+      ],
+      "question": "Type the length of the stretched necklace between the two clasps.",
+      "explain": "When the necklace is stretched, its length is the shortest path from one clasp to the other along the strings: 6 + 8 + 2 + 6 + 4 + 3 + 3 = 32.",
+      "grader": "2013-SI-04",
+      "step": 0
+    }
+  ],
+  "height": 330,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

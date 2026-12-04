@@ -1,0 +1,37 @@
+{
+  "id": "2014-FR-19-summed-row",
+  "year": "2014",
+  "kind": "page",
+  "title": "Secret Position",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-19-summed-row",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Some beavers are at certain positions along a path. To protect themselves from spies, the beavers use a grid of numbers to describe their positions.",
+        "The beavers have now completely changed their positions. You have recovered the matching grid of numbers. Can you find the new positions of the beavers?",
+        "Click in the boxes of the new positions to place or remove beavers."
+      ],
+      "question": "Place the beavers in their new positions.",
+      "explain": "The number goes up at the 3rd, 5th, 11th, 12th and 17th boxes, so a beaver goes in each of them. For example, it goes up from 0 to 1 at the 3rd box and from 4 to 5 at the 17th.",
+      "grader": "2014-FR-19-summed-row",
+      "step": 0
+    },
+    {
+      "body": [
+        "Some small beavers and some big beavers are at certain positions along a path. To protect themselves from spies, the beavers use a grid of numbers to describe their positions.",
+        "The beavers have now completely changed their positions. You have recovered the matching grid of numbers. Can you find the new positions of the small and big beavers?",
+        "Click one or more times in the boxes of the new positions to place small and big beavers there."
+      ],
+      "question": "Place the small and big beavers in their new positions.",
+      "explain": "The number goes up at the 3rd, 5th and 12th boxes, so a big beaver goes in each of them. It goes down from 2 to 1 at the 11th and 17th boxes, so a small beaver goes in each of those.",
+      "grader": "2014-FR-19-summed-row",
+      "step": 1
+    }
+  ],
+  "height": 380,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

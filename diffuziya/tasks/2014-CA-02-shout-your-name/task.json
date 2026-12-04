@@ -1,0 +1,78 @@
+{
+  "id": "2014-CA-02-shout-your-name",
+  "year": "2014",
+  "kind": "page",
+  "title": "The Speeches",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-CA-02-shout-your-name",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The diagram shows the family tree of Julien, with Paul and Émilie (Julien's parents), César and Hélène (Émilie's parents), and Rodolf and Yasmine (César's parents).",
+        "All these people get together for a family reunion. Each person will give a short speech, following this ritual.",
+        "When a person gets a tap on the shoulder:",
+        "- If their parents are not there:",
+        "   1. they give their speech.",
+        "- Otherwise, if their parents are there:",
+        "   1. they tap their father on the shoulder,",
+        "   2. they wait until their father has finished his speech,",
+        "   3. they tap their mother on the shoulder,",
+        "   4. they wait until their mother has finished her speech,",
+        "   5. they give their own speech.",
+        "To start the ritual, Julien taps himself on the shoulder.",
+        "Your goal is to find the order in which the people at the reunion gave their speeches."
+      ],
+      "question": "Drag the names into the order in which the people gave their speeches.",
+      "explain": "Julien first taps his father Paul. Paul has no parents there, so he speaks first. Then Julien taps his mother Émilie: Rodolf, Yasmine and César speak, then Hélène, then Émilie, and Julien speaks last.",
+      "grader": "2014-CA-02-shout-your-name",
+      "step": 0
+    },
+    {
+      "body": [
+        "The diagram shows the family tree of Julien, with Paul and Émilie (Julien's parents), César and Hélène (Émilie's parents), and Rodolf and Yasmine (César's parents).",
+        "All these people get together for a family reunion. Each person will give a short speech, following this ritual.",
+        "When a person gets a tap on the shoulder:",
+        "- If their parents are not there:",
+        "   1. they give their speech.",
+        "- Otherwise, if their parents are there:",
+        "   1. they tap their father on the shoulder,",
+        "   2. they wait until their father has finished his speech,",
+        "   3. they tap their mother on the shoulder,",
+        "   4. they wait until their mother has finished her speech,",
+        "   5. they give their own speech.",
+        "To start the ritual, Julien taps himself on the shoulder.",
+        "Your goal is to find the order in which the people at the reunion gave their speeches."
+      ],
+      "question": "Drag the names into the order in which the people gave their speeches.",
+      "explain": "Julien first taps his father Paul. Paul has no parents there, so he speaks first. Then Julien taps his mother Émilie: Rodolf, Yasmine and César speak, then Hélène, then Émilie, and Julien speaks last.",
+      "grader": "2014-CA-02-shout-your-name",
+      "step": 1
+    },
+    {
+      "body": [
+        "The diagram shows the family tree of Julien, with Paul and Émilie (Julien's parents), César and Hélène (Émilie's parents), and Rodolf and Yasmine (César's parents).",
+        "All these people get together for a family reunion. Each person will give a short speech, following this ritual.",
+        "When a person gets a tap on the shoulder:",
+        "- If their parents are not there:",
+        "   1. they give their speech.",
+        "- Otherwise, if their parents are there:",
+        "   1. they tap their father on the shoulder,",
+        "   2. they wait until their father has finished his speech,",
+        "   3. they tap their mother on the shoulder,",
+        "   4. they wait until their mother has finished her speech,",
+        "   5. they give their own speech.",
+        "To start the ritual, Julien taps himself on the shoulder.",
+        "Your goal is to find the order in which the people at the reunion gave their speeches."
+      ],
+      "question": "Drag the names into the order in which the people gave their speeches.",
+      "explain": "Julien first taps his father Paul. Paul has no parents there, so he speaks first. Then Julien taps his mother Émilie: Rodolf, Yasmine and César speak, then Hélène, then Émilie, and Julien speaks last.",
+      "grader": "2014-CA-02-shout-your-name",
+      "step": 2
+    }
+  ],
+  "height": 640,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

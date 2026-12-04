@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-SP-02-traffic (Mathias Hiron ; Inspired by Bebras task from Eugenio Bravo, eugenio.bravo@ehu.es, Spain ; Javier Bilbao, javier.bilbao@ehu.es, Spain ; Angelo, AndyMonika Gujberová, mgujberova@gmail.com , Slovakia., France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SP-02-traffic -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start;max-width:100%">
+    <svg id="graph"></svg>
+    <div style="max-width:100%;overflow-x:auto"><svg id="matrix"></svg></div>
+  </div>
+  <button id="try" class="ch-btn ghost sm">Try</button>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const P12=[[152,18],[33,44],[120,103],[210,110],[38,140],[205,200],[280,120],[72,230],[140,220],[40,330],[251,305],[160,360]];
+const DATA=[
+  {rows:['011100000','001000000','000001100','000000010','100100000','100100001','000000001','000010001','001000000'],
+   pos:[[152,18],[33,44],[38,140],[205,200],[280,120],[140,220],[40,330],[251,305],[160,360]]},
+  {rows:['001100000000','101000000000','000011000000','000000100000','010000011100','100100001011','100001000000','000000001000','001000000000','000000011000','000000100000','000000001110'],pos:P12},
+  {rows:['001000000000','100000000000','010110000000','100000100000','010000000100','001100101000','100000000010','001010000000','001000010111','000000010000','000001000000','000000000110'],pos:P12}
+];
+const NAMES='ABCDEFGHIJKL';
+const R=15, CELL=32, MARGIN=35;
+const d=DATA[Math.min(ClassHub.step,2)];
+const n=d.rows.length, T=n-1;
+const graphEl=document.getElementById('graph');
+const matrixEl=document.getElementById('matrix');
+const tryBtn=document.getElementById('try');
+const msgEl=document.getElementById('msg');
+let sel=[], beavers=null, walking=false, locked=false, runId=0;
+function fresh(){return {good:false,arrows:[],houses:[]};}
+let marks=fresh();
+function ns(tag,attrs,parent){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function has(i,j){return sel.some(p=>p[0]===i&&p[1]===j);}
+function listHas(list,i,j){return list.some(p=>p[0]===i&&p[1]===j);}
+function drawGraph(){
+  graphEl.innerHTML='';
+  graphEl.setAttribute('viewBox','0 0 300 400');
+  graphEl.setAttribute('width','100%');
+  graphEl.style.maxWidth='300px';
+  const pos=d.pos;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    if(d.rows[i][j]!=='1')continue;
+    const on=has(i,j);
+    let col=ClassHub.color('muted'), w=2, dash='2 4';
+    if(on){col=ClassHub.color('text');w=3;dash=null;}
+    if(marks.good&&on)col=ClassHub.color('good');
+    if(listHas(marks.arrows,i,j))col=ClassHub.color('bad');
+    const x1=pos[i][0], y1=pos[i][1], x2=pos[j][0], y2=pos[j][1];
+    const L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L;
+    const sx=x1+ux*R, sy=y1+uy*R, ex=x2-ux*(R+2), ey=y2-uy*(R+2);
+    const attrs={stroke:col,'stroke-width':w,'stroke-linecap':'round'};
+    if(dash)attrs['stroke-dasharray']=dash;
+    ns('line',Object.assign({x1:sx,y1:sy,x2:ex,y2:ey},attrs),graphEl);
+    const bx=ex-ux*9, by=ey-uy*9;
+    ns('line',{x1:ex,y1:ey,x2:bx-uy*5,y2:by+ux*5,stroke:col,'stroke-width':w,'stroke-linecap':'round'},graphEl);
+    ns('line',{x1:ex,y1:ey,x2:bx+uy*5,y2:by-ux*5,stroke:col,'stroke-width':w,'stroke-linecap':'round'},graphEl);
+  }
+  for(let i=0;i<n;i++){
+    const x=pos[i][0], y=pos[i][1];
+    let stroke=ClassHub.color('text'), sw=2;
+    if(marks.good){stroke=ClassHub.color('good');sw=4;}
+    if(marks.houses.indexOf(i)>=0){stroke=ClassHub.color('bad');sw=5;}
+    const g=ns('g',{},graphEl);
+    ns('circle',{cx:x,cy:y,r:R,fill:i===T?ClassHub.color('bad'):ClassHub.color('surface'),'fill-opacity':i===T?0.35:1,stroke:stroke,'stroke-width':sw},g);
+    ns('text',{x:x,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')},g).textContent=NAMES[i];
+  }
+  if(beavers)beavers.forEach(p=>{
+    const x=pos[p][0], y=pos[p][1];
+    ns('image',{href:'castor_tete.png',x:x-13,y:y-13,width:26,height:26,'pointer-events':'none'},graphEl);
+  });
+}
+function drawMatrix(){
+  matrixEl.innerHTML='';
+  const W=MARGIN+(n+1)*CELL+5;
+  matrixEl.setAttribute('viewBox','0 0 '+W+' '+W);
+  matrixEl.setAttribute('width',W);
+  matrixEl.setAttribute('height',W);
+  const head=ClassHub.color('soft'), grid=ClassHub.color('muted');
+  ns('rect',{x:MARGIN+CELL,y:MARGIN-CELL,width:n*CELL,height:CELL,fill:ClassHub.color('good'),'fill-opacity':0.25},matrixEl);
+  ns('rect',{x:MARGIN-CELL,y:MARGIN+CELL,width:CELL,height:n*CELL,fill:ClassHub.color('good'),'fill-opacity':0.25},matrixEl);
+  ns('text',{x:MARGIN+CELL+n*CELL/2,y:MARGIN-CELL+21,'text-anchor':'middle','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')},matrixEl).textContent='Arrival';
+  const dx=MARGIN-CELL+21, dy=MARGIN+CELL+n*CELL/2;
+  ns('text',{x:dx,y:dy,'text-anchor':'middle','font-size':14,'font-weight':'bold',fill:ClassHub.color('text'),transform:'rotate(-90 '+dx+' '+dy+')'},matrixEl).textContent='Departure';
+  for(let k=0;k<n;k++){
+    const top=MARGIN+(k+1)*CELL;
+    ns('rect',{x:top,y:MARGIN,width:CELL,height:CELL,fill:head,stroke:grid,'stroke-width':1},matrixEl);
+    ns('text',{x:top+CELL/2,y:MARGIN+CELL/2+5,'text-anchor':'middle','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')},matrixEl).textContent=NAMES[k];
+    ns('rect',{x:MARGIN,y:top,width:CELL,height:CELL,fill:head,stroke:grid,'stroke-width':1},matrixEl);
+    ns('text',{x:MARGIN+CELL/2,y:top+CELL/2+5,'text-anchor':'middle','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')},matrixEl).textContent=NAMES[k];
+  }
+  for(let a=0;a<n;a++)for(let b=0;b<n;b++){
+    const possible=d.rows[a][b]==='1';
+    const bad=listHas(marks.arrows,a,b);
+    let fill=possible?ClassHub.color('surface'):ClassHub.color('line');
+    if(possible&&has(a,b))fill=ClassHub.color('good');
+    const c=ns('rect',{x:MARGIN+(b+1)*CELL,y:MARGIN+(a+1)*CELL,width:CELL,height:CELL,fill:fill,stroke:bad?ClassHub.color('bad'):grid,'stroke-width':bad?3:1},matrixEl);
+    if(possible){
+      c.style.cursor='pointer';
+      c.addEventListener('click',()=>onCell(a,b));
+    }
+  }
+}
+function render(){
+  drawGraph();
+  drawMatrix();
+  tryBtn.textContent=walking?'Stop':'Try';
+  ClassHub.canCheck(sel.length>0);
+}
+function nextNodes(){
+  const nx=[];
+  for(let i=0;i<n;i++){
+    nx.push(i);
+    for(let j=0;j<n;j++)if(has(i,j))nx[i]=j;
+  }
+  return nx;
+}
+async function walk(my){
+  const nx=nextNodes();
+  beavers=[];
+  for(let i=0;i<n;i++)beavers.push(i);
+  render();
+  for(let k=0;k<n-1;k++){
+    const next=beavers.map(p=>nx[p]);
+    if(next.every((p,b)=>p===beavers[b]))break;
+    beavers=next;
+    render();
+    await ClassHub.wait(250);
+    if(my!==runId)return false;
+  }
+  return true;
+}
+function onCell(a,b){
+  if(locked)return;
+  runId++;
+  walking=false;
+  beavers=null;
+  marks=fresh();
+  msgEl.textContent='';
+  const k=sel.findIndex(p=>p[0]===a&&p[1]===b);
+  if(k>=0){sel.splice(k,1);ClassHub.sound('tap');}
+  else{sel.push([a,b]);ClassHub.sound('place');}
+  render();
+}
+tryBtn.addEventListener('click',async()=>{
+  if(locked)return;
+  if(walking){
+    runId++;
+    walking=false;
+    beavers=null;
+    render();
+    return;
+  }
+  walking=true;
+  marks=fresh();
+  msgEl.textContent='';
+  const my=++runId;
+  await walk(my);
+  if(my===runId){
+    walking=false;
+    beavers=null;
+    render();
+  }
+});
+ClassHub.answer(()=>sel.map(p=>[p[0],p[1]]));
+ClassHub.restore(function(a){
+  sel=[];
+  if(Array.isArray(a))for(const p of a){
+    if(Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&Number.isInteger(p[1])&&p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n&&d.rows[p[0]][p[1]]==='1'&&!has(p[0],p[1]))sel.push([p[0],p[1]]);
+  }
+  runId++;
+  walking=false;
+  beavers=null;
+  marks=fresh();
+  msgEl.textContent='';
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  msgEl.textContent='';
+  walking=false;
+  const my=++runId;
+  await walk(my);
+  if(v.right){
+    marks={good:true,arrows:[],houses:[]};
+    render();
+    ClassHub.sound('place');
+    await ClassHub.wait(500);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    const arrows=(v.marks&&v.marks.arrows)||[];
+    const houses=(v.marks&&v.marks.houses)||[];
+    marks=fresh();
+    for(const a of arrows){
+      marks.arrows.push(a);
+      render();
+      ClassHub.sound('tap');
+      await ClassHub.wait(Math.min(250,1000/arrows.length));
+    }
+    for(const h of houses){
+      marks.houses.push(h);
+      render();
+      ClassHub.sound('tap');
+      await ClassHub.wait(Math.min(250,1000/houses.length));
+    }
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+render();
+})();
+</script>
+</body></html>

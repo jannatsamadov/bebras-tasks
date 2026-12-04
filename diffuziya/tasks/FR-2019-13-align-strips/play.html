@@ -1,0 +1,269 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2019/FR-2019-13-align-strips (Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-13-align-strips -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="svg"></svg>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px;color:var(--ch-bad)"></div>
+</div>
+<script>
+(function(){
+var LV = [
+  { w: [[1,1,1]], lines: [[[0,0],[0,1],[0,2]]], init: [[1,0,1]], src: [0,0], beavers: [{row:0,col:2,side:'R'}], minDis: 2, dirs: [0], h: 260 },
+  { w: [[1,1,1,1,1,1]], lines: [[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]]], init: [[1,0,1,0,0,1]], src: [0,0], beavers: [{row:0,col:5,side:'R'}], minDis: 3, dirs: [0], h: 260 },
+  { w: [[null,null,2,1,3,2],[1,3,2,null,1,null],[null,1,null,null,2,null],[1,3,1,1,null,null]],
+    lines: [
+      [[1,0],[1,1],[2,1],[3,1],[3,0]],
+      [[1,0],[1,1],[2,1],[3,1],[3,2],[3,3]],
+      [[1,0],[1,1],[1,2],[0,2],[0,3],[0,4],[0,5]],
+      [[1,0],[1,1],[1,2],[0,2],[0,3],[0,4],[1,4],[2,4]]
+    ],
+    init: [[null,null,1,1,1,0],[1,1,3,null,0,null],[null,1,null,null,0,null],[1,1,1,0,null,null]],
+    src: [1,0],
+    beavers: [{row:0,col:5,side:'T'},{row:3,col:0,side:'L'},{row:2,col:4,side:'R'},{row:3,col:3,side:'R'}],
+    minDis: 6, dirs: [0,1], h: 500 }
+];
+var STEP = ClassHub.step || 0, D = LV[STEP];
+var WS = 75, RW = 37.5, PIPE = 9.75, X0 = 45, Y0 = STEP === 2 ? 30 : 60;
+var WATER = ClassHub.color('primary'), LINE = ClassHub.color('line'), TEXT = ClassHub.color('text');
+var SURF = ClassHub.color('surface'), SOFT = ClassHub.color('soft'), GOOD = ClassHub.color('good');
+var BAD = ClassHub.color('bad'), MUTED = ClassHub.color('muted');
+var BASE = {1: ['R','L'], 2: ['R','T'], 3: ['R','L','T']};
+var CW = {R: 'B', B: 'L', L: 'T', T: 'R'};
+var OPP = {R: 'L', L: 'R', T: 'B', B: 'T'};
+var actions = [], locked = false;
+var svg = document.getElementById('svg'), msg = document.getElementById('msg');
+
+function add(tag, attrs, parent) {
+  var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+function pipesAt(rot, r, c) {
+  var s = BASE[D.w[r][c]].slice();
+  for (var k = rot[r][c]; k > 0; k--) s = s.map(function (x) { return CW[x]; });
+  return s;
+}
+function dirOf(prev, cur) {
+  if (prev[0] === cur[0]) return cur[1] > prev[1] ? 'R' : 'L';
+  return cur[0] > prev[0] ? 'B' : 'T';
+}
+function flow(rot, low) {
+  var cells = {}, beav = D.beavers.map(function () { return false; });
+  D.lines.forEach(function (line) {
+    for (var i = 0; i < line.length; i++) {
+      var cur = line[i], ok, isLow = low && low[0] === cur[0] && low[1] === cur[1];
+      if (i === 0) ok = pipesAt(rot, cur[0], cur[1]).indexOf('L') >= 0;
+      else {
+        var pv = line[i - 1], d = dirOf(pv, cur);
+        ok = pipesAt(rot, pv[0], pv[1]).indexOf(d) >= 0 && pipesAt(rot, cur[0], cur[1]).indexOf(OPP[d]) >= 0;
+      }
+      if (!ok || isLow) break;
+      cells[cur[0] + ',' + cur[1]] = true;
+      D.beavers.forEach(function (b, j) {
+        if (b.row === cur[0] && b.col === cur[1] && pipesAt(rot, cur[0], cur[1]).indexOf(b.side) >= 0) beav[j] = true;
+      });
+    }
+  });
+  return {cells: cells, beav: beav};
+}
+function rotating(low) {
+  var fixed = {};
+  if (low) D.lines.forEach(function (line) {
+    var obs = false;
+    line.forEach(function (p) {
+      if (obs || (p[0] === low[0] && p[1] === low[1])) { fixed[p[0] + ',' + p[1]] = true; obs = true; }
+    });
+  });
+  var set = D.w.map(function (row, r) {
+    return row.map(function (t, c) { return !!t && !fixed[r + ',' + c]; });
+  });
+  set[D.src[0]][D.src[1]] = true;
+  return set;
+}
+function countDis(log) {
+  var count = 0;
+  for (var i = 0; i < log.length; i++) {
+    var a = log[i];
+    if (!a.lower) continue;
+    var last = i > 0 ? log[i - 1] : null;
+    if (!last || !last.lower) {
+      if (!a.prev || a.prev[0] !== a.row || a.prev[1] !== a.col) count++;
+    } else if (last.row === a.row && last.col === a.col && a.prev) {
+      count--;
+    } else if (!a.prev) {
+      count++;
+    }
+  }
+  return count;
+}
+function state(acts) {
+  var rot = D.init.map(function (row) { return row.slice(); }), low = null, log = [];
+  acts.forEach(function (t) {
+    if (t.charAt(0) === 'l') {
+      var p = t.slice(1).split(','), r = +p[0], c = +p[1], prev = low ? [low[0], low[1]] : null;
+      low = (low && low[0] === r && low[1] === c) ? null : [r, c];
+      log.push({lower: true, row: r, col: c, prev: prev});
+    } else {
+      var inc = 2 * (+t.charAt(1)) - 1, set = rotating(low), srcPar = (D.src[0] + D.src[1]) % 2;
+      for (var y = 0; y < rot.length; y++) for (var x = 0; x < rot[y].length; x++) {
+        if (!set[y][x]) continue;
+        var local = ((y + x) % 2 !== srcPar) ? -inc : inc;
+        rot[y][x] = (rot[y][x] + local + 4) % 4;
+      }
+      log.push({lower: false});
+    }
+  });
+  return {rot: rot, low: low, dis: countDis(log)};
+}
+function isBad(bad, r, c) {
+  return (bad || []).some(function (p) { return p[0] === r && p[1] === c; });
+}
+
+function draw(st, o) {
+  o = o || {};
+  var f = flow(st.rot, st.low), W = WS;
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', '0 0 770 ' + D.h);
+  svg.setAttribute('width', '100%');
+  svg.style.maxWidth = '770px';
+  var sr = D.src[0], sc = D.src[1], rows = D.w.length, cols = D.w[0].length;
+  var sx = X0 + (sc + 1) * W / 2, sy = Y0 + (sr + 1.5) * W;
+  add('rect', {x: sx - 45, y: sy - 30, width: 60, height: 60, fill: WATER});
+  add('rect', {x: sx + 15, y: sy - 4.875, width: 24, height: 9.75, fill: WATER});
+
+  D.w.forEach(function (row, r) {
+    row.forEach(function (t, c) {
+      if (!t) return;
+      var x = X0 + W * (1.5 + c), y = Y0 + W * (1.5 + r);
+      var isLow = st.low && st.low[0] === r && st.low[1] === c;
+      var rad = isLow ? 0.8 * RW : RW, pw = isLow ? 0.8 * PIPE : PIPE;
+      var g = add('g', {transform: 'translate(' + x + ' ' + y + ') rotate(' + st.rot[r][c] * 90 + ')'});
+      var edge = o.green ? GOOD : (isBad(o.bad, r, c) ? BAD : TEXT);
+      add('circle', {cx: 0, cy: 0, r: rad - 3, fill: SURF, stroke: edge, 'stroke-width': 6}, g);
+      var d = t === 1 ? 'M' + rad + ' 0 H' + (-rad)
+        : t === 2 ? 'M' + rad + ' 0 H0 V' + (-rad)
+        : 'M' + rad + ' 0 H' + (-rad) + ' M0 0 V' + (-rad);
+      var lit = !isLow && f.cells[r + ',' + c];
+      add('path', {d: d, fill: 'none', stroke: o.green ? GOOD : (lit ? WATER : LINE), 'stroke-width': pw}, g);
+      var hit = add('circle', {cx: 0, cy: 0, r: RW, fill: 'transparent'}, g);
+      hit.style.cursor = 'pointer';
+      hit.addEventListener('click', (function (key) { return function () { act('l' + key); }; })(r + ',' + c));
+    });
+  });
+
+  D.beavers.forEach(function (b, i) {
+    var x, y, xB, yB, d;
+    if (b.side === 'R') { x = X0 + (b.col + 2.5) * W; y = Y0 + W * (1.5 + b.row); xB = x; yB = y - 30; d = 'M' + (x - W / 2) + ' ' + y + ' H' + x; }
+    else if (b.side === 'L') { x = X0 + (b.col + 1) * W / 2; y = Y0 + (b.row + 1.5) * W; xB = x - 60; yB = y - 30; d = 'M' + x + ' ' + y + ' H' + (x + W / 2); }
+    else { x = X0 + (b.col + 1.5) * W; y = Y0 + W / 2; xB = x - 30; yB = y - 60; d = 'M' + x + ' ' + y + ' V' + (y + W / 2); }
+    var on = f.beav[i];
+    add('path', {d: d, fill: 'none', stroke: o.green || on ? (o.green ? GOOD : WATER) : LINE, 'stroke-width': PIPE});
+    if (on) add('circle', {cx: xB + 30, cy: yB + 30, r: 30, fill: WATER});
+    add('image', {href: 'beaversBall.png', x: xB, y: yB, width: 60, height: 60});
+  });
+
+  var lx = X0 + W * (1.5 + sc), ly = Y0 + W * (1.5 + sr);
+  add('circle', {cx: lx, cy: ly, r: W / 4, fill: 'none', stroke: TEXT, 'stroke-width': 5});
+  add('circle', {cx: lx, cy: ly - W, r: W / 4, fill: 'none', stroke: TEXT, 'stroke-width': 5});
+  add('path', {d: 'M' + (lx - W / 4) + ' ' + ly + ' V' + (ly - W) + ' M' + (lx + W / 4) + ' ' + ly + ' V' + (ly - W), fill: 'none', stroke: TEXT, 'stroke-width': 4});
+  add('path', {d: 'M' + lx + ' ' + (ly - W) + ' V' + (ly - 2 * W), fill: 'none', stroke: TEXT, 'stroke-width': 6});
+  add('circle', {cx: lx, cy: ly - 2 * W, r: 12, fill: TEXT});
+  D.dirs.forEach(function (k) {
+    var ex = lx + (k === 0 ? -W : W);
+    add('path', {d: 'M' + lx + ' ' + (ly - 2 * W) + ' A' + W + ' ' + W + ' 0 0 ' + (k === 0 ? 0 : 1) + ' ' + ex + ' ' + (ly - W), fill: 'none', stroke: MUTED, 'stroke-width': 3, 'stroke-dasharray': '6 6'});
+    add('circle', {cx: ex, cy: ly - W, r: 12, fill: MUTED});
+    var hit = add('circle', {cx: ex, cy: ly - W, r: 24, fill: 'transparent'});
+    hit.style.cursor = 'pointer';
+    hit.addEventListener('click', function () { act('r' + k); });
+  });
+  var label = function (x, y, anchor, text) {
+    var t = add('text', {x: x, y: y, 'text-anchor': anchor, 'font-size': 16, fill: TEXT});
+    t.textContent = text;
+  };
+  if (D.dirs.length > 1) label(lx, ly - 2 * W - 27, 'middle', 'Click to turn');
+  else label(lx + 27, ly - 2 * W, 'start', 'Click to turn');
+  label(X0 + W * (1 + cols / 2), Y0 + W * (1 + rows) + 30, 'middle', 'Click on a wheel to disconnect it');
+
+  if (STEP === 2) {
+    var uy = Y0 + W * (1 + rows) + 60;
+    var ug = add('g', {opacity: actions.length ? 1 : 0.5});
+    ug.style.cursor = 'pointer';
+    add('rect', {x: X0, y: uy, width: 150, height: 30, rx: 5, fill: SOFT}, ug);
+    var ut = add('text', {x: X0 + 75, y: uy + 15, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 16, fill: TEXT}, ug);
+    ut.textContent = 'Undo';
+    ug.addEventListener('click', undo);
+    var dt = add('text', {x: X0 + 165, y: uy + 15, 'dominant-baseline': 'central', 'font-size': 16, fill: TEXT});
+    dt.textContent = 'Number of disconnections: ' + st.dis;
+  }
+}
+
+function refresh() {
+  draw(state(actions), {});
+  ClassHub.canCheck(actions.length > 0);
+}
+function act(t) {
+  if (locked) return;
+  msg.textContent = '';
+  actions.push(t);
+  ClassHub.sound(t.charAt(0) === 'r' ? 'pick' : 'tap');
+  refresh();
+}
+function undo() {
+  if (locked || !actions.length) return;
+  actions.pop();
+  msg.textContent = '';
+  ClassHub.sound('tap');
+  refresh();
+}
+
+ClassHub.answer(function () { return actions.slice(); });
+ClassHub.restore(function (ans) {
+  actions = Array.isArray(ans) ? ans.filter(function (t) { return typeof t === 'string' && /^(l\d+,\d+|r[01])$/.test(t); }) : [];
+  msg.textContent = '';
+  refresh();
+});
+ClassHub.onVerdict(async function (v) {
+  locked = true;
+  msg.textContent = '';
+  var n = actions.length, gap = Math.min(350, Math.floor(3000 / Math.max(1, n)));
+  for (var k = 0; k <= n; k++) {
+    draw(state(actions.slice(0, k)), {});
+    if (k < n) {
+      ClassHub.sound(actions[k].charAt(0) === 'r' ? 'pick' : 'tap');
+      await ClassHub.wait(gap);
+    }
+  }
+  var fin = state(actions);
+  if (v.right) {
+    draw(fin, {green: true});
+    await ClassHub.wait(600);
+    if (v.score < 1) {
+      msg.style.color = 'var(--ch-warn)';
+      msg.textContent = v.message;
+      locked = false;
+    } else {
+      ClassHub.pop(document.getElementById('play'));
+    }
+    return;
+  }
+  var bad = (v.marks && v.marks.wheels) || [];
+  for (var b = 0; b < 2; b++) {
+    draw(fin, {bad: bad});
+    await ClassHub.wait(300);
+    draw(fin, {});
+    await ClassHub.wait(250);
+  }
+  draw(fin, {bad: bad});
+  msg.style.color = 'var(--ch-bad)';
+  msg.textContent = v.message;
+  locked = false;
+});
+refresh();
+})();
+</script>
+</body></html>

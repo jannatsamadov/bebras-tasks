@@ -1,0 +1,33 @@
+{
+  "id": "2010-ox",
+  "year": "2010",
+  "kind": "card",
+  "title": "OX",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-ox",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Here you see a line of text made up of only two characters: \"_\" and \"X\". The cursor is shown as | and sits at the start of the line.",
+        "|_ _ _ _ _ _ _ _ _ _ _ _ _ _ X _ _ _ _ _ _",
+        "Note that the system is in Overwrite mode. This means that when you type a character, it replaces the character to the right of the cursor, and the cursor automatically moves one position to the right.",
+        "Imagine that you follow these instructions:",
+        "1. Repeat this action until the cursor is in front of an X: \"type an O\"",
+        "2. Repeat this action until the cursor is at the beginning of the line: \"type an X and move the cursor two positions to the left\"."
+      ],
+      "question": "What does the line shown above look like afterwards?",
+      "explain": "Instruction 1 turns the underscores into O's up to the X, and each repetition of instruction 2 writes an X and moves the cursor back two positions. This continues until the cursor reaches the beginning of the line, giving |O X X X X X X X X X X X X X X _ _ _ _ _ _."
+    }
+  ],
+  "options": [
+    "X X X X X X X X X X X X X X X O O O O O O|",
+    "|_ O O O O O O O O O O O O O O _ _ _ _ _ _",
+    "O O O O O O O O O O O O O O O X X X X X X|",
+    "|O X X X X X X X X X X X X X X _ _ _ _ _ _"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

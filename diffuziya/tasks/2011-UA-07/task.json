@@ -1,0 +1,33 @@
+{
+  "id": "2011-UA-07",
+  "year": "2011",
+  "kind": "card",
+  "title": "Chess Championship",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-UA-07",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The Beavers organised a team chess tournament, and only two teams are left to play each other in the final.",
+        "There are six Beavers in total, split into two teams of three players. Their names are Ahmed, Benjamin, Charlotte, David, Élise and Félix. Each Beaver plays one game against one player from the other team.",
+        "Also:",
+        "- Benjamin plays against Félix;",
+        "- Élise and Félix play for the same team;",
+        "- Charlotte and Benjamin play on different teams."
+      ],
+      "question": "Which two Beavers are on the same team as Ahmed?",
+      "explain": "Élise and Félix are on the same team, and Charlotte must be on that team too, because she and Benjamin are on different teams. That leaves Ahmed, Benjamin and David together on the other team."
+    }
+  ],
+  "options": [
+    "Benjamin and Élise.",
+    "Élise and Félix.",
+    "Benjamin and David.",
+    "Charlotte and Félix."
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

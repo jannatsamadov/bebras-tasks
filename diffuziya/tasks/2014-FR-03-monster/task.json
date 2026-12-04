@@ -1,0 +1,51 @@
+{
+  "id": "2014-FR-03-monster",
+  "year": "2014",
+  "kind": "page",
+  "title": "Catch the Monster",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-03-monster",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A monster has just got into the moat of Castor's dungeon!",
+        "img:monster.png",
+        "Your goal is to trap the monster so that it can't move any more, using as few dams as possible.",
+        "The blue squares always show the area where the monster is hiding."
+      ],
+      "question": "Trap the monster with as few dams as you can.",
+      "explain": "The first dam goes on the middle square, the 8th of the 15, which leaves 7 squares for the monster. The next dam splits those 7 into 3 and 3, and the third dam leaves the monster only 1 square.",
+      "grader": "2014-FR-03-monster",
+      "step": 0
+    },
+    {
+      "body": [
+        "A monster has just got into the moat of Castor's dungeon!",
+        "img:monster.png",
+        "Your goal is to trap the monster so that it can't move any more, using as few dams as possible.",
+        "The blue squares always show the area where the monster is hiding."
+      ],
+      "question": "Trap the monster with as few dams as you can.",
+      "explain": "The first dam goes on the middle square, the 16th of the 31, which leaves 15 squares for the monster. Each next dam cuts what is left in half: 7, then 3, then 1 square, so 4 dams are enough.",
+      "grader": "2014-FR-03-monster",
+      "step": 1
+    },
+    {
+      "body": [
+        "A monster has just got into the moat of Castor's dungeon!",
+        "img:monster.png",
+        "Your goal is to trap the monster so that it can't move any more, using as few dams as possible.",
+        "The blue squares always show the area where the monster is hiding."
+      ],
+      "question": "Trap the monster with as few dams as you can.",
+      "explain": "The first dam goes on the middle square, the 64th of the 127, which leaves 63 squares for the monster. Each next dam cuts what is left in half: 31, 15, 7, 3, then 1 square, so 6 dams are enough.",
+      "grader": "2014-FR-03-monster",
+      "step": 2
+    }
+  ],
+  "height": 420,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

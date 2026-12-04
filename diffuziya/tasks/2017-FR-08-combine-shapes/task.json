@@ -1,0 +1,45 @@
+{
+  "id": "2017-FR-08-combine-shapes",
+  "year": "2017",
+  "kind": "page",
+  "title": "Combining Shapes",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-08-combine-shapes",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver can create drawings by combining three shapes.",
+        "Study the examples to understand how he does this, then draw the target shape using the three shapes and operators below."
+      ],
+      "question": "Build the target shape with the shapes and operators.",
+      "explain": "Shape A covers the middle of shape B, so taking A away from B leaves only its two purple side pieces: B -A.",
+      "grader": "2017-FR-08-combine-shapes",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver can create drawings by combining three shapes.",
+        "Study the examples to understand how he does this, then draw the target shape using the three shapes and operators below."
+      ],
+      "question": "Build the target shape with the shapes and operators.",
+      "explain": "Taking A away from B leaves the two purple side pieces. Adding C brings in its green pieces, then #B keeps only the part inside B, which removes the top and bottom of C: B -A +C #B.",
+      "grader": "2017-FR-08-combine-shapes",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver can create drawings by combining three shapes.",
+        "Study the examples to understand how he does this, then draw the target shape using the three shapes and operators below."
+      ],
+      "question": "Build the target shape with the shapes and operators.",
+      "explain": "Put C over B, keep only the part inside A to remove the outside, then take away the centre piece B #C: B +C #A -(B #C).",
+      "grader": "2017-FR-08-combine-shapes",
+      "step": 2
+    }
+  ],
+  "height": 660,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

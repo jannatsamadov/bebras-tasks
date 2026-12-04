@@ -1,0 +1,48 @@
+{
+  "id": "2017-FR-01-home-distance",
+  "year": "2017",
+  "kind": "page",
+  "title": "Trees Roads",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-01-home-distance",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A beaver wants to build roads between the trees.",
+        "Game rule: the number on a tree indicates the number of roads between the tree and the flag. Look at the example.",
+        "To add a road, click on two trees. To remove a road, click on it."
+      ],
+      "question": "Add roads so every numbered tree has the right distance from the flag.",
+      "explain": "Each numbered tree shows its shortest distance from the flag. By building a path through the unnumbered trees, every numbered tree ends up at exactly the right distance.",
+      "grader": "2017-FR-01-home-distance",
+      "step": 0
+    },
+    {
+      "body": [
+        "A beaver wants to build roads between the trees.",
+        "Game rule: the number on a tree indicates the number of roads between the tree and the flag. Look at the example.",
+        "To add a road, click on two trees. To remove a road, click on it."
+      ],
+      "question": "Add roads so every numbered tree has the right distance from the flag.",
+      "explain": "The numbered trees must be at exact distances from the flag. A tree shape lets you place each numbered tree at just the right depth.",
+      "grader": "2017-FR-01-home-distance",
+      "step": 1
+    },
+    {
+      "body": [
+        "A beaver wants to build roads between the trees.",
+        "Game rule: the number on a tree indicates the number of roads between the tree and the flag. Look at the example.",
+        "To add a road, click on two trees. To remove a road, click on it."
+      ],
+      "question": "Add roads so every numbered tree has the right distance from the flag.",
+      "explain": "With more trees and larger numbers, you must carefully plan the paths so that trees numbered 5, 8, and 10 are at exactly those distances from the flag.",
+      "grader": "2017-FR-01-home-distance",
+      "step": 2
+    }
+  ],
+  "height": 500,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

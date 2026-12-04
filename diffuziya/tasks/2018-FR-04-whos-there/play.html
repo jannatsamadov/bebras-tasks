@@ -1,0 +1,406 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2018/2018-FR-04-whos-there (Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-04-whos-there -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="list-svg"></svg>
+  <svg id="house-svg"></svg>
+  <div class="ch-card" style="padding:8px;width:100%;max-width:616px;box-sizing:border-box"><svg id="sketch"></svg></div>
+  <div class="ch-row"><button class="ch-btn ghost sm" id="undo" type="button">Undo</button><button class="ch-btn ghost sm" id="redo" type="button">Redo</button></div>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<img src="1.png" alt="" style="display:none"><img src="2.png" alt="" style="display:none"><img src="3.png" alt="" style="display:none"><img src="4.png" alt="" style="display:none"><img src="5.png" alt="" style="display:none"><img src="arrow.png" alt="" style="display:none">
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var SEQ = [
+    [0, 1, 3, 3, 3, 0, 2, 4, 4, 4, 1, 1, 2, 1, 0, 3, 2, 2, 0, 2, 1, 3, 0, 4, 4],
+    [2, 3, 1, 0, 2, 0, 1, 3, -101, -101, -103, -100, 0, -102, 2, 3, 0, 3, 2, 1, 1, 2, 3, 3, 2],
+    [2, 0, 3, 5, 4, 1, 0, 0, 0, 2, 5, 1, 4, 4, 3, 5, 2, 3, 1, 0, 4, 1, 3, 5, 1, 2, 2, 3, 4, 5]
+  ];
+  var CFG = [
+    { dur: 2500, out: false, pair: false, count: 5, head: 'Here are the shapes that can enter the house:' },
+    { dur: 2500, out: true, pair: false, count: 4, head: 'Here are the shapes that can enter the house:' },
+    { dur: 3500, out: false, pair: true, count: 3, head: 'Here is a list of the different shapes that may enter the house:' }
+  ];
+  var PAIRS = [[0, 0], [0, 1], [0, 2], [1, 1], [1, 2], [2, 2]];
+  var IMG = ['1.png', '2.png', '3.png', '4.png', '5.png'];
+  var step = Math.min(2, ClassHub.step);
+  var V = CFG[step];
+  var S = SEQ[step];
+  var n = S.length;
+  var W = V.pair ? 513.33 : 385;
+  var HX = 192.5, HY = 20, HH = 240, ROOF = 60;
+  var T = V.pair ? 274.5 : 232.5;
+  var LANE = 205, SZ = 40, COUP = 48;
+
+  var ans = [], t = 0, paused = false, done = false, verdictOn = false, lastAnswer = null, btnRect = null;
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function C(name) { return ClassHub.color(name); }
+  function txt(parent, x, y, s, size, fill, anchor, bold) {
+    var e = el('text', { x: x, y: y, 'font-size': size, fill: fill, 'text-anchor': anchor || 'middle', 'font-weight': bold ? 'bold' : 'normal' }, parent);
+    e.textContent = s;
+    return e;
+  }
+  function sized(svg, w, h) {
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = w + 'px';
+    svg.style.display = 'block';
+  }
+  var msgEl = document.getElementById('msg');
+  function say(text, color) { msgEl.textContent = text; msgEl.style.color = color; }
+
+  var listSvg = document.getElementById('list-svg');
+  var houseSvg = document.getElementById('house-svg');
+  sized(listSvg, 770, 76);
+  sized(houseSvg, 770, 280);
+  var gList = el('g', {}, listSvg);
+  var gHouse = el('g', {}, houseSvg);
+  var gBack = el('g', {}, houseSvg);
+  var gBtn = el('g', {}, houseSvg);
+  var gGroups = el('g', {}, houseSvg);
+  var gInfo = el('g', {}, houseSvg);
+  gBtn.addEventListener('click', onButton);
+
+  function ease(u) { return u <= 1 / 3 ? 1.5 * u : u <= 2 / 3 ? 0.5 : 0.5 + 1.5 * (u - 2 / 3); }
+  function xStart(out) { return out ? (V.pair ? HX + W - 82 : HX + W - 40) : (V.pair ? -80 : -40); }
+
+  function shapeAt(parent, sv, x, y, width) {
+    if (!V.pair) {
+      el('image', { href: IMG[sv], x: x, y: y, width: SZ, height: SZ }, parent);
+      return;
+    }
+    el('image', { href: IMG[PAIRS[sv][0]], x: x, y: y, width: SZ, height: SZ }, parent);
+    el('image', { href: IMG[PAIRS[sv][1]], x: x + width - SZ, y: y, width: SZ, height: SZ }, parent);
+  }
+
+  function paintStatic() {
+    gList.innerHTML = '';
+    gHouse.innerHTML = '';
+    txt(gList, 385, 20, V.head, 16, C('text'));
+    for (var i = 0; i < V.count; i++) {
+      el('image', { href: IMG[i], x: 22.5 + (770 - V.count * 85) / 2 + 85 * i, y: 36, width: SZ, height: SZ }, gList);
+    }
+    var x = HX, y = HY, w = W, h = HH, cx = x + w / 2, ry = y + ROOF * (1 + 20 / w);
+    el('rect', { x: x + w / 7, y: y, width: w / 8, height: h / 2, fill: C('muted'), stroke: C('text'), 'stroke-width': 2 }, gHouse);
+    el('path', { d: 'M' + cx + ' ' + y + 'L' + (x + w) + ' ' + (y + ROOF) + 'V' + (y + h) + 'H' + x + 'V' + (y + ROOF) + 'Z', fill: C('surface'), stroke: C('text'), 'stroke-width': 2 }, gHouse);
+    var roof = 'M' + (x - 20) + ' ' + ry + 'L' + cx + ' ' + y + 'L' + (x + w + 20) + ' ' + ry;
+    el('path', { d: roof, fill: 'none', stroke: C('text'), 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gHouse);
+    el('path', { d: roof, fill: 'none', stroke: C('bad'), 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gHouse);
+    var lanes = [200, 250];
+    for (var l = 0; l < 2; l++) el('path', { d: 'M20 ' + lanes[l] + 'H' + x, fill: 'none', stroke: C('text'), 'stroke-width': 1 }, gHouse);
+    txt(gHouse, 106.25, 180, 'Entrance', 16, C('text'));
+    el('image', { href: 'arrow.png', x: 106.25 - 35, y: 260, width: 70, height: 15 }, gHouse);
+    if (V.out) {
+      for (var m = 0; m < 2; m++) el('path', { d: 'M' + (x + w) + ' ' + lanes[m] + 'H' + (x + w + 172.5), fill: 'none', stroke: C('text'), 'stroke-width': 1 }, gHouse);
+      txt(gHouse, x + w + 86.25, 180, 'Exit', 16, C('text'));
+      el('image', { href: 'arrow.png', x: x + w + 86.25 - 35, y: 260, width: 70, height: 15 }, gHouse);
+    }
+  }
+
+  function sg(first) { return '3 ' + (first ? '' : 'new identical ') + (V.pair ? 'pairs of ' : '') + 'shapes'; }
+
+  function updateButton() {
+    gBtn.innerHTML = '';
+    var first = ans.length <= 1;
+    var lines, live;
+    if (!ans.length) { lines = ['Start']; live = true; }
+    else if (done) { lines = ['Click here as soon as the house', 'contains ' + sg(first)]; live = false; }
+    else if (paused) { lines = ['Click here to continue', 'and find ' + sg(first)]; live = true; }
+    else { lines = ['Click here as soon as the house', 'contains ' + sg(first)]; live = true; }
+    var bx = HX + 20, by = 130, bw = W - 40, bh = 120;
+    btnRect = el('rect', { x: bx, y: by, width: bw, height: bh, rx: 8, fill: C('soft'), stroke: C('line'), 'stroke-width': 2, opacity: live ? 1 : 0.5 }, gBtn);
+    for (var i = 0; i < lines.length; i++) {
+      txt(gBtn, bx + bw / 2, by + bh / 2 + (i - (lines.length - 1) / 2) * 22 + 6, lines[i], ans.length ? 16 : 20, C('text'), 'middle', !ans.length);
+    }
+    gBtn.style.cursor = live && !verdictOn ? 'pointer' : 'default';
+  }
+
+  function drawLive() {
+    gBack.innerHTML = '';
+    if (!ans.length || verdictOn || ans[0] >= n) return;
+    var s = S[ans[0]];
+    var out = s < 0;
+    shapeAt(gBack, out ? -s - 100 : s, xStart(out) + T * ease(Math.min(1, t / V.dur)), LANE, 2 * SZ);
+  }
+
+  function drawGroup(col, sv) {
+    var sh = V.pair ? COUP : SZ;
+    var x = HX + W / 2 - (sh * 4.5 + 10) + col * (3 * sh + 10), y = 85;
+    el('rect', { x: x - 4, y: y - 4, width: 3 * sh + 8, height: SZ + 8, rx: 6, fill: 'none', stroke: C('good'), 'stroke-width': 3 }, gGroups);
+    for (var i = 0; i < 3; i++) shapeAt(gGroups, sv, x + i * sh, y, COUP);
+  }
+
+  function showHouse(house, marked) {
+    gInfo.innerHTML = '';
+    gBtn.style.display = 'none';
+    var each = V.pair ? COUP + 2 : SZ;
+    var per = Math.floor(W / each);
+    var fw = V.pair ? COUP : SZ;
+    for (var i = 0; i < house.length; i++) {
+      var x = 212.5 + (i < per ? i : i - per) * each;
+      var y = 130 + 50 * Math.floor(i / per);
+      shapeAt(gInfo, house[i], x, y, COUP);
+      if (house[i] === marked) el('rect', { x: x - 2, y: y - 2, width: fw + 4, height: SZ + 4, fill: 'none', stroke: C('bad'), 'stroke-width': 3 }, gInfo);
+    }
+  }
+
+  function clearOverlays() {
+    gGroups.innerHTML = '';
+    gInfo.innerHTML = '';
+    gBtn.style.display = '';
+  }
+
+  function valid(a) {
+    if (!Array.isArray(a) || a.length === 0 || !Number.isInteger(a[0]) || a[0] < 0 || a[0] > n) return false;
+    var last = 0, lim = Math.min(a[0], n - 1);
+    for (var j = 1; j < a.length; j++) {
+      var w = a[j];
+      if (!Number.isInteger(w) || w < last || w > lim) return false;
+      last = w;
+    }
+    return true;
+  }
+
+  // the same rules as grader.js; emits the steps for the verdict to play
+  function run(A, on) {
+    var k = A[0], cl = A.slice(1), lim = Math.min(k, n - 1);
+    var house = [], prev = 0, cur = 0, groups = 0, p = 0, failed = false, finished = false;
+    function cnt(list, x) { return list.filter(function (y) { return y === x; }).length; }
+    function emit(e) { if (on) on(e); }
+    for (var i = 0; i <= lim && !finished; i++) {
+      var s = S[i];
+      if (s >= 0) {
+        prev = cur;
+        cur = s;
+        house.push(s);
+        emit({ t: 'in', s: s });
+      } else {
+        var q = house.indexOf(-s - 100);
+        if (q >= 0) house.splice(q, 1);
+        emit({ t: 'out', s: -s - 100 });
+      }
+      while (p < cl.length && cl[p] === i) {
+        p++;
+        var got = -1;
+        if (cnt(house, prev) >= 3) got = prev;
+        else if (cnt(house, cur) >= 3) got = cur;
+        if (got >= 0) {
+          for (var j = 0; j < 3; j++) house.splice(house.indexOf(got), 1);
+          groups++;
+          emit({ t: 'click', ok: true, s: got });
+        } else {
+          failed = true;
+          emit({ t: 'click', ok: false });
+        }
+        if (groups === 3) {
+          finished = true;
+          break;
+        }
+      }
+      if (finished) break;
+      if (i < k && !failed && cnt(house.slice(0, house.length - 1), prev) >= 3) {
+        failed = true;
+        emit({ t: 'end', missed: prev, house: house.slice() });
+      }
+    }
+    return { failed: failed, groups: groups, finished: finished };
+  }
+
+  function afterChange() {
+    updateButton();
+    drawLive();
+    ClassHub.canCheck(ans.length > 0);
+  }
+
+  function onButton() {
+    if (verdictOn) return;
+    if (!ans.length) {
+      ans = [0];
+      t = 0;
+      paused = false;
+      afterChange();
+      return;
+    }
+    if (done) return;
+    clearOverlays();
+    say('', C('text'));
+    if (paused) {
+      paused = false;
+      ClassHub.sound('pick');
+      afterChange();
+      return;
+    }
+    ans.push(ans[0]);
+    ClassHub.sound('tap');
+    paused = true;
+    done = run(ans, null).finished;
+    afterChange();
+  }
+
+  function endWindow() {
+    if (ans[0] + 1 >= n) {
+      ans[0] = n;
+      done = true;
+    } else {
+      ans[0] = ans[0] + 1;
+    }
+    updateButton();
+  }
+
+  var last = 0;
+  function tick(ts) {
+    var dt = last ? Math.min(100, ts - last) : 0;
+    last = ts;
+    if (ans.length && !paused && !done && !verdictOn) {
+      t += dt;
+      if (t >= V.dur) {
+        t = 0;
+        endWindow();
+      }
+    }
+    drawLive();
+    requestAnimationFrame(tick);
+  }
+
+  // the sketch: a drawing area, as in the original (not part of the answer)
+  var sk = document.getElementById('sketch');
+  sized(sk, 600, 200);
+  sk.style.touchAction = 'none';
+  var hint = el('text', { x: 300, y: 108, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 'bold' }, sk);
+  var layer = el('g', {}, sk);
+  var strokes = [], undone = [], drawingPath = null, drawingD = '';
+  function redrawSketch() {
+    hint.textContent = 'To help you remember, add dots or lines here.';
+    hint.setAttribute('fill', C('muted'));
+    hint.setAttribute('opacity', strokes.length ? 0.3 : 1);
+    layer.innerHTML = '';
+    strokes.forEach(function (d) {
+      el('path', { d: d, fill: 'none', stroke: C('text'), 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, layer);
+    });
+  }
+  function pos(e) {
+    var r = sk.getBoundingClientRect();
+    return ((e.clientX - r.left) * 600 / r.width).toFixed(1) + ' ' + ((e.clientY - r.top) * 200 / r.height).toFixed(1);
+  }
+  sk.addEventListener('pointerdown', function (e) {
+    if (verdictOn) return;
+    e.preventDefault();
+    sk.setPointerCapture(e.pointerId);
+    drawingD = 'M' + pos(e);
+    undone = [];
+    drawingPath = el('path', { d: drawingD, fill: 'none', stroke: C('text'), 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, layer);
+  });
+  sk.addEventListener('pointermove', function (e) {
+    if (!drawingPath) return;
+    drawingD += ' L' + pos(e);
+    drawingPath.setAttribute('d', drawingD);
+  });
+  function endStroke() {
+    if (!drawingPath) return;
+    strokes.push(drawingD);
+    drawingPath = null;
+    redrawSketch();
+  }
+  sk.addEventListener('pointerup', endStroke);
+  sk.addEventListener('pointercancel', endStroke);
+  document.getElementById('undo').onclick = function () {
+    if (strokes.length) { undone.push(strokes.pop()); redrawSketch(); }
+  };
+  document.getElementById('redo').onclick = function () {
+    if (undone.length) { strokes.push(undone.pop()); redrawSketch(); }
+  };
+
+  function flashBtn(color, ms) {
+    if (!btnRect) return Promise.resolve();
+    btnRect.setAttribute('fill', color);
+    return ClassHub.wait(ms).then(function () {
+      if (btnRect) btnRect.setAttribute('fill', C('soft'));
+    });
+  }
+
+  ClassHub.answer(function () {
+    lastAnswer = ans.slice();
+    return lastAnswer;
+  });
+
+  ClassHub.restore(function (a) {
+    ans = valid(a) ? a.slice() : [];
+    t = 0;
+    paused = true;
+    verdictOn = false;
+    done = ans.length > 0 && (ans[0] === n || run(ans, null).finished);
+    clearOverlays();
+    say('', C('text'));
+    afterChange();
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    var A = lastAnswer || ans.slice();
+    lastAnswer = null;
+    verdictOn = true;
+    clearOverlays();
+    gBack.innerHTML = '';
+    say('', C('text'));
+    var evs = [];
+    run(A, function (e) { evs.push(e); });
+    var got = 0, stopped = false;
+    for (var i = 0; i < evs.length && !stopped; i++) {
+      var e = evs[i];
+      if (e.t === 'in' || e.t === 'out') {
+        for (var f = 1; f <= 3; f++) {
+          gBack.innerHTML = '';
+          shapeAt(gBack, e.s, xStart(e.t === 'out') + T * ease(f / 3), LANE, 2 * SZ);
+          await ClassHub.wait(40);
+        }
+        gBack.innerHTML = '';
+      } else if (e.t === 'click' && e.ok) {
+        drawGroup(got, e.s);
+        got++;
+        await flashBtn(C('good'), 160);
+      } else if (e.t === 'click') {
+        stopped = true;
+        await flashBtn(C('bad'), 400);
+      } else {
+        stopped = true;
+        showHouse(e.house, e.missed);
+        await ClassHub.wait(400);
+      }
+    }
+    gBack.innerHTML = '';
+    if (!stopped && v.right && v.score === 1) {
+      ClassHub.pop(document.getElementById('play'));
+      await ClassHub.wait(600);
+    }
+    gInfo.innerHTML = '';
+    gBtn.style.display = '';
+    verdictOn = false;
+    updateButton();
+    drawLive();
+    if (v.message) say(v.message, !v.right ? C('bad') : v.score < 1 ? C('warn') : C('good'));
+  });
+
+  ClassHub.onTheme(function () {
+    paintStatic();
+    updateButton();
+    redrawSketch();
+    drawLive();
+  });
+
+  paintStatic();
+  updateButton();
+  redrawSketch();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body></html>

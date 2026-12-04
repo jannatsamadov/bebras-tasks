@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-14 (Francoise Tort and Mahdi Miled, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-14 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="board"></svg>
+  <div id="counts" class="ch-muted" style="text-align:center;min-height:1.4em;font-size:14px"></div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var CELL = 50, OFF = 10, N = 8, W = OFF * 2 + CELL * N;
+  var SHAPES = [[1,1,1,2,2,1,1,2],[2,2,0,1,0,0,0,2],[1,2,1,2,1,0,0,0],[2,1,0,2,1,0,1,1],[1,1,2,0,1,0,2,1],[0,1,2,0,2,2,2,0],[0,0,0,2,1,1,1,0],[2,1,1,2,0,1,1,2]];
+  var START = [[1,2,2,1,1,1,2,2],[1,1,0,1,0,0,0,1],[2,2,2,1,2,0,0,0],[2,2,0,1,2,0,1,2],[1,2,1,0,2,0,1,1],[0,2,2,0,1,2,1,0],[0,0,0,1,2,1,2,0],[1,1,2,1,0,2,1,1]];
+  var RED_ROW = 5, RED_COL = 1;
+  var ALL = [0, 1, 2, 3, 4, 5, 6, 7];
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('board');
+  var playEl = document.getElementById('play');
+  var countsEl = document.getElementById('counts');
+  var msgEl = document.getElementById('msg');
+  var flips = [];
+  var locked = false;
+
+  function stateOf(list) {
+    var c = START.map(function (row) { return row.slice(); });
+    list.forEach(function (f) { c[f[0]][f[1]] = 3 - c[f[0]][f[1]]; });
+    return c;
+  }
+  function oddOf(list) {
+    var c = stateOf(list);
+    var rows = [], cols = [];
+    for (var r = 0; r < N; r++) {
+      var n = 0;
+      for (var k = 0; k < N; k++) if (c[r][k] === 2) n++;
+      if (n % 2) rows.push(r);
+    }
+    for (var k2 = 0; k2 < N; k2++) {
+      var m = 0;
+      for (var r2 = 0; r2 < N; r2++) if (c[r2][k2] === 2) m++;
+      if (m % 2) cols.push(k2);
+    }
+    return { rows: rows, cols: cols };
+  }
+  function isSolved(list) {
+    var o = oddOf(list);
+    return !o.rows.length && !o.cols.length;
+  }
+  function isSquareMove(m) {
+    return Array.isArray(m) && m.length === 2 && Number.isInteger(m[0]) && Number.isInteger(m[1]) &&
+      m[0] >= 0 && m[0] < N && m[1] >= 0 && m[1] < N && SHAPES[m[0]][m[1]] === 2;
+  }
+  function el(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function draw(list, opts) {
+    opts = opts || {};
+    var color = stateOf(list);
+    var line = ClassHub.color('text');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + W);
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = W + 'px';
+    svg.innerHTML = '';
+    svg.appendChild(el('rect', { x: OFF, y: OFF, width: CELL * N, height: CELL * N, fill: ClassHub.color('soft') }));
+    for (var i = 0; i <= N; i++) {
+      var p = OFF + i * CELL;
+      svg.appendChild(el('line', { x1: p, y1: OFF, x2: p, y2: OFF + CELL * N, stroke: line, 'stroke-width': 2 }));
+      svg.appendChild(el('line', { x1: OFF, y1: p, x2: OFF + CELL * N, y2: p, stroke: line, 'stroke-width': 2 }));
+    }
+    svg.appendChild(el('rect', { x: OFF + RED_COL * CELL, y: OFF + RED_ROW * CELL, width: CELL, height: CELL, fill: 'none', stroke: ClassHub.color('bad'), 'stroke-width': 3, 'pointer-events': 'none' }));
+    for (var r = 0; r < N; r++) {
+      for (var k = 0; k < N; k++) {
+        var x = OFF + k * CELL, y = OFF + r * CELL;
+        var fill = color[r][k] === 2 ? line : ClassHub.color('surface');
+        if (SHAPES[r][k] === 1) {
+          svg.appendChild(el('circle', { cx: x + CELL / 2, cy: y + CELL / 2, r: CELL / 3, fill: fill, stroke: line, 'stroke-width': 2, 'pointer-events': 'none' }));
+        } else if (SHAPES[r][k] === 2) {
+          svg.appendChild(el('rect', { x: x + CELL / 5, y: y + CELL / 5, width: CELL * 3 / 5, height: CELL * 3 / 5, fill: fill, stroke: line, 'stroke-width': 2, 'pointer-events': 'none' }));
+        }
+      }
+    }
+    for (var r2 = 0; r2 < N; r2++) {
+      for (var k2 = 0; k2 < N; k2++) svg.appendChild(hitCell(r2, k2));
+    }
+    if (opts.hl) {
+      svg.appendChild(el('rect', { x: OFF + opts.hl[1] * CELL + 3, y: OFF + opts.hl[0] * CELL + 3, width: CELL - 6, height: CELL - 6, fill: 'none', stroke: ClassHub.color('primary'), 'stroke-width': 4, 'pointer-events': 'none' }));
+    }
+    if (opts.bars) {
+      var bad = opts.bars.color;
+      opts.bars.rows.forEach(function (row) {
+        svg.appendChild(bar({ x: 3, y: OFF + row * CELL + 8, width: 5, height: CELL - 16 }, bad));
+      });
+      opts.bars.cols.forEach(function (col) {
+        svg.appendChild(bar({ x: OFF + col * CELL + 8, y: 3, width: CELL - 16, height: 5 }, bad));
+      });
+    }
+  }
+  function bar(box, color) {
+    var b = el('rect', { x: box.x, y: box.y, width: box.width, height: box.height, fill: color, 'pointer-events': 'none' });
+    b.appendChild(el('animate', { attributeName: 'opacity', values: '1;0.15;1', dur: '0.5s', repeatCount: '3' }));
+    return b;
+  }
+  function hitCell(r, k) {
+    var hit = el('rect', { x: OFF + k * CELL, y: OFF + r * CELL, width: CELL, height: CELL, fill: 'transparent' });
+    hit.style.cursor = 'pointer';
+    hit.addEventListener('click', function () { onCell(r, k); });
+    return hit;
+  }
+  function showCounts(list) {
+    var o = oddOf(list);
+    countsEl.textContent = 'There are still ' + o.rows.length + ' row(s) and ' + o.cols.length + ' column(s) with an odd number of black pieces.';
+  }
+  // the original's live line "Il reste N ligne(s) et N colonne(s) …" stays on while the student plays
+  function clearVerdict() {
+    msgEl.textContent = '';
+    showCounts(flips);
+  }
+  function onCell(r, k) {
+    if (locked || isSolved(flips)) return;
+    if (SHAPES[r][k] !== 2) {
+      msgEl.textContent = 'You can only flip square pieces!';
+      ClassHub.sound('tap');
+      return;
+    }
+    clearVerdict();
+    flips.push([r, k]);
+    ClassHub.sound('flip');
+    draw(flips);
+    showCounts(flips);
+    ClassHub.canCheck(true);
+  }
+
+  ClassHub.answer(function () { return flips.slice(); });
+  ClassHub.canCheck(false);
+  ClassHub.restore(function (ans) {
+    flips = Array.isArray(ans) ? ans.filter(isSquareMove) : [];
+    clearVerdict();
+    draw(flips);
+    ClassHub.canCheck(flips.length > 0);
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    clearVerdict();
+    var played = [];
+    var per = flips.length ? Math.min(400, 4000 / flips.length) : 0;
+    draw(played);
+    showCounts(played);
+    for (var i = 0; i < flips.length; i++) {
+      played.push(flips[i]);
+      draw(played, { hl: flips[i] });
+      showCounts(played);
+      ClassHub.sound('flip');
+      await ClassHub.wait(per);
+    }
+    if (v.right) {
+      draw(flips, { bars: { rows: ALL, cols: ALL, color: ClassHub.color('good') } });
+      await ClassHub.wait(600);
+      ClassHub.pop(playEl);
+    } else {
+      var marks = v.marks || {};
+      draw(flips, { bars: { rows: marks.rows || [], cols: marks.cols || [], color: ClassHub.color('bad') } });
+      showCounts(flips);
+      await ClassHub.wait(500);
+      msgEl.textContent = v.message;
+    }
+    locked = false;
+  });
+  ClassHub.onTheme(function () { draw(flips); });
+  draw(flips);
+  showCounts(flips);
+})();
+</script>
+</body></html>

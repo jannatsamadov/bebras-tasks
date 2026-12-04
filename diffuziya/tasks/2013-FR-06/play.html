@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-06 (Christine Leininger, Luc Baille, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-06 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <svg id="flower" width="100%" viewBox="0 0 320 320" style="max-width:320px"></svg>
+  <div id="choices" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:420px"></div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const NAMES=["Bijou","Calin","Demon","Fripon","Mini","Nino","Perle","Pirate","Tigris","Yuki"];
+const PETALS=[
+  ["Yuki","Mini","Calin","Nino","Bijou","Pirate","Demon","Tigris","Fripon","Perle"],
+  ["Tigris","Bijou","Perle","Fripon","Mini","Yuki","Nino","Calin","Pirate","Demon"],
+  ["Perle","Demon","Yuki","Pirate","Bijou","Tigris","Calin","Mini","Fripon","Nino"]
+];
+const step=Math.min(2,ClassHub.step);
+const names=PETALS[step];
+const PETAL_D="m 258.89894,342.10423 c 0,0 32.77005,24.26712 29.74635,53.04765 -7.1824,68.36485 -29.74635,104.60799 -29.74635,104.60799 0,0 -17.84781,-26.45267 -29.74634,-107.58262 -4.1469,-28.2756 29.74634,-50.07302 29.74634,-50.07302 z";
+const flower=document.getElementById('flower');
+const choices=document.getElementById('choices');
+const msg=document.getElementById('msg');
+const play=document.getElementById('play');
+const marked=names.map(()=>false);
+let selected=null;
+let locked=false;
+let petalEls=[];
+let tileEls=[];
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function petalFill(i){
+  if(marked[i]) return ClassHub.color('muted');
+  return (step===2&&i%2===0)?ClassHub.color('surface'):ClassHub.color('soft');
+}
+function drawFlower(){
+  flower.innerHTML='';
+  petalEls=[];
+  for(let i=0;i<10;i++){
+    const angle=i*36;
+    const g=ns('g');
+    g.style.cursor='pointer';
+    const p=ns('path');
+    p.setAttribute('d',PETAL_D);
+    p.setAttribute('transform','translate(-95.875 -339.84375) rotate('+angle+' 255.875 499.84375)');
+    p.setAttribute('fill',petalFill(i));
+    p.setAttribute('stroke',ClassHub.color('primary'));
+    p.setAttribute('stroke-width',3);
+    g.appendChild(p);
+    const t=ns('text');
+    t.setAttribute('x',160);t.setAttribute('y',64);
+    t.setAttribute('text-anchor','middle');
+    t.setAttribute('dominant-baseline','middle');
+    t.setAttribute('font-size',22);
+    t.setAttribute('fill',marked[i]?ClassHub.color('surface'):ClassHub.color('text'));
+    t.setAttribute('transform','rotate('+angle+' 160 160) rotate('+(angle<=180?-90:90)+' 160 64)');
+    t.style.pointerEvents='none';
+    t.textContent=names[i];
+    g.appendChild(t);
+    g.addEventListener('click',function(){onPetal(i);});
+    flower.appendChild(g);
+    petalEls.push(p);
+  }
+  const c=ns('circle');
+  c.setAttribute('cx',160);c.setAttribute('cy',160);c.setAttribute('r',36);
+  c.setAttribute('fill',ClassHub.color('warn'));
+  c.style.pointerEvents='none';
+  flower.appendChild(c);
+}
+function drawChoices(){
+  choices.innerHTML='';
+  tileEls=[];
+  NAMES.forEach(function(n){
+    const b=document.createElement('button');
+    b.className='ch-tile'+(selected===n?' selected':'');
+    b.textContent=n;
+    b.addEventListener('click',function(){onName(n);});
+    choices.appendChild(b);
+    tileEls.push(b);
+  });
+}
+function render(){
+  msg.textContent='';
+  drawFlower();
+  drawChoices();
+  ClassHub.canCheck(selected!==null);
+}
+function onPetal(i){
+  if(locked) return;
+  marked[i]=!marked[i];
+  ClassHub.sound('tap');
+  render();
+}
+function onName(n){
+  if(locked) return;
+  if(selected===n){
+    selected=null;
+    ClassHub.sound('tap');
+  }else{
+    selected=n;
+    ClassHub.sound('pick');
+  }
+  render();
+}
+ClassHub.answer(function(){return selected;});
+ClassHub.restore(function(a){
+  selected=(typeof a==='string'&&NAMES.indexOf(a)>=0)?a:null;
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  msg.textContent='';
+  if(v.right){
+    petalEls.forEach(function(p){p.setAttribute('fill',ClassHub.color('good'));});
+    tileEls.forEach(function(b){if(b.classList.contains('selected')) b.classList.add('right');});
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  }else{
+    const name=v.marks&&v.marks.name;
+    const i=names.indexOf(name);
+    const k=NAMES.indexOf(name);
+    if(k>=0){
+      tileEls[k].classList.add('wrong');
+      ClassHub.shake(tileEls[k]);
+    }
+    if(i>=0){
+      const p=petalEls[i];
+      const normal=petalFill(i);
+      for(let r=0;r<2;r++){
+        p.setAttribute('fill',ClassHub.color('bad'));
+        await ClassHub.wait(250);
+        p.setAttribute('fill',normal);
+        await ClassHub.wait(150);
+      }
+      p.setAttribute('fill',ClassHub.color('bad'));
+    }
+    msg.textContent=v.message;
+  }
+  locked=false;
+});
+render();
+})();
+</script>
+</body></html>

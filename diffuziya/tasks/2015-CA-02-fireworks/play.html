@@ -1,0 +1,251 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2015/2015-CA-02-fireworks (J.P. Pretti, jpretti@uwaterloo.ca, Canada : initial idea ; Arthur Chargueraud, France-ioi), CC BY-NC SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2015/2015-CA-02-fireworks -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="board" style="display:block;width:100%;max-width:770px"></svg>
+  <button id="clear" class="ch-btn ghost sm">Clear current sequence</button>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var LEVELS = [
+    { seq: 'BBRB', opts: ['B', 'BB', 'R'], words: ['Dam', 'Wood', 'Beach'], target: 1, h: 230 },
+    { seq: 'RRBR', opts: ['R', 'RR', 'B', 'RBR'], words: ['Dam', 'Wood', 'Beach', 'Stone'], target: 3, h: 330 },
+    { seq: 'BRRBBRRRBB', opts: ['RB', 'RRR', 'BRR', 'RBB', 'BR', 'BB'], words: ['Dam', 'Wood', 'Beach', 'Stone', 'Fruits', 'Source'], target: 3, h: 545 }
+  ];
+  var L = LEVELS[ClassHub.step] || LEVELS[0];
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var playEl = document.getElementById('play');
+  var ALREADY = "You've already found this sequence. Click on the words to remove them." + (L.target > 1 ? ' Tip: You can use the same word several times.' : '');
+  var done = [];
+  var current = [];
+  var locked = false;
+  var boxRefs = [];
+  var curRefs = [];
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function c(name) {
+    return ClassHub.color(name);
+  }
+  function starsOf(s) {
+    var r = '';
+    for (var i = 0; i < s.length; i++) r += L.opts[s[i]];
+    return r;
+  }
+  function sameSentence(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+  function isDuplicate(s) {
+    return done.some(function (d) {
+      return sameSentence(d, s);
+    });
+  }
+  function tooLong(s) {
+    return starsOf(s).length > L.seq.length;
+  }
+  function drawStars(str, x, y, parent) {
+    for (var i = 0; i < str.length; i++) {
+      var cy = y + 26 * i;
+      if (str.charAt(i) === 'R') el('circle', { cx: x + 10, cy: cy + 10, r: 10, fill: c('warn') }, parent);
+      else el('rect', { x: x + 2, y: cy + 2, width: 16, height: 16, fill: c('primary') }, parent);
+    }
+  }
+  function label(i, x, y, parent) {
+    var str = L.opts[i];
+    var h = 26 * str.length;
+    var g = el('g', {}, parent);
+    var rect = el('rect', { x: x, y: y, width: 120, height: h, fill: c('soft') }, g);
+    el('text', { x: x + 40, y: y + h / 2, 'font-size': 16, fill: c('text'), 'dominant-baseline': 'central' }, g).textContent = L.words[i];
+    drawStars(str, x + 5, y + 3, g);
+    return { g: g, rect: rect, h: h };
+  }
+  function drawRow(sent, x, parent, onRemove) {
+    var refs = [];
+    var y = 100;
+    sent.forEach(function (i, j) {
+      var lab = label(i, x, y, parent);
+      if (onRemove) {
+        lab.g.style.cursor = 'pointer';
+        lab.g.addEventListener('click', function () {
+          onRemove(j);
+        });
+      }
+      refs.push(lab);
+      y += lab.h;
+    });
+    return refs;
+  }
+  function box(x, y, w, h, parent) {
+    el('rect', { x: x, y: y, width: w, height: h, fill: 'none', stroke: c('text'), 'stroke-width': 3 }, parent);
+  }
+  function title(x, str) {
+    el('text', { x: x, y: 20, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 16, 'font-weight': 600, fill: c('text') }, svg).textContent = str;
+  }
+  function render() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute('viewBox', '0 0 770 ' + L.h);
+    var full = done.length === L.target;
+    var boxH = 26 * L.seq.length + 4;
+
+    title(70, 'Available words');
+    title(210, 'Message');
+    title(340, 'Your sequence');
+    if (L.target > 1) {
+      title(520, 'Other sequence');
+      title(680, 'Other sequence');
+    }
+
+    var y = 100;
+    L.opts.forEach(function (_, i) {
+      var lab = label(i, 10, y, svg);
+      el('rect', { x: 10, y: y - 3, width: 120, height: lab.h + 6, fill: 'transparent' }, lab.g);
+      lab.g.style.cursor = 'pointer';
+      lab.g.addEventListener('click', function () {
+        clickBank(i);
+      });
+      y += lab.h + 10;
+    });
+
+    box(192, 98, 36, boxH, svg);
+    drawStars(L.seq, 200, 103, svg);
+    el('text', { x: 252, y: 115, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 26, fill: c('text') }, svg).textContent = '=';
+    box(278, 98, 124, boxH, svg);
+    curRefs = drawRow(full ? done[L.target - 1] : current, 280, svg, full ? null : removeWord);
+
+    boxRefs = [];
+    for (var k = 0; k < L.target - 1; k++) {
+      box(458 + 160 * k, 98, 124, boxH, svg);
+      boxRefs[k] = k < done.length ? drawRow(done[k], 460 + 160 * k, svg, null) : [];
+    }
+
+    ClassHub.canCheck(done.length > 0 || current.length > 0);
+  }
+  function refsOf(k) {
+    return k < L.target - 1 ? boxRefs[k] : curRefs;
+  }
+  function showMsg(text, color) {
+    msgEl.style.color = color;
+    msgEl.textContent = text;
+  }
+  function clearMsg() {
+    msgEl.textContent = '';
+  }
+  function afterChange() {
+    if (tooLong(current) || starsOf(current) !== L.seq) {
+      render();
+      return;
+    }
+    if (isDuplicate(current)) {
+      render();
+      showMsg(ALREADY, 'var(--ch-bad)');
+      return;
+    }
+    done.push(current.slice());
+    current = [];
+    render();
+  }
+  function clickBank(i) {
+    if (locked) return;
+    clearMsg();
+    if (done.length === L.target || tooLong(current)) return;
+    current.push(i);
+    ClassHub.sound('place');
+    afterChange();
+  }
+  function removeWord(j) {
+    if (locked) return;
+    clearMsg();
+    current.splice(j, 1);
+    ClassHub.sound('tap');
+    afterChange();
+  }
+  document.getElementById('clear').addEventListener('click', function () {
+    if (locked) return;
+    clearMsg();
+    current = [];
+    render();
+  });
+
+  async function paint(lab, name) {
+    lab.rect.setAttribute('stroke', c(name));
+    lab.rect.setAttribute('stroke-width', 4);
+    if (name === 'bad') {
+      ClassHub.sound('tap');
+      lab.rect.setAttribute('fill', c('bad'));
+      await ClassHub.wait(350);
+      lab.rect.setAttribute('fill', c('soft'));
+    } else {
+      ClassHub.sound('flip');
+      await ClassHub.wait(220);
+    }
+  }
+
+  ClassHub.answer(function () {
+    return {
+      done: done.map(function (s) {
+        return s.slice();
+      }),
+      current: current.slice()
+    };
+  });
+  ClassHub.restore(function (ans) {
+    var ok = function (s) {
+      return Array.isArray(s) && s.every(function (x) {
+        return typeof x === 'number' && x % 1 === 0 && x >= 0 && x < L.opts.length;
+      });
+    };
+    done = ans && Array.isArray(ans.done) && ans.done.every(ok) ? ans.done.map(function (s) {
+      return s.slice();
+    }) : [];
+    current = ans && ok(ans.current) ? ans.current.slice() : [];
+    clearMsg();
+    render();
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    clearMsg();
+    var full = done.length === L.target;
+    var labs = [];
+    for (var k = 0; k < done.length; k++) labs = labs.concat(refsOf(k));
+    var pending = full ? [] : curRefs;
+    var at = !v.right && v.marks && v.marks.current && typeof v.marks.word === 'number' ? v.marks.word : null;
+    for (var i = 0; i < labs.length; i++) await paint(labs[i], 'good');
+    for (var j = 0; j < pending.length; j++) {
+      if (at !== null && j === at) {
+        await paint(pending[j], 'bad');
+        break;
+      }
+      await paint(pending[j], 'good');
+    }
+    if (v.right) {
+      if (v.score >= 1) {
+        await ClassHub.wait(600);
+        ClassHub.pop(playEl);
+      } else {
+        showMsg(v.message, 'var(--ch-warn)');
+      }
+    } else {
+      showMsg(v.message, 'var(--ch-bad)');
+    }
+    locked = false;
+  });
+
+  render();
+})();
+</script>
+</body></html>

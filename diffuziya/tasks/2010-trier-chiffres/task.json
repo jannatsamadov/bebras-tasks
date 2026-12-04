@@ -1,0 +1,32 @@
+{
+  "id": "2010-trier-chiffres",
+  "year": "2010",
+  "kind": "card",
+  "title": "Sorting Digits",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-trier-chiffres",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver is sorting a row of digits using a very special method. The first three steps change the row like this:",
+        "Series: 5, 4, 7, 2, 0, 3, 6, 1",
+        "Step 1: 4, 5, 2, 0, 3, 6, 1, 7",
+        "Step 2: 4, 2, 0, 3, 5, 1, 6, 7",
+        "Step 3: 2, 0, 3, 4, 1, 5, 6, 7"
+      ],
+      "question": "What does the row look like after the next step?",
+      "explain": "At each step, Beaver goes through the row from left to right and swaps a number with the next one if it is larger. Applied to the row from step 3, this swaps 2 with 0 and 4 with 1, which gives the row for step 4: 0, 2, 3, 1, 4, 5, 6, 7."
+    }
+  ],
+  "options": [
+    "0, 2, 3, 1, 4, 5, 6, 7",
+    "0, 2, 3, 4, 1, 5, 6, 7",
+    "0, 1, 2, 3, 4, 5, 6, 7",
+    "0, 2, 1, 3, 4, 5, 6, 7"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

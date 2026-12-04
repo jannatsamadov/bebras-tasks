@@ -1,0 +1,60 @@
+{
+  "id": "2013-DE-02",
+  "year": "2013",
+  "kind": "page",
+  "title": "Random Images",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-DE-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver wrote the following program:",
+        "1. Fill the whole screen with grey.",
+        "2. Choose a random number between 1 and 10 and call it R.",
+        "3. Repeat the following instructions 3 times:",
+        "(1) draw a black disc of radius R at a random position,",
+        "(2) draw a white square of random size at a random position.",
+        "Only 3 of the drawings below could have been made by Beaver's program. Can you work out which ones? Click on them to select them."
+      ],
+      "question": "Select the 3 drawings that Beaver's program could have made.",
+      "explain": "Beaver's program draws 3 black discs, all the same size, and 3 white squares. The other three drawings have 2 discs, 4 squares, or a white disc.",
+      "grader": "2013-DE-02",
+      "step": 0
+    },
+    {
+      "body": [
+        "Beaver wrote the following program:",
+        "1. Fill the whole screen with grey.",
+        "2. Choose a random number between 1 and 10 and call it R.",
+        "3. Repeat the following instructions 4 times:",
+        "(1) draw a white or black disc of radius R at a random position,",
+        "(2) draw a white square of random size at a random position.",
+        "Only 3 of the drawings below could have been made by Beaver's program. Can you work out which ones? Click on them to select them."
+      ],
+      "question": "Select the 3 drawings that Beaver's program could have made.",
+      "explain": "Beaver's program draws 4 discs, all the same size, and only white squares. The other three drawings have a black square or discs of different sizes.",
+      "grader": "2013-DE-02",
+      "step": 1
+    },
+    {
+      "body": [
+        "Beaver wrote the following program:",
+        "1. Fill the whole screen with grey.",
+        "2. Choose a random number between 1 and 10 and call it R.",
+        "3. Repeat the following instructions 5 times:",
+        "(1) draw a white or black disc of radius R at a random position,",
+        "(2) draw a white or black square of random size at a random position.",
+        "Only 3 of the drawings below could have been made by Beaver's program. Can you work out which ones? Click on them to select them."
+      ],
+      "question": "Select the 3 drawings that Beaver's program could have made.",
+      "explain": "Each round draws a disc and then a square, so at least one disc can be covered by a square. In the other three drawings, either all 5 discs are on top of squares, or the discs are different sizes.",
+      "grader": "2013-DE-02",
+      "step": 2
+    }
+  ],
+  "height": 440,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

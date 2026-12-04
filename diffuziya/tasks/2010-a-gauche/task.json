@@ -1,0 +1,32 @@
+{
+  "id": "2010-a-gauche",
+  "year": "2010",
+  "kind": "card",
+  "title": "Turn left!",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-a-gauche",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "You have a robot that can follow these commands:",
+        "Command | Meaning",
+        "Forward! | The robot moves forward 10 cm.",
+        "Right! | The robot turns 90 degrees to the right (a quarter turn).",
+        "Now you want to move the robot so that it ends up turned 90 degrees (a quarter turn) to the left of where it started."
+      ],
+      "question": "Which sequence of commands should you give the robot to get it into this position?",
+      "explain": "Three quarter turns to the right make 270 degrees to the right, which has the same effect as one 90-degree turn to the left. The other options give no turn, a half turn, or a turn to the right."
+    }
+  ],
+  "options": [
+    "Forward! Forward!",
+    "Right! Right! Right!",
+    "Right! Right!",
+    "Forward! Right! Forward!"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

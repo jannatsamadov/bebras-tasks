@@ -1,0 +1,48 @@
+{
+  "id": "2020-FR-02-split-flowers",
+  "year": "2020",
+  "kind": "page",
+  "title": "Mushrooms",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-02-split-flowers",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Mushrooms of two different varieties have grown in a garden.",
+        "Split the garden into several areas, so that all the mushrooms that are in the same area, belong to the same variety.",
+        "To do this, drag the orange circles, to place a line in the right place."
+      ],
+      "question": "Place the line so that each area has only one variety of mushroom.",
+      "explain": "The line keeps the 12 mushrooms above it all of one variety and the 11 below it all of the other.",
+      "grader": "2020-FR-02-split-flowers",
+      "step": 0
+    },
+    {
+      "body": [
+        "Mushrooms of two different varieties have grown in a garden.",
+        "Split the garden into several areas, so that all the mushrooms that are in the same area, belong to the same variety.",
+        "To do this, drag the orange circles, to place two lines in the right places."
+      ],
+      "question": "Place the two lines so that each area has only one variety of mushroom.",
+      "explain": "The two lines make four areas. The 10 mushrooms above both lines and the 5 below both are one variety, and the 6 and 2 mushrooms in the two middle areas are the other.",
+      "grader": "2020-FR-02-split-flowers",
+      "step": 1
+    },
+    {
+      "body": [
+        "Mushrooms of three different varieties have grown in a garden.",
+        "Split the garden into several areas, so that all the mushrooms that are in the same area, belong to the same variety.",
+        "To do this, drag the orange circles, to place three lines in the right places."
+      ],
+      "question": "Place the three lines so that each area has only one variety of mushroom.",
+      "explain": "The first line puts all 9 mushrooms of one variety above it and all 11 of another below it. The other 3 mushrooms, of the third variety, each sit alone in an area of their own.",
+      "grader": "2020-FR-02-split-flowers",
+      "step": 2
+    }
+  ],
+  "height": 640,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

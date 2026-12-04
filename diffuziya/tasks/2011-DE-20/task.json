@@ -1,0 +1,33 @@
+{
+  "id": "2011-DE-20",
+  "year": "2011",
+  "kind": "card",
+  "title": "Dice Rolls",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-DE-20",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "After school, the young Beavers go out to play before heading home. To avoid arguing about where to play, they roll a die several times. The die has faces numbered from 1 to 6. They decide using the rule below:",
+        "IF | the first roll is greater than the second roll",
+        "THEN | they go to play in the woods",
+        "ELSE | IF | the third roll is smaller than the second roll",
+        "THEN | they go to play by the river",
+        "ELSE | they go to play on the sports field"
+      ],
+      "question": "For which of these sequences of rolls will the Beavers go to play on the sports field?",
+      "explain": "In the right sequence, the first roll (2) is not greater than the second (4), and the third roll (5) is not smaller than the second (4), so the Beavers go to the sports field. In the other sequences, the first roll is greater than the second, or the third roll is smaller than the second, so they go somewhere else."
+    }
+  ],
+  "options": [
+    "First roll: 6; second roll: 5; third roll: 2.",
+    "First roll: 5; second roll: 3; third roll: 6.",
+    "First roll: 3; second roll: 4; third roll: 3.",
+    "First roll: 2; second roll: 4; third roll: 5."
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

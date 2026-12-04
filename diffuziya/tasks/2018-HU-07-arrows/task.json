@@ -1,0 +1,51 @@
+{
+  "id": "2018-HU-07-arrows",
+  "year": "2018",
+  "kind": "page",
+  "title": "Arrows",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-HU-07-arrows",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Color all the arrows in the grid yellow and blue, while satisfying the following rule:",
+        "In the direction pointed by the arrow, there is precisely one arrow of the same color.",
+        "Click on an arrow to change its color.",
+        "img:example.png"
+      ],
+      "question": "Color every arrow so that each one points to exactly one arrow of the same color.",
+      "explain": "The center arrow at row 2, column 2 is blue and points East (direction 2). Along its ray it finds cell (1,2) which is blue, giving a count of 1, matching the goal. The top-left arrow at row 1, column 1 is blue and points South (direction 4); its ray hits (1,0) which is blue for count 1, then (2,0) which is yellow, so the count stays 1.",
+      "grader": "2018-HU-07-arrows",
+      "step": 0
+    },
+    {
+      "body": [
+        "Color all the arrows in the grid yellow and blue, while satisfying the following rule:",
+        "In the direction pointed by the arrow, there is precisely one arrow of the same color.",
+        "Click on an arrow to change its color.",
+        "img:example.png"
+      ],
+      "question": "Color every arrow so that each one points to exactly one arrow of the same color.",
+      "explain": "The top-left arrow at row 1, column 1 is blue and points East (direction 2). Its ray passes through (0,1) yellow, (0,2) yellow, and (0,3) blue, giving exactly 1 blue arrow. The arrow at row 1, column 2 is yellow and points South-East (direction 3); its ray hits (1,2) yellow for count 1, then (2,3) blue, so the count stays 1.",
+      "grader": "2018-HU-07-arrows",
+      "step": 1
+    },
+    {
+      "body": [
+        "Color all the arrows in the grid yellow and blue, while satisfying the two following rules:",
+        "A blue arrow indicates that there are precisely two other blue arrows in that direction.",
+        "A yellow arrow indicates that there is precisely one other yellow arrow in that direction.",
+        "Click on an arrow to change its color."
+      ],
+      "question": "Color every arrow blue or yellow so that blue arrows see exactly two blue arrows and yellow arrows see exactly one yellow arrow in their direction.",
+      "explain": "The top-left arrow at row 1, column 1 is yellow and points South (direction 4). Its ray hits (1,0) yellow for count 1, then (2,0) blue and (3,0) blue, so the count stays 1, matching the yellow goal. The arrow at row 1, column 2 is blue and also points South; its ray finds (1,1) blue for count 1 and (2,1) blue for count 2, then (3,1) yellow, matching the blue goal of 2.",
+      "grader": "2018-HU-07-arrows",
+      "step": 2
+    }
+  ],
+  "height": 420,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

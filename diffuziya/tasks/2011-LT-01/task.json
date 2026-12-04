@@ -1,0 +1,39 @@
+{
+  "id": "2011-LT-01",
+  "year": "2011",
+  "kind": "card",
+  "title": "RGB Sensor",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-LT-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The 8x11 grid on the right shows part of a digital camera sensor. Notice that the cells in the first row alternate between blue and green, and the cells in row 2 alternate between green and red, and so on.",
+        "B | G | B | G | B | G | B | G",
+        "G | R | G | R | G | R | G | R",
+        "B | G | B | G | B | G | B | G",
+        "G | R | G | R | G | R | G | R",
+        "B | G | B | G | B | G | B | G",
+        "G | R | G | R | G | R | G | ",
+        "B | G | B | G | B | G |  | ",
+        "G | R | G | R | G |  |  | ",
+        "B | G | B | G |  |  |  | ",
+        "G | R | G |  |  |  |  | ",
+        "B | G |  |  |  |  |  | "
+      ],
+      "question": "Assuming the whole grid is coloured following the same pattern, what colour would the last three cells be (in the bottom right corner)?",
+      "explain": "Odd rows alternate blue and green, and even rows alternate green and red. So the last cell of row 10 is red, and the last two cells of row 11 are blue then green."
+    }
+  ],
+  "options": [
+    "(empty) | G / G | B",
+    "(empty) | G / G | R",
+    "(empty) | B / R | G",
+    "(empty) | R / B | G"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

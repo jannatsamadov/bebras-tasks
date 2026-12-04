@@ -1,0 +1,28 @@
+{
+  "id": "2011-FR-05",
+  "year": "2011",
+  "kind": "card",
+  "title": "Beaver the Lumberjack",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-FR-05",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver's dad asked him to go and cut down a tree, but he can't quite remember which one he means among those shown below. He does remember, though, that it is the sixth (6th) tallest tree. Which tree should he cut down?",
+        "img:2011-FR-Arbres-better.png"
+      ],
+      "question": "Enter below the letter of the tree to cut down:",
+      "explain": "Start at the top and move a horizontal line steadily downward, noting which tree it touches first. The sixth tree it reaches is the one marked B."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "B"
+    ]
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

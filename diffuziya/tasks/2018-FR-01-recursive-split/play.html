@@ -1,0 +1,197 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2018/2018-FR-01-recursive-split (Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-01-recursive-split -->
+<!-- ai: model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+svg text{font-family:inherit;user-select:none}
+.rule-cell{cursor:pointer}
+.rule-cell rect{transition:fill .15s}
+.msg-line{text-align:center;font-weight:700;min-height:1.4em;margin-top:6px;font-size:.95em}
+</style></head><body>
+<div id="wrap" style="max-width:780px;margin:0 auto;padding:8px">
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;justify-content:center">
+<div id="rules-panel" class="ch-card" style="padding:12px;flex:0 0 auto">
+<div style="text-align:center;font-weight:700;margin-bottom:8px;color:var(--ch-text)">Coloring rules</div>
+<svg id="rules-svg" viewBox="0 0 340 130" width="340" style="max-width:100%;display:block"></svg>
+</div>
+<div id="obj-panel" class="ch-card" style="padding:12px;flex:0 0 auto">
+<div style="text-align:center;font-weight:700;margin-bottom:8px;color:var(--ch-text)">Objective</div>
+<svg id="obj-svg" viewBox="0 0 160 160" width="160" style="max-width:100%;display:block"></svg>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:14px">
+<div style="text-align:center"><div style="font-size:.8em;color:var(--ch-muted);margin-bottom:4px">Start</div><svg id="start-svg" viewBox="0 0 40 40" width="40" style="display:block;margin:auto"></svg></div>
+<img src="arrow.jpg" alt="→" style="width:36px;height:30px;object-fit:contain">
+<div id="mid-labels" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
+<img src="arrow.jpg" alt="→" style="width:36px;height:30px;object-fit:contain">
+<div style="text-align:center"><div style="font-size:.8em;color:var(--ch-muted);margin-bottom:4px" id="res-label">Result</div><svg id="result-svg" viewBox="0 0 160 160" width="160" style="display:block;margin:auto"></svg></div>
+</div>
+<div id="msg" class="msg-line"></div>
+</div>
+<script>
+(function(){
+var COLORS=['var(--ch-surface)','var(--ch-good)','var(--ch-primary)'];
+var GOALS=[
+[[1,2,2,1],[2,0,0,2],[1,2,2,1],[2,0,0,2]],
+[[1,2,2,1],[2,1,1,2],[2,1,1,2],[1,2,2,1]],
+[[2,0,2,2,2,0,2,2],[0,1,1,0,0,1,1,0],[2,2,2,1,2,2,2,1],[1,0,0,0,1,0,0,0],[2,0,2,1,2,0,2,0],[0,1,0,0,0,1,0,1],[2,2,2,2,2,1,2,2],[1,0,1,0,0,0,1,0]]
+];
+var DEF=[
+[[[2,1],[2,1]],[[0,0],[0,0]],[[0,0],[0,0]]],
+[[[1,1],[1,1]],[[1,1],[1,1]],[[1,1],[1,1]]],
+[[[0,0],[0,0]],[[0,0],[0,0]],[[0,0],[0,0]]]
+];
+var step=ClassHub.step||0;
+var rules=JSON.parse(JSON.stringify(DEF[step]));
+var locked=false;
+function expand(arr,r){var res=[];for(var i=0;i<arr.length;i++){var r0=[],r1=[];for(var j=0;j<arr[i].length;j++){var c=arr[i][j];r0.push(r[c][0][0],r[c][0][1]);r1.push(r[c][1][0],r[c][1][1]);}res.push(r0,r1);}return res;}
+function getResult(){var g1=expand([[0]],rules);var g2=expand(g1,rules);return step===2?expand(g2,rules):g2;}
+function getAnswer(){return JSON.parse(JSON.stringify(rules));}
+function drawGrid(svg,data,sz,ox,oy,cls){
+var n=data.length;var cs=sz/n;var h='';
+for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+var x=ox+c*cs,y=oy+r*cs;
+h+='<rect x="'+x+'" y="'+y+'" width="'+cs+'" height="'+cs+'" fill="'+COLORS[data[r][c]]+'" stroke="var(--ch-line)" stroke-width="1" class="'+(cls||'')+'" data-r="'+r+'" data-c="'+c+'"/>';
+}
+if(n<=4){h+='<line x1="'+ox+'" y1="'+(oy+sz/2)+'" x2="'+(ox+sz)+'" y2="'+(oy+sz/2)+'" stroke="var(--ch-text)" stroke-width="2" pointer-events="none"/>';h+='<line x1="'+(ox+sz/2)+'" y1="'+oy+'" x2="'+(ox+sz/2)+'" y2="'+(oy+sz)+'" stroke="var(--ch-text)" stroke-width="2" pointer-events="none"/>';}
+if(n===8){for(var i=1;i<8;i++){var w=(i===4)?3:1;h+='<line x1="'+ox+'" y1="'+(oy+i*cs)+'" x2="'+(ox+sz)+'" y2="'+(oy+i*cs)+'" stroke="var(--ch-text)" stroke-width="'+w+'" pointer-events="none"/>';h+='<line x1="'+(ox+i*cs)+'" y1="'+oy+'" x2="'+(ox+i*cs)+'" y2="'+(oy+sz)+'" stroke="var(--ch-text)" stroke-width="'+w+'" pointer-events="none"/>';}}
+svg.innerHTML=h;
+}
+function drawRules(){
+var svg=document.getElementById('rules-svg');
+var labels=['White \u2192','Green \u2192','Blue \u2192'];
+var h='';
+for(var i=0;i<3;i++){
+var bx=10,by=i*42+2;
+h+='<text x="'+bx+'" y="'+(by+22)+'" font-size="11" fill="var(--ch-text)" dominant-baseline="middle">'+labels[i]+'</text>';
+var gx=75,gy=by;
+if(i===0&&step===0){
+for(var r=0;r<2;r++)for(var c=0;c<2;c++){
+h+='<rect x="'+(gx+c*18)+'" y="'+(gy+r*18)+'" width="18" height="18" fill="'+COLORS[rules[i][r][c]]+'" stroke="var(--ch-line)" stroke-width="1"/>';
+}
+}else{
+for(var r=0;r<2;r++)for(var c=0;c<2;c++){
+h+='<g class="rule-cell" data-rule="'+i+'" data-row="'+r+'" data-col="'+c+'">';
+h+='<rect x="'+(gx+c*18)+'" y="'+(gy+r*18)+'" width="18" height="18" fill="'+COLORS[rules[i][r][c]]+'" stroke="var(--ch-line)" stroke-width="1" rx="2"/>';
+h+='</g>';
+}
+}
+}
+svg.innerHTML=h;
+}
+function drawAll(){
+drawRules();
+drawGrid(document.getElementById('obj-svg'),GOALS[step],160,0,0,'');
+drawGrid(document.getElementById('start-svg'),[[0]],40,0,0,'');
+var res=getResult();
+drawGrid(document.getElementById('result-svg'),res,160,0,0,'');
+var midDiv=document.getElementById('mid-labels');
+var ml='';
+if(step===2){ml='<div style="text-align:center"><div style="font-size:.7em;color:var(--ch-muted)">After 2 steps</div><svg id="mid-svg" viewBox="0 0 80 80" width="60" style="display:block;margin:2px auto"></svg></div>';}else{ml='<div style="text-align:center"><div style="font-size:.7em;color:var(--ch-muted)">After 1 step</div><svg id="mid-svg" viewBox="0 0 80 80" width="60" style="display:block;margin:2px auto"></svg></div>';}
+midDiv.innerHTML=ml;
+var g1=expand([[0]],rules);
+if(step===2){var g2=expand(g1,rules);drawGrid(document.getElementById('mid-svg'),g2,80,0,0,'');}else{drawGrid(document.getElementById('mid-svg'),g1,80,0,0,'');}
+document.getElementById('res-label').textContent=step===2?'After 3 steps':'After 2 steps';
+updateCanCheck();
+}
+function updateCanCheck(){
+var def=DEF[step];var same=true;
+for(var i=0;i<3;i++)for(var r=0;r<2;r++)for(var c=0;c<2;c++)if(rules[i][r][c]!==def[i][r][c])same=false;
+ClassHub.canCheck(!same);
+}
+function handleClick(e){
+if(locked)return;
+var t=e.target.closest('.rule-cell');
+if(!t)return;
+var ri=+t.getAttribute('data-rule'),ro=+t.getAttribute('data-row'),co=+t.getAttribute('data-col');
+if(step===0&&ri===0)return;
+if(step===1){rules[ri][ro][co]=3-rules[ri][ro][co];}else{rules[ri][ro][co]=(rules[ri][ro][co]+1)%3;}
+ClassHub.sound('tap');
+clearVerdict();
+drawAll();
+}
+document.getElementById('rules-svg').addEventListener('pointerdown',handleClick);
+function clearVerdict(){
+document.getElementById('msg').textContent='';
+document.getElementById('msg').style.color='';
+var els=document.querySelectorAll('.vbad,.vgood');
+for(var i=0;i<els.length;i++){els[i].classList.remove('vbad','vgood');els[i].style.fill='';els[i].style.stroke='';}
+}
+ClassHub.answer(getAnswer);
+ClassHub.restore(function(ans){
+if(Array.isArray(ans)&&ans.length===3){
+try{rules=JSON.parse(JSON.stringify(ans));}catch(e){rules=JSON.parse(JSON.stringify(DEF[step]));}
+}else{rules=JSON.parse(JSON.stringify(DEF[step]));}
+drawAll();
+});
+ClassHub.onVerdict(async function(v){
+locked=true;
+clearVerdict();
+var msgEl=document.getElementById('msg');
+var resSvg=document.getElementById('result-svg');
+var goal=GOALS[step];
+var n=goal.length;
+var res=getResult();
+var g1=expand([[0]],rules);
+var g2=expand(g1,rules);
+var stages=step===2?[g1,g2,res]:[g1,res];
+var stageNames=step===2?['After 1 split','After 2 splits','After 3 splits']:['After 1 split','After 2 splits'];
+var delay=Math.max(60,Math.min(250,2500/(n*n)));
+var wrongSet={};
+if(v.marks){for(var i=0;i<v.marks.length;i++){wrongSet[v.marks[i][0]+','+v.marks[i][1]+','+v.marks[i][2]]=true;}}
+if(v.right){
+for(var s=0;s<stages.length;s++){
+var sg=stages[s];var sn=sg.length;
+var sh='';
+for(var r=0;r<sn;r++)for(var c=0;c<sn;c++){
+var cs2=160/sn;sh+='<rect x="'+(c*cs2)+'" y="'+(r*cs2)+'" width="'+cs2+'" height="'+cs2+'" fill="'+COLORS[sg[r][c]]+'" stroke="var(--ch-line)" stroke-width="0.5"/>';
+}
+resSvg.innerHTML=sh;
+msgEl.textContent=stageNames[s]+'...';
+msgEl.style.color='var(--ch-muted)';
+await ClassHub.wait(Math.max(300,delay*sn));
+}
+var rects=resSvg.querySelectorAll('rect');
+for(var i=0;i<rects.length;i++){rects[i].style.fill='var(--ch-good)';rects[i].classList.add('vgood');await ClassHub.wait(Math.max(10,delay/3));}
+msgEl.textContent='';
+if(v.score<1){msgEl.textContent=v.message;msgEl.style.color='var(--ch-warn)';}else{ClassHub.pop(document.getElementById('wrap'));}
+}else{
+for(var s=0;s<stages.length;s++){
+var sg=stages[s];var sn=sg.length;
+var sh='';
+for(var r=0;r<sn;r++)for(var c=0;c<sn;c++){
+var cs2=160/sn;sh+='<rect x="'+(c*cs2)+'" y="'+(r*cs2)+'" width="'+cs2+'" height="'+cs2+'" fill="'+COLORS[sg[r][c]]+'" stroke="var(--ch-line)" stroke-width="0.5" data-r="'+r+'" data-c="'+c+'"/>';
+}
+resSvg.innerHTML=sh;
+msgEl.textContent=stageNames[s]+'...';
+msgEl.style.color='var(--ch-muted)';
+if(s===stages.length-1){
+var rects=resSvg.querySelectorAll('rect');
+for(var r=0;r<sn;r++)for(var c=0;c<sn;c++){
+var idx=r*sn+c;
+if(sg[r][c]!==goal[r][c]){rects[idx].style.fill='var(--ch-bad)';rects[idx].classList.add('vbad');ClassHub.shake(rects[idx]);}
+else{rects[idx].style.fill='var(--ch-good)';rects[idx].classList.add('vgood');}
+await ClassHub.wait(delay);
+}
+}else{await ClassHub.wait(Math.max(300,delay*sn));}
+}
+msgEl.textContent=v.message;
+msgEl.style.color='var(--ch-bad)';
+var ruleRects=document.querySelectorAll('.rule-cell rect');
+for(var i=0;i<ruleRects.length;i++){
+var p=ruleRects[i].parentNode;
+var rk=p.getAttribute('data-rule')+','+p.getAttribute('data-row')+','+p.getAttribute('data-col');
+if(wrongSet[rk]){ruleRects[i].style.stroke='var(--ch-bad)';ruleRects[i].style.strokeWidth='3';}
+}
+}
+setTimeout(function(){
+locked=false;
+var handler=function(){clearVerdict();document.removeEventListener('pointerdown',handler);};
+document.addEventListener('pointerdown',handler);
+},500);
+});
+drawAll();
+})();
+</script></body></html>

@@ -1,0 +1,34 @@
+{
+  "id": "2011-SK-02",
+  "year": "2011",
+  "kind": "card",
+  "title": "Stacks of Plates",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-SK-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The Beaver built a robot to put away his plates. He places the robot in front of three stacks of plates, then gives it this sequence of digits:",
+        "2 1 2 1 1 2 1",
+        "The robot reads the digits one at a time and carries out the matching action for each one:",
+        "- If the digit is 1, it takes the top plate from the left stack and puts it on stack number 1.",
+        "- If the digit is 2, it takes the top plate from the left stack and puts it on stack number 2.",
+        "After the robot has carried out every action in the sequence, the three stacks look like this:",
+        "img:2011-SK-02-v2.png"
+      ],
+      "question": "What was the arrangement of the plates before the robot started?",
+      "explain": "The robot always takes the top plate from the left stack, so the plates it moves come off the original stack in order, starting from the top. If you work backwards from stacks 1 and 2 (each read from top to bottom), you can put the plates back in the order they were taken, which gives the original arrangement."
+    }
+  ],
+  "options": [
+    "img:2011-SK-02_A-v2.png",
+    "img:2011-SK-02_B-v2.png",
+    "img:2011-SK-02_C-v2.png",
+    "img:2011-SK-02_D-v2.png"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

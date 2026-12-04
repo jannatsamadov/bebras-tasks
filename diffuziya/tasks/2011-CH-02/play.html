@@ -1,0 +1,172 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2011/2011-CH-02 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-CH-02 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="board"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const FIXED=[[0,0,1,1,0,1,1,0],[0,1,0,1,0,0,1,1],[1,1,0,1,1,1,0,1]];
+const CELL=40;
+const svg=document.getElementById('board');
+const msgEl=document.getElementById('msg');
+const play=document.getElementById('play');
+let vals=Array(16).fill('?');
+let marks=[];
+let goodCells=[];
+let hover=null;
+let locked=false;
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag)}
+function has(list,r,c){return list.some(function(m){return m[0]===r&&m[1]===c;});}
+function valueAt(r,c){return r<3?String(FIXED[r][c]):vals[(r-3)*8+c];}
+function fillOf(v){return v==='1'?ClassHub.color('muted'):v==='?'?ClassHub.color('soft'):ClassHub.color('surface');}
+function isHinted(r,c){return hover!==null&&r===hover[0]-1&&c>=hover[1]-1&&c<=hover[1]+1;}
+function paint(r,c){
+  const el=document.getElementById('cell-'+r+'-'+c);
+  let stroke=ClassHub.color('text'), width=2;
+  if(isHinted(r,c)){stroke=ClassHub.color('bad');width=3;}
+  if(has(goodCells,r,c)){stroke=ClassHub.color('good');width=4;}
+  if(has(marks,r,c)){stroke=ClassHub.color('bad');width=4;}
+  el.setAttribute('stroke',stroke);
+  el.setAttribute('stroke-width',width);
+}
+function paintHint(pos){
+  if(!pos)return;
+  for(let c=pos[1]-1;c<=pos[1]+1;c++){
+    if(c>=0&&c<8)paint(pos[0]-1,c);
+  }
+}
+// the original shows next to each finished row whether it is entirely right (rule 86 of the text, the outside is white)
+function rule(l,c,r){return (86>>(l*4+c*2+r))&1;}
+function nextRow(row){const out=[];for(let c=0;c<8;c++)out.push(rule(c>0?row[c-1]:0,row[c],c<7?row[c+1]:0));return out;}
+const EXP=(function(){const a=nextRow(FIXED[2]);return a.concat(nextRow(a));})();
+const SIDE=34;
+function drawRowState(r){
+  const part=vals.slice((r-3)*8,(r-3)*8+8);
+  if(part.indexOf('?')>=0)return;
+  const ok=part.every(function(x,i){return Number(x)===EXP[(r-3)*8+i];});
+  const g=ns('g');
+  const title=ns('title');
+  title.textContent=ok?'This row is entirely right.':'There is at least one error on this row.';
+  g.appendChild(title);
+  const circ=ns('circle');
+  circ.setAttribute('cx',8*CELL+SIDE/2+2);circ.setAttribute('cy',r*CELL+CELL/2);circ.setAttribute('r',13);
+  circ.setAttribute('fill',ClassHub.color(ok?'good':'bad'));
+  g.appendChild(circ);
+  const t=ns('text');
+  t.setAttribute('x',8*CELL+SIDE/2+2);t.setAttribute('y',r*CELL+CELL/2+6);
+  t.setAttribute('text-anchor','middle');t.setAttribute('font-size',17);t.setAttribute('font-weight','bold');
+  t.setAttribute('fill',ClassHub.color('surface'));
+  t.textContent=ok?'✓':'✗';
+  g.appendChild(t);
+  svg.appendChild(g);
+}
+function draw(){
+  svg.setAttribute('viewBox','0 0 '+(8*CELL+SIDE+4)+' '+(5*CELL));
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=(8*CELL+SIDE+4)+'px';
+  svg.innerHTML='';
+  for(let r=0;r<5;r++){
+    for(let c=0;c<8;c++){
+      const v=valueAt(r,c);
+      const rect=ns('rect');
+      rect.id='cell-'+r+'-'+c;
+      rect.setAttribute('x',c*CELL+1);rect.setAttribute('y',r*CELL+1);
+      rect.setAttribute('width',CELL-2);rect.setAttribute('height',CELL-2);
+      rect.setAttribute('fill',fillOf(v));
+      if(r>=3){
+        rect.style.cursor='pointer';
+        rect.addEventListener('click',function(){onCellClick(r,c);});
+        rect.addEventListener('pointerenter',function(){onHover(r,c,true);});
+        rect.addEventListener('pointerleave',function(){onHover(r,c,false);});
+      }
+      svg.appendChild(rect);
+      paint(r,c);
+      if(v==='?'){
+        const t=ns('text');
+        t.setAttribute('x',c*CELL+CELL/2);t.setAttribute('y',r*CELL+CELL/2+7);
+        t.setAttribute('text-anchor','middle');t.setAttribute('font-size',20);
+        t.setAttribute('font-weight','bold');t.setAttribute('fill',ClassHub.color('text'));
+        t.style.pointerEvents='none';
+        t.textContent='?';
+        svg.appendChild(t);
+      }
+    }
+  }
+  const block=ns('rect');
+  block.setAttribute('x',2);block.setAttribute('y',2+3*CELL);
+  block.setAttribute('width',8*CELL-4);block.setAttribute('height',2*CELL-4);
+  block.setAttribute('fill','none');block.setAttribute('stroke',ClassHub.color('warn'));
+  block.setAttribute('stroke-width',4);block.style.pointerEvents='none';
+  svg.appendChild(block);
+  drawRowState(3);
+  drawRowState(4);
+}
+function onHover(r,c,on){
+  if(locked)return;
+  const old=hover;
+  hover=on?[r,c]:null;
+  paintHint(old);
+  paintHint(hover);
+}
+function onCellClick(r,c){
+  if(locked)return;
+  const k=(r-3)*8+c;
+  vals[k]=vals[k]==='?'?'0':vals[k]==='0'?'1':'?';
+  marks=[];
+  goodCells=[];
+  msgEl.textContent='';
+  ClassHub.sound('flip');
+  draw();
+  ClassHub.canCheck(vals.some(function(x){return x!=='?';}));
+}
+ClassHub.answer(()=>vals.join(''));
+ClassHub.restore(function(ans){
+  vals=(typeof ans==='string'&&/^[01?]{16}$/.test(ans))?ans.split(''):Array(16).fill('?');
+  marks=[];
+  goodCells=[];
+  hover=null;
+  msgEl.textContent='';
+  draw();
+  ClassHub.canCheck(vals.some(function(x){return x!=='?';}));
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  hover=null;
+  msgEl.textContent='';
+  marks=(!v.right&&v.marks&&v.marks.cells)?v.marks.cells.slice():[];
+  goodCells=[];
+  for(let k=0;k<16;k++){
+    if(vals[k]==='?')continue;
+    const r=3+Math.floor(k/8),c=k%8;
+    const el=document.getElementById('cell-'+r+'-'+c);
+    if(v.right||!has(marks,r,c)){
+      goodCells.push([r,c]);
+      paint(r,c);
+    }else{
+      paint(r,c);
+      ClassHub.sound('tap');
+      el.setAttribute('fill',ClassHub.color('bad'));
+      await ClassHub.wait(150);
+      el.setAttribute('fill',fillOf(vals[k]));
+    }
+    await ClassHub.wait(250);
+  }
+  if(v.right){
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  }else{
+    msgEl.textContent=v.message||'';
+  }
+  locked=false;
+});
+draw();
+ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

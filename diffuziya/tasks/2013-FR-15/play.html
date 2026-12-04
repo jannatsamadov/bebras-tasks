@@ -1,0 +1,286 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-15 (Mathias Hiron and Francoise Tort, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-15 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <svg id="scene"></svg>
+  <div id="list" style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px"></div>
+  <div class="ch-row">
+    <button class="ch-btn primary sm" id="run">Run</button>
+    <button class="ch-btn ghost sm" id="stop">Stop</button>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const TASKS=[
+  {squares:['','tap','','','flower','','',''],x:6,hasCan:true,
+   actions:[['wait',3,'Wait 3 seconds'],['left',5,'Move 5 squares to the left'],['close',1,'Close the tap'],['pour',1,'Pour the contents of the watering can'],['right',3,'Move 3 squares to the right'],['open',1,'Open the tap']]},
+  {squares:['tap','','','','','flower','','','can',''],x:3,hasCan:false,
+   actions:[['left',8,'Move 8 squares to the left'],['take-can',1,'Take the watering can'],['right',5,'Move 5 squares to the right'],['wait',3,'Wait 3 seconds'],['close',1,'Close the tap'],['pour',1,'Pour the contents of the watering can'],['right',5,'Move 5 squares to the right'],['open',1,'Open the tap']]},
+  {squares:['flower','','','','','','','tap','','','can'],x:3,hasCan:false,
+   actions:[['left',3,'Move 3 squares to the left'],['left',2,'Move 2 squares to the left'],['take-can',1,'Take the watering can'],['right',9,'Move 9 squares to the right'],['wait',3,'Wait 3 seconds'],['close',1,'Close the tap'],['left',9,'Move 9 squares to the left'],['pour',1,'Pour the contents of the watering can'],['right',2,'Move 2 squares to the right'],['open',1,'Open the tap']]}
+];
+const T=TASKS[ClassHub.step||0];
+const N=T.actions.length;
+const CELL=60, GAP=6, TICK=80, PAUSE=120, RUN_TICK=300;
+const NS='http://www.w3.org/2000/svg';
+const scene=document.getElementById('scene');
+const list=document.getElementById('list');
+const msgEl=document.getElementById('msg');
+const playEl=document.getElementById('play');
+const runBtn=document.getElementById('run');
+const stopBtn=document.getElementById('stop');
+
+let order=identity();
+let tileState=[];
+let locked=false, running=false, runId=0, runTimer=null;
+let drag=null;
+
+function identity(){const a=[];for(let i=0;i<N;i++)a.push(i);return a;}
+function isPerm(a){
+  if(!Array.isArray(a)||a.length!==N)return false;
+  const seen=[];
+  for(const v of a){if(!Number.isInteger(v)||v<0||v>=N||seen[v])return false;seen[v]=true;}
+  return true;
+}
+function atStart(a){return a.every((v,i)=>v===i);}
+function startState(){return {x:T.x,hasCan:T.hasCan,sq:T.squares.slice(),running:false,water:0,watered:false};}
+
+function tick(st,op){
+  const sq=st.sq;
+  if(op==='right'){if(st.x===sq.length-1)return false;st.x++;return true;}
+  if(op==='left'){if(st.x===0)return false;st.x--;return true;}
+  if(op==='wait'){if(sq[st.x]==='tap'&&st.running&&st.hasCan)st.water++;return true;}
+  if(op==='close'){if(sq[st.x]!=='tap')return false;st.running=false;return true;}
+  if(op==='open'){if(sq[st.x]!=='tap')return false;st.running=true;return true;}
+  if(op==='pour'){
+    if(!st.hasCan||sq[st.x]!=='flower'||st.water!==3)return false;
+    st.watered=true;st.water=0;return true;
+  }
+  if(op==='take-can'){if(sq[st.x]!=='can')return false;st.hasCan=true;sq[st.x]='';return true;}
+  return false;
+}
+
+function frames(ans){
+  const st=startState();
+  const out=[];
+  for(let p=0;p<ans.length;p++){
+    const a=T.actions[ans[p]];
+    for(let k=0;k<a[1];k++){
+      const ok=tick(st,a[0]);
+      out.push({pos:p,ok:ok,x:st.x,hasCan:st.hasCan,sq:st.sq.slice(),running:st.running,water:st.water});
+      if(!ok)return out;
+    }
+  }
+  return out;
+}
+
+function el(tag,attrs){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  return e;
+}
+
+function drawScene(s,showWater){
+  const W=T.squares.length*CELL;
+  scene.setAttribute('viewBox','0 0 '+W+' '+CELL);
+  scene.setAttribute('width','100%');
+  scene.style.maxWidth=W+'px';
+  scene.innerHTML='';
+  for(let i=0;i<T.squares.length;i++){
+    const x=i*CELL;
+    let pic=null;
+    if(i===s.x){
+      pic=!s.hasCan?'robot':(s.water===3?'robot-with-full-can':'robot-with-can');
+    }else if(s.sq[i]==='tap'){
+      pic=s.running?'tap':'closed-tap';
+    }else if(s.sq[i]==='flower'){
+      pic='flower';
+    }else if(s.sq[i]==='can'){
+      pic='WCan';
+    }
+    scene.appendChild(el('rect',{x:x+1,y:1,width:CELL-2,height:CELL-2,fill:'none',stroke:ClassHub.color('line'),'stroke-width':2}));
+    if(pic)scene.appendChild(el('image',{href:'2013-FR-15-'+pic+'.svg',x:x+3,y:3,width:CELL-6,height:CELL-6}));
+  }
+  if(showWater&&s.hasCan){
+    const cx=s.x*CELL+CELL-12;
+    scene.appendChild(el('circle',{cx:cx,cy:12,r:10,fill:ClassHub.color('surface'),stroke:ClassHub.color('text'),'stroke-width':1.5}));
+    const t=el('text',{x:cx,y:16.5,'text-anchor':'middle','font-size':13,'font-weight':'bold',fill:ClassHub.color('text')});
+    t.textContent=String(s.water);
+    scene.appendChild(t);
+  }
+}
+
+function resetScene(){drawScene(startState(),false);}
+
+function update(){ClassHub.canCheck(!atStart(order));}
+
+function renderList(){
+  list.innerHTML='';
+  order.forEach(function(id,pos){
+    const tile=document.createElement('div');
+    tile.className='ch-tile'+(tileState[pos]==='good'?' right':(tileState[pos]==='bad'?' wrong':''));
+    tile.textContent=T.actions[id][2];
+    tile.style.cssText='width:100%;min-height:40px;box-sizing:border-box;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-weight:bold;text-align:center;display:flex;align-items:center;justify-content:center';
+    tile.addEventListener('pointerdown',function(e){startDrag(e,pos,tile);});
+    list.appendChild(tile);
+  });
+}
+
+function startDrag(e,pos,tile){
+  if(locked||running||e.button>0)return;
+  e.preventDefault();
+  tile.setPointerCapture(e.pointerId);
+  const tiles=Array.from(list.children);
+  drag={pos:pos,id:e.pointerId,startY:e.clientY,tiles:tiles,rects:tiles.map(function(t){return t.getBoundingClientRect();}),target:pos};
+  tile.style.transition='none';
+  tile.style.zIndex='2';
+  ClassHub.sound('pick');
+  tile.addEventListener('pointermove',moveDrag);
+  tile.addEventListener('pointerup',endDrag);
+  tile.addEventListener('pointercancel',cancelDrag);
+}
+
+function moveDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const dy=e.clientY-drag.startY;
+  const r=drag.rects[drag.pos];
+  const mid=r.top+r.height/2+dy;
+  const shift=r.height+GAP;
+  let target=0;
+  drag.rects.forEach(function(q,k){if(k!==drag.pos&&q.top+q.height/2<mid)target++;});
+  drag.target=target;
+  drag.tiles[drag.pos].style.transform='translateY('+dy+'px)';
+  drag.tiles.forEach(function(tile,k){
+    if(k===drag.pos)return;
+    let s=0;
+    if(drag.pos<target&&k>drag.pos&&k<=target)s=-shift;
+    if(drag.pos>target&&k>=target&&k<drag.pos)s=shift;
+    tile.style.transition='transform 0.15s';
+    tile.style.transform=s?'translateY('+s+'px)':'';
+  });
+}
+
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;
+  drag=null;
+  if(d.target!==d.pos){
+    const next=order.slice();
+    const moved=next.splice(d.pos,1)[0];
+    next.splice(d.target,0,moved);
+    order=next;
+    tileState=[];
+    msgEl.textContent='';
+    ClassHub.sound('place');
+  }
+  renderList();
+  update();
+}
+
+function cancelDrag(){
+  if(!drag)return;
+  drag=null;
+  renderList();
+}
+
+function highlight(pos){
+  Array.from(list.children).forEach(function(t,k){t.classList.toggle('selected',k===pos);});
+}
+function clearHighlight(){
+  Array.from(list.children).forEach(function(t){t.classList.remove('selected');});
+}
+
+function stopRun(){
+  runId++;
+  clearTimeout(runTimer);
+  running=false;
+  clearHighlight();
+  resetScene();
+}
+
+function runProgram(){
+  if(locked||running)return;
+  running=true;
+  const my=++runId;
+  const fr=frames(order);
+  let k=0, lastPos=-1;
+  function finish(){
+    runTimer=setTimeout(function(){
+      if(my!==runId)return;
+      running=false;
+      clearHighlight();
+      resetScene();
+    },700);
+  }
+  function next(){
+    if(my!==runId)return;
+    if(k>=fr.length){finish();return;}
+    const f=fr[k++];
+    if(f.pos!==lastPos){lastPos=f.pos;highlight(f.pos);ClassHub.sound('tap');}
+    drawScene(f,false);
+    if(!f.ok){finish();return;}
+    runTimer=setTimeout(next,RUN_TICK);
+  }
+  next();
+}
+
+runBtn.addEventListener('click',runProgram);
+stopBtn.addEventListener('click',function(){if(!locked)stopRun();});
+
+ClassHub.answer(function(){return order.slice();});
+ClassHub.restore(function(ans){
+  stopRun();
+  order=isPerm(ans)?ans.slice():identity();
+  tileState=[];
+  msgEl.textContent='';
+  renderList();
+  update();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  stopRun();
+  tileState=[];
+  msgEl.textContent='';
+  renderList();
+  const tiles=Array.from(list.children);
+  const fr=frames(order);
+  const stopAt=(v.marks&&typeof v.marks.pos==='number')?v.marks.pos:-1;
+  const lastPos=(!v.right&&stopAt>=0)?stopAt:N-1;
+  for(let p=0;p<=lastPos;p++){
+    tiles[p].classList.add('selected');
+    ClassHub.sound('tap');
+    const own=fr.filter(function(f){return f.pos===p;});
+    for(const f of own){
+      drawScene(f,true);
+      await ClassHub.wait(TICK);
+    }
+    tiles[p].classList.remove('selected');
+    const bad=!v.right&&p===stopAt;
+    tiles[p].classList.add(bad?'wrong':'right');
+    if(bad){
+      ClassHub.shake(tiles[p]);
+      await ClassHub.wait(600);
+      break;
+    }
+    await ClassHub.wait(PAUSE);
+  }
+  if(v.right){
+    await ClassHub.wait(400);
+    ClassHub.pop(playEl);
+  }else{
+    resetScene();
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+resetScene();
+renderList();
+update();
+})();
+</script>
+</body></html>

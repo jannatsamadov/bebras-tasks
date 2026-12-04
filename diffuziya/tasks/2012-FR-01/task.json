@@ -1,0 +1,26 @@
+{
+  "id": "2012-FR-01",
+  "year": "2012",
+  "kind": "page",
+  "title": "Frog race",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver's and Raton's programmable frogs are placed in a maze. The goal is to program the frogs so that they swap positions, making the same number of jumps and without colliding.",
+        "The frogs are programmed with a sequence of letters that give the direction of each jump: N for North, S for South, O for West, and E for East. Beaver and Raton wrote a program with 5 jumps, but as you can see by clicking the \"Run\" button, it doesn't swap the positions of the two frogs.",
+        "Find two sequences of commands of the same length (one for each frog) that let the frogs swap positions without bumping into each other. Feel free to experiment: you can't lose points."
+      ],
+      "question": "Type a sequence of N, S, O and E for each frog.",
+      "explain": "Both frogs make 14 jumps. Beaver's frog goes left along the top, down the left side and back to the bottom right, while Raton's frog goes left along the bottom, up through the middle and along the top, so they never meet.",
+      "grader": "2012-FR-01",
+      "step": 0
+    }
+  ],
+  "height": 600,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

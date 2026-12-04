@@ -1,0 +1,41 @@
+{
+  "id": "2010-castor-sportif",
+  "year": "2010",
+  "kind": "card",
+  "title": "Sporty Beaver",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-castor-sportif",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The beaver likes to run. Every morning after he gets up, he goes for a run.",
+        "Here is his program:",
+        "Activity \"run\":",
+        "1. Do the activity \"run around the block\"",
+        "2. Do the activity \"run around the block\"",
+        "3. Do the activity \"run around the block\"",
+        "Activity \"run around the block\":",
+        "1. Do the activity \"run along the road\"",
+        "2. Do the activity \"run along the road\"",
+        "3. Do the activity \"run along the road\"",
+        "4. Do the activity \"run along the road\"",
+        "Activity \"run along the road\":",
+        "1. Take 100 running steps",
+        "2. Turn 90 degrees to the left"
+      ],
+      "question": "How many steps does Beaver run when he does the activity \"run\" once?",
+      "explain": "One \"run along the road\" is 100 steps, so one \"run around the block\" is 4 × 100 = 400 steps. The activity \"run\" repeats \"run around the block\" 3 times, which is 12 runs along the road: 12 × 100 = 1200 steps."
+    }
+  ],
+  "options": [
+    "100 steps",
+    "300 steps",
+    "400 steps",
+    "1200 steps"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2011/2011-IL-11 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-IL-11 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <div class="ch-card" style="padding:12px 24px">
+    <div class="ch-row" style="gap:36px">
+      <div style="text-align:center">
+        <div class="ch-muted" style="font-weight:700">Number</div>
+        <div id="value" style="font-size:48px;font-weight:900;line-height:1.1">0</div>
+      </div>
+      <div style="text-align:center">
+        <div class="ch-muted" style="font-weight:700">Steps done</div>
+        <div id="count" style="font-size:32px;font-weight:900;line-height:1.2">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="ch-row">
+    <button class="ch-btn bad" id="plus">+1</button>
+    <button class="ch-btn bad" id="times">x2</button>
+  </div>
+  <button class="ch-btn ghost sm" id="restart">Start again</button>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+  const GOAL = 51;
+  let ops = [];
+  let locked = false;
+  const valueEl = document.getElementById('value');
+  const countEl = document.getElementById('count');
+  const msgEl = document.getElementById('msg');
+  const playEl = document.getElementById('play');
+
+  function apply(v, op) { return op === '+' ? v + 1 : v * 2; }
+  function valueOf(list) {
+    let v = 0;
+    for (const op of list) v = apply(v, op);
+    return v;
+  }
+  function paint(v, n, tone) {
+    tone = tone || {};
+    valueEl.textContent = String(v);
+    countEl.textContent = String(n);
+    valueEl.style.color = ClassHub.color(tone.value || 'text');
+    countEl.style.color = ClassHub.color(tone.count || 'text');
+  }
+  function render() {
+    paint(valueOf(ops), ops.length);
+    ClassHub.canCheck(ops.length > 0);
+  }
+  function press(op) {
+    if (locked) return;
+    msgEl.textContent = '';
+    if (apply(valueOf(ops), op) > GOAL) {
+      ops = [];
+      msgEl.textContent = 'You went past 51. Try again!';
+      ClassHub.sound('tap');
+    } else {
+      ops.push(op);
+      ClassHub.sound('place');
+    }
+    render();
+  }
+  document.getElementById('plus').addEventListener('click', function(){ press('+'); });
+  document.getElementById('times').addEventListener('click', function(){ press('x'); });
+  document.getElementById('restart').addEventListener('click', function(){
+    if (locked) return;
+    ops = [];
+    msgEl.textContent = '';
+    render();
+  });
+
+  ClassHub.answer(function(){ return ops.join(''); });
+  ClassHub.restore(function(answer){
+    ops = typeof answer === 'string' && /^[+x]*$/.test(answer) ? answer.split('') : [];
+    msgEl.textContent = '';
+    render();
+  });
+  ClassHub.onVerdict(async function(v){
+    locked = true;
+    msgEl.textContent = '';
+    const m = v.marks || {};
+    const over = typeof m.over === 'number' ? m.over : -1;
+    const gap = Math.min(400, 3000 / Math.max(1, ops.length));
+    let value = 0;
+    paint(0, 0);
+    for (let i = 0; i < ops.length; i++) {
+      value = apply(value, ops[i]);
+      paint(value, i + 1, i === over ? { value: 'bad' } : null);
+      if (i === over) ClassHub.shake(valueEl);
+      ClassHub.sound('tap');
+      await ClassHub.wait(gap);
+    }
+    if (v.right) {
+      paint(value, ops.length, { value: 'good', count: 'good' });
+      await ClassHub.wait(600);
+      ClassHub.pop(playEl);
+      if (v.score !== undefined && v.score < 1) {
+        msgEl.style.color = 'var(--ch-warn)';
+        msgEl.textContent = v.message;
+      }
+    } else {
+      msgEl.style.color = '';
+      const tone = {};
+      if (over >= 0 || m.value) tone.value = 'bad';
+      if (m.count) tone.count = 'bad';
+      paint(valueOf(ops), ops.length, tone);
+      if (tone.value) ClassHub.shake(valueEl);
+      if (tone.count) ClassHub.shake(countEl);
+      msgEl.textContent = v.message;
+    }
+    locked = false;
+  });
+  render();
+})();
+</script>
+</body></html>

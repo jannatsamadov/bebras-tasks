@@ -1,0 +1,365 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-FR-08-maze (Anouk Baradawis and Mathias Hiron, Eljakim Schrijvers, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-08-maze -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="area" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div id="play" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px;width:100%">
+    <div style="flex:1 1 320px;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <svg id="maze" width="100%" style="display:block;max-width:380px"></svg>
+      <div class="ch-row">
+        <button class="ch-btn sm" id="run" type="button">Run all</button>
+        <button class="ch-btn sm ghost" id="step" type="button">One step</button>
+        <button class="ch-btn sm ghost" id="reset" type="button">Reset</button>
+      </div>
+    </div>
+    <svg id="cmds" width="100%" style="flex:1 1 320px;max-width:380px;display:block;touch-action:none;user-select:none"></svg>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var NCOL = 10, NLIN = 9, CELL = 30, MARGIN = 10, MAXCMD = 14;
+  var BALL = CELL / 2 - CELL / 20;
+  var LETTERS = 'URDL';
+  var NAMES = ['Up', 'Right', 'Down', 'Left'];
+  var DELTA = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+  var LEVELS = [
+    { walls: ['##########', '#.#......#', '#........#', '###..#...#', '#....#...#', '#.......##', '#........#', '#.#.......', '##########'], start: [[1, 1], [7, 1]] },
+    { walls: ['##########', '#.#......#', '#........#', '###..#...#', '#....#...#', '#.......##', '#........#', '#.#..#....', '##########'], start: [[1, 1], [7, 1]] },
+    { walls: ['##########', '#.#.....##', '#........#', '#.#..#...#', '#....#...#', '#......###', '##.......#', '##.#.#.#..', '##########'], start: [[1, 1], [5, 1]] }
+  ];
+  var lvl = LEVELS[Math.min(ClassHub.step, LEVELS.length - 1)];
+  var PX = 210, PW = 150, TILE = 32, TOP = 40, PITCH = 36;
+  var SX = 20, STOP = 44, SPITCH = 50;
+
+  var prog = parse('UDRLU');
+  var view = startView();
+  var stepIndex = 0, busy = false, hi = -1, tint = null, drag = null;
+  var mazeSvg = document.getElementById('maze');
+  var cmdSvg = document.getElementById('cmds');
+  var msgEl = document.getElementById('msg');
+  var playEl = document.getElementById('play');
+  var runBtn = document.getElementById('run');
+  var stepBtn = document.getElementById('step');
+  var resetBtn = document.getElementById('reset');
+  var balls = [], halos = [];
+
+  function el(parent, tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  function parse(s) {
+    if (typeof s !== 'string' || s.length > MAXCMD || !/^[URDL]*$/.test(s)) return [];
+    return s.split('').map(function (c) { return LETTERS.indexOf(c); });
+  }
+  function toStr(list) {
+    return list.map(function (d) { return LETTERS.charAt(d); }).join('');
+  }
+  function startView() {
+    return { pos: [[lvl.start[0][0], lvl.start[0][1]], [lvl.start[1][0], lvl.start[1][1]]], arr: [0, 0], nb: 0 };
+  }
+  function clone(v) {
+    return { pos: [v.pos[0].slice(), v.pos[1].slice()], arr: v.arr.slice(), nb: v.nb };
+  }
+  function advance(v, dir) {
+    var pos = v.pos, arr = v.arr, dl = DELTA[dir];
+    var diff = dl[0] * (pos[0][0] - pos[1][0]) + dl[1] * (pos[0][1] - pos[1][1]);
+    for (var rank = 0; rank < 2; rank++) {
+      var m = diff < 0 ? 1 - rank : rank;
+      var o = 1 - m;
+      var lin = pos[m][0], col = pos[m][1];
+      while (col !== NCOL - 1 && lvl.walls[lin + dl[0]].charAt(col + dl[1]) !== '#') {
+        var nl = lin + dl[0], nc = col + dl[1];
+        if (nc === pos[o][1] && nl === pos[o][0] && arr[o] === 0) break;
+        col = nc;
+        lin = nl;
+        if (col === NCOL - 1) {
+          arr[m] = 2 - v.nb;
+          v.nb++;
+          break;
+        }
+      }
+      pos[m] = [lin, col];
+    }
+  }
+  function ballXY(v, i) {
+    return [MARGIN + v.pos[i][1] * CELL + CELL / 2 + v.arr[i] * CELL, MARGIN + v.pos[i][0] * CELL + CELL / 2];
+  }
+  function setPos(i, xy) {
+    balls[i].setAttribute('cx', xy[0]);
+    balls[i].setAttribute('cy', xy[1]);
+    halos[i].setAttribute('cx', xy[0]);
+    halos[i].setAttribute('cy', xy[1]);
+  }
+  function placeBalls(v) {
+    for (var i = 0; i < 2; i++) setPos(i, ballXY(v, i));
+  }
+  async function tween(a, b, ms) {
+    var n = Math.max(1, Math.round(ms / 30));
+    var pa = [ballXY(a, 0), ballXY(a, 1)], pb = [ballXY(b, 0), ballXY(b, 1)];
+    for (var f = 1; f <= n; f++) {
+      var k = f / n;
+      for (var i = 0; i < 2; i++) {
+        setPos(i, [pa[i][0] + (pb[i][0] - pa[i][0]) * k, pa[i][1] + (pb[i][1] - pa[i][1]) * k]);
+      }
+      await ClassHub.wait(ms / n);
+    }
+  }
+  async function playCommand(i, ms) {
+    hi = i;
+    drawCmds();
+    var before = clone(view);
+    advance(view, prog[i]);
+    ClassHub.sound('tap');
+    await tween(before, view, ms);
+  }
+
+  function drawMaze() {
+    mazeSvg.setAttribute('viewBox', '0 0 ' + ((NCOL + 2) * CELL + 2 * MARGIN) + ' ' + (NLIN * CELL + 2 * MARGIN));
+    mazeSvg.innerHTML = '';
+    for (var r = 0; r < NLIN; r++) {
+      for (var c = 0; c < NCOL; c++) {
+        el(mazeSvg, 'rect', {
+          x: MARGIN + c * CELL, y: MARGIN + r * CELL, width: CELL, height: CELL,
+          fill: lvl.walls[r].charAt(c) === '#' ? ClassHub.color('muted') : ClassHub.color('surface'),
+          stroke: ClassHub.color('line')
+        });
+      }
+    }
+    halos = [0, 1].map(function () {
+      return el(mazeSvg, 'circle', { r: 20, fill: 'none', 'stroke-width': 4, stroke: 'none' });
+    });
+    balls = [ClassHub.color('primary'), ClassHub.color('bad')].map(function (fill) {
+      return el(mazeSvg, 'circle', { r: BALL, fill: fill, stroke: ClassHub.color('text'), 'stroke-width': 1 });
+    });
+    placeBalls(view);
+  }
+
+  function tile(x, y, dir, kind, idx) {
+    var lit = kind === 'prog' && idx === hi;
+    var g = el(cmdSvg, 'g', { 'data-kind': kind, 'data-dir': dir, style: 'cursor:grab' });
+    if (kind === 'prog') g.setAttribute('data-idx', idx);
+    el(g, 'rect', {
+      x: x, y: y, width: PW, height: TILE, rx: 8,
+      fill: ClassHub.color('soft'),
+      stroke: lit ? ClassHub.color('text') : (tint || ClassHub.color('primary')),
+      'stroke-width': lit ? 4 : 2
+    });
+    el(g, 'text', {
+      x: x + PW / 2, y: y + TILE / 2 + 5, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold',
+      fill: ClassHub.color('text'), 'pointer-events': 'none'
+    }).textContent = NAMES[dir];
+  }
+  function drawCmds() {
+    cmdSvg.setAttribute('viewBox', '0 0 380 ' + (TOP + MAXCMD * PITCH + 8));
+    cmdSvg.innerHTML = '';
+    el(cmdSvg, 'text', { x: 95, y: 24, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: ClassHub.color('text') }).textContent = 'Available commands';
+    el(cmdSvg, 'text', { x: 285, y: 24, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: ClassHub.color('text') }).textContent = 'Your program';
+    for (var d = 0; d < 4; d++) tile(SX, STOP + d * SPITCH, d, 'src', -1);
+    for (var i = 0; i < MAXCMD; i++) {
+      var y = TOP + i * PITCH;
+      el(cmdSvg, 'rect', { x: PX, y: y, width: PW, height: TILE, rx: 8, fill: 'none', stroke: ClassHub.color('line'), 'stroke-dasharray': '4 4' });
+      if (i < prog.length) tile(PX, y, prog[i], 'prog', i);
+    }
+  }
+  function makeGhost(dir) {
+    var g = el(cmdSvg, 'g', { 'pointer-events': 'none', opacity: 0.85 });
+    el(g, 'rect', { x: -PW / 2, y: -TILE / 2, width: PW, height: TILE, rx: 8, fill: ClassHub.color('soft'), stroke: ClassHub.color('primary'), 'stroke-width': 2 });
+    el(g, 'text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: ClassHub.color('text') }).textContent = NAMES[dir];
+    return g;
+  }
+
+  function svgPoint(e) {
+    var pt = cmdSvg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(cmdSvg.getScreenCTM().inverse());
+  }
+  function moveGhost(e) {
+    var p = svgPoint(e);
+    drag.ghost.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')');
+  }
+  cmdSvg.addEventListener('pointerdown', function (e) {
+    if (busy || drag) return;
+    var g = e.target.closest('g[data-kind]');
+    if (!g) return;
+    e.preventDefault();
+    var fromProg = g.getAttribute('data-kind') === 'prog';
+    var dir = Number(g.getAttribute('data-dir'));
+    if (fromProg) prog.splice(Number(g.getAttribute('data-idx')), 1);
+    drag = { id: e.pointerId, dir: dir, fromProg: fromProg, ghost: null };
+    cmdSvg.setPointerCapture(e.pointerId);
+    ClassHub.sound('pick');
+    drawCmds();
+    drag.ghost = makeGhost(dir);
+    moveGhost(e);
+  });
+  cmdSvg.addEventListener('pointermove', function (e) {
+    if (drag && e.pointerId === drag.id) moveGhost(e);
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var p = svgPoint(e);
+    var d = drag;
+    drag = null;
+    var inCol = p.x >= PX - 12 && p.x <= PX + PW + 12 && p.y >= TOP - 12 && p.y <= TOP + MAXCMD * PITCH;
+    if (inCol && (d.fromProg || prog.length < MAXCMD)) {
+      var k = Math.round((p.y - (TOP + TILE / 2)) / PITCH);
+      prog.splice(Math.max(0, Math.min(prog.length, k)), 0, d.dir);
+      ClassHub.sound('place');
+      changeProgram();
+    } else if (!inCol && d.fromProg) {
+      changeProgram();
+    } else {
+      drawCmds();
+    }
+  }
+  cmdSvg.addEventListener('pointerup', endDrag);
+  cmdSvg.addEventListener('pointercancel', endDrag);
+
+  function clearMarks() {
+    tint = null;
+    halos.forEach(function (h) { h.setAttribute('stroke', 'none'); });
+    balls.forEach(function (b) {
+      b.setAttribute('stroke', ClassHub.color('text'));
+      b.setAttribute('stroke-width', 1);
+    });
+    msgEl.textContent = '';
+    drawCmds();
+  }
+  function setBtns() {
+    var idle = !busy;
+    runBtn.disabled = !idle;
+    resetBtn.disabled = !idle;
+    stepBtn.disabled = !idle || stepIndex >= prog.length;
+  }
+  function changeProgram() {
+    clearMarks();
+    view = startView();
+    placeBalls(view);
+    stepIndex = 0;
+    hi = -1;
+    drawCmds();
+    setBtns();
+    ClassHub.canCheck(prog.length > 0);
+  }
+
+  async function runAll() {
+    if (busy) return;
+    busy = true;
+    setBtns();
+    clearMarks();
+    view = startView();
+    placeBalls(view);
+    for (var i = 0; i < prog.length; i++) {
+      await playCommand(i, 300);
+      await ClassHub.wait(300);
+    }
+    hi = -1;
+    drawCmds();
+    await ClassHub.wait(600);
+    view = startView();
+    placeBalls(view);
+    drawCmds();
+    stepIndex = 0;
+    busy = false;
+    setBtns();
+  }
+  async function oneStep() {
+    if (busy || stepIndex >= prog.length) return;
+    busy = true;
+    setBtns();
+    clearMarks();
+    await playCommand(stepIndex, 300);
+    stepIndex++;
+    hi = -1;
+    drawCmds();
+    busy = false;
+    setBtns();
+  }
+  function reset() {
+    if (busy) return;
+    clearMarks();
+    view = startView();
+    placeBalls(view);
+    stepIndex = 0;
+    hi = -1;
+    drawCmds();
+    setBtns();
+  }
+  runBtn.addEventListener('click', runAll);
+  stepBtn.addEventListener('click', oneStep);
+  resetBtn.addEventListener('click', reset);
+
+  async function blink(list) {
+    for (var k = 0; k < 4; k++) {
+      list.forEach(function (b) { halos[b].setAttribute('stroke-width', k % 2 ? 4 : 9); });
+      await ClassHub.wait(150);
+    }
+  }
+
+  ClassHub.answer(function () { return toStr(prog); });
+  ClassHub.restore(function (ans) {
+    prog = parse(ans);
+    changeProgram();
+  });
+  ClassHub.onVerdict(async function (v) {
+    busy = true;
+    setBtns();
+    clearMarks();
+    view = startView();
+    placeBalls(view);
+    await ClassHub.wait(400);
+    for (var i = 0; i < prog.length; i++) {
+      await playCommand(i, 260);
+      await ClassHub.wait(40);
+    }
+    hi = -1;
+    drawCmds();
+    stepIndex = prog.length;
+    if (v.right) {
+      tint = ClassHub.color('good');
+      drawCmds();
+      for (var b = 0; b < 2; b++) {
+        var stuck = view.arr[b] === 0 && v.score < 1;
+        halos[b].setAttribute('stroke', ClassHub.color(stuck ? 'warn' : 'good'));
+        halos[b].setAttribute('stroke-width', 4);
+      }
+      if (v.score < 1) {
+        msgEl.style.color = ClassHub.color('warn');
+        msgEl.textContent = v.message;
+      } else {
+        await ClassHub.wait(600);
+        ClassHub.pop(playEl);
+      }
+    } else {
+      var bad = (v.marks && v.marks.marbles) || [];
+      bad.forEach(function (b) {
+        halos[b].setAttribute('stroke', ClassHub.color('bad'));
+        halos[b].setAttribute('stroke-width', 4);
+      });
+      await blink(bad);
+      msgEl.style.color = ClassHub.color('bad');
+      msgEl.textContent = v.message;
+    }
+    busy = false;
+    setBtns();
+  });
+  ClassHub.onTheme(function () {
+    drawMaze();
+    drawCmds();
+  });
+
+  drawMaze();
+  drawCmds();
+  setBtns();
+  ClassHub.canCheck(prog.length > 0);
+})();
+</script>
+</body></html>

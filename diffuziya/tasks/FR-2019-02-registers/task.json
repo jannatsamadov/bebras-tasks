@@ -1,0 +1,48 @@
+{
+  "id": "FR-2019-02-registers",
+  "year": "2019",
+  "kind": "page",
+  "title": "Rising Pebbles",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-02-registers",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Your goal is to place a pebble in the top circle.",
+        "To place a pebble in a circle, all the circles underneath need to have pebbles. You can then get these back.",
+        "Click on a circle to place a pebble or to remove it."
+      ],
+      "question": "Place a pebble in the top circle.",
+      "explain": "Put pebbles on the two leaves under the left circle to place it, then take them back. Do the same under the right circle. With only the two middle circles kept, there is room to place the top pebble.",
+      "grader": "FR-2019-02-registers",
+      "step": 0
+    },
+    {
+      "body": [
+        "Your goal is to place a pebble in the top circle.",
+        "To place a pebble in a circle, all the circles underneath need to have pebbles. You can then get these back.",
+        "Click on a circle to place a pebble or to remove it."
+      ],
+      "question": "Place a pebble in the top circle.",
+      "explain": "Build the three circles directly under the top one, one by one, and remove their lower pebbles each time. Keep only those three circles, then place the top pebble. This uses exactly 4 pebbles.",
+      "grader": "FR-2019-02-registers",
+      "step": 1
+    },
+    {
+      "body": [
+        "Your goal is to place a pebble in the top circle.",
+        "To place pebbles in a circle, all the circles underneath need to have pebbles. You can then get these back.",
+        "Click on a circle to place the number of pebbles indicated in the circle, or to remove them."
+      ],
+      "question": "Place a pebble in the top circle.",
+      "explain": "Build the lower circles branch by branch and take their pebbles back as soon as they are no longer needed, until the six circles directly under the top hold 7 pebbles. The top circle needs 1 pebble, so the 8th pebble can be placed there without running out.",
+      "grader": "FR-2019-02-registers",
+      "step": 2
+    }
+  ],
+  "height": 560,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

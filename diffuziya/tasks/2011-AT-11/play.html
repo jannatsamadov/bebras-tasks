@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2011/2011-AT-11 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-AT-11 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="map" style="width:100%;max-width:627px;display:block"></svg>
+  <div style="font-weight:bold;color:var(--ch-text)">Total trunks lost: <span id="sum">0</span></div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const W=627,H=284;
+const COST=[0,3,3,2,4,2,5,9,11,7,8,3];
+const LINES=[null,
+  [[108,108],[258,228]],
+  [[293,67],[260,230]],
+  [[110,107],[235,25],[295,66]],
+  [[296,67],[405,113]],
+  [[260,228],[343,182],[405,113]],
+  [[260,230],[352,225],[425,250]],
+  [[470,192],[427,252]],
+  [[405,113],[470,190]],
+  [[450,42],[405,113]],
+  [[450,40],[558,110]],
+  [[468,190],[556,194]]];
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('map');
+const sumEl=document.getElementById('sum');
+const msgEl=document.getElementById('msg');
+let chosen=[];
+let locked=false;
+let layer=null;
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function pts(k){return LINES[k].map(p=>p.join(',')).join(' ');}
+function total(){return chosen.reduce((s,k)=>s+COST[k],0);}
+function draw(){
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML='';
+  svg.appendChild(el('image',{href:'27.png',x:0,y:0,width:W,height:H}));
+  for(const k of chosen)svg.appendChild(el('image',{href:(52-k)+'.gif',x:0,y:0,width:W,height:H,'pointer-events':'none'}));
+  for(let k=1;k<=11;k++){
+    const h=el('polyline',{points:pts(k),fill:'none',stroke:'transparent','stroke-width':34,'stroke-linecap':'round','stroke-linejoin':'round'});
+    h.style.cursor='pointer';
+    h.addEventListener('click',()=>toggle(k));
+    svg.appendChild(h);
+  }
+  layer=el('g',{'pointer-events':'none'});
+  svg.appendChild(layer);
+  sumEl.textContent=total();
+  msgEl.textContent='';
+  ClassHub.canCheck(chosen.length>0);
+}
+function toggle(k){
+  if(locked)return;
+  const i=chosen.indexOf(k);
+  if(i<0){chosen.push(k);ClassHub.sound('place');}
+  else{chosen.splice(i,1);ClassHub.sound('tap');}
+  draw();
+}
+function line(k,color){
+  const p=el('polyline',{points:pts(k),fill:'none',stroke:color,'stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round'});
+  layer.appendChild(p);
+  return p;
+}
+function bubble(k,value){
+  const m=LINES[k];
+  let x=0,y=0;
+  for(const p of m){x+=p[0];y+=p[1];}
+  x/=m.length;y=y/m.length-16;
+  const g=el('g',{});
+  g.appendChild(el('circle',{cx:x,cy:y,r:13,fill:ClassHub.color('surface'),stroke:ClassHub.color('text'),'stroke-width':1.5}));
+  const t=el('text',{x:x,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')});
+  t.textContent=value;
+  g.appendChild(t);
+  layer.appendChild(g);
+}
+ClassHub.answer(()=>chosen.slice());
+ClassHub.restore(function(ans){
+  chosen=[];
+  if(Array.isArray(ans)){
+    for(const k of ans)if(Number.isInteger(k)&&k>=1&&k<=11&&!chosen.includes(k))chosen.push(k);
+  }
+  draw();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  layer.innerHTML='';
+  msgEl.textContent='';
+  const lines={};
+  let run=0;
+  for(const k of chosen){
+    run+=COST[k];
+    lines[k]=line(k,ClassHub.color('primary'));
+    bubble(k,run);
+    ClassHub.sound('tap');
+    await ClassHub.wait(300);
+  }
+  if(v.right){
+    for(const k of chosen)lines[k].setAttribute('stroke',ClassHub.color('good'));
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    const marks=(v.marks&&v.marks.arms)||[];
+    for(const k of marks)if(lines[k])lines[k].setAttribute('stroke',ClassHub.color('bad'));
+    if(marks.length)ClassHub.sound('tap');
+    await ClassHub.wait(400);
+    msgEl.textContent=v.message||'';
+  }
+  locked=false;
+});
+draw();
+})();
+</script>
+</body></html>

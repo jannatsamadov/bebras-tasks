@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-SI-04-unknown-friendship (Janez Demšar, janez.demsar@fri.uni-lj.si, Slovenia ; Arthur Chargueraud ; Mathias Hiron, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SI-04-unknown-friendship -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div id="rel" class="ch-row"></div>
+  <svg id="board"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const LEVELS=[
+  {h:270,pos:[[200,110],[550,200],[560,70],[380,40],[170,210],[370,140]],edges:[[5,3],[0,3],[5,4],[1,2],[4,1],[5,2],[5,1],[2,3]],names:['Julie','Paul','Anna','Marc','Léa','Bob']},
+  {h:350,pos:[[200,160],[550,250],[560,120],[380,90],[170,260],[370,190],[170,20],[510,30]],edges:[[5,3],[0,3],[5,4],[1,2],[4,1],[5,2],[5,1],[7,6],[6,3],[2,7]],names:['Théo','Sam','Éva','Yann','Noé','Julie','Anna','Bob']},
+  {h:600,pos:[[600,120],[320,20],[460,220],[300,120],[120,120],[270,260],[500,300],[600,400],[360,440],[270,350],[120,400],[320,520]],edges:[[5,6],[0,2],[5,10],[1,2],[4,1],[5,2],[7,11],[7,6],[6,8],[2,4],[8,11],[4,3],[0,1],[3,1],[2,3],[5,9],[9,8],[11,10],[4,10]],names:['Mehdi','Anna','Théo','Bob','Sam','Léa','Yann','Julie','Noé','Marc','Éva','Paul']}
+];
+const L=LEVELS[ClassHub.step]||LEVELS[0];
+const n=L.names.length;
+const W=700,BW=80,BH=40,HOME_X=20;
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('board');
+const msgEl=document.getElementById('msg');
+let pl=L.names.map(()=>-1);
+let view=null;
+let locked=false;
+let drag=null;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function boxXY(c){
+  return pl[c]===-1?[HOME_X,c*BH+15]:L.pos[pl[c]];
+}
+function clearMarks(){
+  view=null;
+  msgEl.textContent='';
+}
+function render(){
+  const C=ClassHub.color;
+  svg.setAttribute('viewBox','0 0 '+W+' '+L.h);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=W+'px';
+  svg.style.touchAction='none';
+  svg.innerHTML='';
+  L.edges.forEach(([a,b])=>{
+    el('line',{x1:L.pos[a][0]+BW/2,y1:L.pos[a][1]+BH/2,x2:L.pos[b][0]+BW/2,y2:L.pos[b][1]+BH/2,stroke:C('line'),'stroke-width':3,'stroke-linecap':'round'},svg);
+  });
+  L.pos.forEach(p=>el('rect',{x:p[0],y:p[1],width:BW,height:BH,rx:4,fill:C('soft'),stroke:C('line'),'stroke-width':2},svg));
+  for(let c=0;c<n;c++)el('rect',{x:HOME_X,y:c*BH+15,width:BW,height:BH,rx:4,fill:'none',stroke:C('muted'),'stroke-width':1.5,'stroke-dasharray':'4 3'},svg);
+  for(let c=0;c<n;c++){
+    const [x,y]=boxXY(c);
+    const k=view&&view[c];
+    const g=el('g',{'data-c':c,style:'cursor:grab'},svg);
+    el('rect',{x:x,y:y,width:BW,height:BH,rx:4,fill:C('surface'),stroke:k?C(k):C('primary'),'stroke-width':k?4:2.5},g);
+    const t=el('text',{x:x+BW/2,y:y+BH/2+7,'text-anchor':'middle','font-size':20,'font-weight':'bold',fill:C('text')},g);
+    t.textContent=L.names[c];
+  }
+  ClassHub.canCheck(pl.some(v=>v!==-1));
+}
+
+function toSvg(e){
+  const p=svg.createSVGPoint();
+  p.x=e.clientX;
+  p.y=e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+svg.addEventListener('pointerdown',function(e){
+  if(locked)return;
+  const g=e.target.closest?e.target.closest('[data-c]'):null;
+  if(!g)return;
+  const p=toSvg(e);
+  drag={c:+g.getAttribute('data-c'),g:g,sx:p.x,sy:p.y,dx:0,dy:0};
+  svg.setPointerCapture(e.pointerId);
+  ClassHub.sound('pick');
+  e.preventDefault();
+});
+svg.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  const p=toSvg(e);
+  drag.dx=p.x-drag.sx;
+  drag.dy=p.y-drag.sy;
+  drag.g.setAttribute('transform','translate('+drag.dx+' '+drag.dy+')');
+});
+svg.addEventListener('pointerup',function(){
+  if(!drag)return;
+  const d=drag;
+  drag=null;
+  const [bx,by]=boxXY(d.c);
+  const cx=bx+d.dx+BW/2,cy=by+d.dy+BH/2;
+  const v=L.pos.findIndex(p=>cx>=p[0]&&cx<=p[0]+BW&&cy>=p[1]&&cy<=p[1]+BH);
+  if(v!==-1){
+    const o=pl.indexOf(v);
+    if(o!==-1&&o!==d.c)pl[o]=-1;
+    pl[d.c]=v;
+    ClassHub.sound('place');
+  }else{
+    pl[d.c]=-1;
+    ClassHub.sound('tap');
+  }
+  clearMarks();
+  render();
+});
+svg.addEventListener('pointercancel',function(){
+  drag=null;
+  render();
+});
+
+const rel=document.getElementById('rel');
+L.edges.forEach(([a,b])=>{
+  const s=document.createElement('span');
+  s.className='ch-badge';
+  s.textContent=L.names[a]+' and '+L.names[b];
+  rel.appendChild(s);
+});
+
+async function blink(c){
+  const g=svg.querySelector('[data-c="'+c+'"]');
+  if(!g)return;
+  g.setAttribute('opacity','0.3');
+  await ClassHub.wait(100);
+  g.setAttribute('opacity','1');
+  await ClassHub.wait(100);
+}
+
+ClassHub.answer(()=>pl.slice());
+ClassHub.restore(function(ans){
+  pl=L.names.map(()=>-1);
+  if(Array.isArray(ans)){
+    for(let c=0;c<n;c++){
+      const v=ans[c];
+      if(typeof v==='number'&&v%1===0&&v>=0&&v<n&&pl.indexOf(v)===-1)pl[c]=v;
+    }
+  }
+  clearMarks();
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  clearMarks();
+  render();
+  const bad=(v.marks&&v.marks.bad)||[];
+  view={};
+  for(let c=0;c<n;c++){
+    const isBad=bad.indexOf(c)!==-1;
+    view[c]=isBad?'bad':'good';
+    render();
+    ClassHub.sound('flip');
+    if(isBad)await blink(c);
+    await ClassHub.wait(200);
+  }
+  if(v.right){
+    await ClassHub.wait(400);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+render();
+})();
+</script>
+</body></html>

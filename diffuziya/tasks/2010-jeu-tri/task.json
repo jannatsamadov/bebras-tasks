@@ -1,0 +1,31 @@
+{
+  "id": "2010-jeu-tri",
+  "year": "2010",
+  "kind": "card",
+  "title": "Sorting Game",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-jeu-tri",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver likes to play a card-sorting game with the following rules.",
+        "The cards are placed side by side and must be sorted in ascending order from left to right, using as few moves as possible.",
+        "A move means swapping two neighbouring cards.",
+        "img:enonce.jpg"
+      ],
+      "question": "What is the minimum number of moves needed to sort these cards?",
+      "explain": "Five swaps are enough to sort the cards, as the step-by-step solution shows: 4-2-6-5-3 becomes 2-3-4-5-6. So 6 moves and 7 moves are not the minimum."
+    }
+  ],
+  "options": [
+    "4 moves",
+    "5 moves",
+    "6 moves",
+    "7 moves"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

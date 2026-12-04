@@ -1,0 +1,26 @@
+{
+  "id": "2011-JP-01",
+  "year": "2011",
+  "kind": "page",
+  "title": "Rail Transport",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-JP-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Make the train look like the picture above, using as few moves as possible.",
+        "Click the wagons you want to move (you can only move wagons that are connected to the locomotive).",
+        "Click a switch to change it."
+      ],
+      "question": "Make the train match the goal in as few moves as possible.",
+      "explain": "12 moves is the fewest: the train goes into a siding and comes back in pieces, because each siding works like a stack, so the last wagon put in comes out first. The last move (E) brings L A B C D E back from the bottom siding in one go.",
+      "grader": "2011-JP-01",
+      "step": 0
+    }
+  ],
+  "height": 320,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

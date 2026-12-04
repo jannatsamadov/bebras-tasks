@@ -1,0 +1,26 @@
+{
+  "id": "2012-FR-08",
+  "year": "2012",
+  "kind": "page",
+  "title": "Draw a beaver",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-08",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Click anywhere on the picture on the left until you get the same drawing as the picture on the right. As you'll see, each click flips a block of 4 squares at once.",
+        "Your score doesn't depend on the number of clicks. All that matters is drawing the beaver. You can't lose any points on this task.",
+        "A tip: be methodical, so you can finish in a reasonable time!"
+      ],
+      "question": "Click the left picture until it matches the right one.",
+      "explain": "Go row by row from the top. When a square is wrong, click so that the red 2x2 block starts on it, and the block flips. The last row and the last column of this 8x8 picture then come out right by themselves.",
+      "grader": "2012-FR-08",
+      "step": 0
+    }
+  ],
+  "height": 380,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

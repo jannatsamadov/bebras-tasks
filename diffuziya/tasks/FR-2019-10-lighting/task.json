@@ -1,0 +1,48 @@
+{
+  "id": "FR-2019-10-lighting",
+  "year": "2019",
+  "kind": "page",
+  "title": "Lighting",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-10-lighting",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Drag colored lamps towards gray spots, and recreate Beaver's objective.",
+        "Use the number displayed in the tables to help you.",
+        "To help you, we already placed two lamps."
+      ],
+      "question": "Drag lamps onto the gray spots so that the current lighting matches the objective.",
+      "explain": "The green lamp in the second row lights the 4th and 5th columns, and the red lamp next to it lights the 5th and 6th. With the blue lamp under the 3rd column, every column matches the objective.",
+      "grader": "FR-2019-10-lighting",
+      "step": 0
+    },
+    {
+      "body": [
+        "Drag colored lamps towards gray spots, and recreate Beaver's objective.",
+        "Use the number displayed in the tables to help you.",
+        "To get all the points, only use 6 lamps."
+      ],
+      "question": "Drag lamps onto the gray spots so that the current lighting matches the objective.",
+      "explain": "The red lamp in the top row lights the 2nd to 4th columns. The blue lamps light columns 1 and 2, 4 and 7, and the green lamps light columns 4 and 5, and 6 to 8, so each column shows exactly the objective's colours.",
+      "grader": "FR-2019-10-lighting",
+      "step": 1
+    },
+    {
+      "body": [
+        "Drag colored lamps towards gray spots, and recreate Beaver's objective.",
+        "Use the number displayed in the tables to help you.",
+        "To get all the points, only use 9 lamps."
+      ],
+      "question": "Drag lamps onto the gray spots so that the current lighting matches the objective.",
+      "explain": "The 2nd column needs full red, and two half-bright red lamps add up to full (127 + 127 = 255). The 3rd column needs only half red, so only the lamp that lights columns 2 to 5 reaches it.",
+      "grader": "FR-2019-10-lighting",
+      "step": 2
+    }
+  ],
+  "height": 560,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

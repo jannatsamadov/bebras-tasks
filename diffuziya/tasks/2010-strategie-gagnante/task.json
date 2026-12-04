@@ -1,0 +1,30 @@
+{
+  "id": "2010-strategie-gagnante",
+  "year": "2010",
+  "kind": "card",
+  "title": "Winning strategy",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-strategie-gagnante",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver and Raccoon are playing an extremely complicated strategy game. Beaver really wants to win, so he draws every possible way the game can go. Beaver goes first and has four possible moves. Then it is Raccoon's turn, then Beaver's again, and so on.",
+        "The game ends when a move leads to a :-) (smiley), and Beaver has won. It also ends when a move leads to a :-( (frowney), and Beaver has lost.",
+        "img:enonce.jpg"
+      ],
+      "question": "Which move must Beaver start with to be absolutely certain of winning, no matter what Raccoon does?",
+      "explain": "If Beaver starts with move 3, every reply by Raccoon lets Beaver reach a smiley and win. With any other first move, Raccoon can always reach a frowney if he plays without mistakes."
+    }
+  ],
+  "options": [
+    "Move 1",
+    "Move 2",
+    "Move 3",
+    "Move 4"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

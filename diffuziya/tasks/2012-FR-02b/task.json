@@ -1,0 +1,31 @@
+{
+  "id": "2012-FR-02b",
+  "year": "2012",
+  "kind": "card",
+  "title": "Organising His Photos",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-02b",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has organised his digital photos into virtual \"albums\" and \"boxes\", as shown in the diagram next to this text.",
+        "img:2012-FR-02b-arbre.png",
+        "To get to his photos, Beaver starts at this window: [[2012-FR-02b-fenetre1.png]]",
+        "If he double-clicks the box \"my photos\", another window opens: [[2012-FR-02b-fenetre2.png]]"
+      ],
+      "question": "Which window will Beaver see if he then double-clicks the box \"on holiday\"?",
+      "explain": "Two black lines lead to the right from the box \"on holiday\", so its window holds two objects. Answer C shows exactly those two objects."
+    }
+  ],
+  "options": [
+    "img:2012-FR-02b-answerA.png",
+    "img:2012-FR-02b-answerB.png",
+    "img:2012-FR-02b-answerC.png",
+    "img:2012-FR-02b-answerD.png"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

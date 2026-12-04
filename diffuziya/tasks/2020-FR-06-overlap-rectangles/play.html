@@ -1,0 +1,190 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2020/2020-FR-06-overlap-rectangles (Arthur Charguéraud, Mathias Hiron, Nir Lavee), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-FR-06-overlap-rectangles -->
+<!-- ai: model=qwen3.8-max-0902; client=port.mjs; at=2026-12-01 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;">
+  <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+    <div style="text-align:center;"><div style="font-weight:bold;margin-bottom:4px;color:var(--ch-text)">Target</div><svg id="targetSvg"></svg></div>
+    <div style="text-align:center;"><div style="font-weight:bold;margin-bottom:4px;color:var(--ch-text)">Your Drawing</div><svg id="drawSvg"></svg></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;">
+    <span id="counter" class="ch-badge"></span>
+    <button id="undoBtn" class="ch-btn ghost sm" disabled>Undo</button>
+  </div>
+  <div id="msg" style="font-weight:bold;min-height:1.4em;text-align:center;font-size:14px;"></div>
+</div>
+<script>
+(function(){
+  const data=[
+    {target:[[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,1,1,0,0,0,0],[0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,1,0,0,1,0,0,0,0],[0,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,0],[0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,1,1,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0]],limit:3},
+    {target:[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0],[0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,0],[0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0],[0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],limit:5},
+    {target:[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,1,0,1,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],limit:10}
+  ];
+  let step=ClassHub.step||0;
+  let d=data[step];
+  let rows=d.target.length,cols=d.target[0].length;
+  let limit=d.limit;
+  let targetGrid=d.target;
+  let cs=Math.min(Math.floor(340/Math.max(rows,cols)),28);
+  if(cs<12)cs=12;
+  let history=[];
+  let dragging=false,anchor=null,previewRect=null;
+  let animating=false;
+  const NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs){let e=document.createElementNS(NS,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);return e;}
+  function buildGrid(svg,tgt,interactive){
+    svg.setAttribute('viewBox','0 0 '+cols*cs+' '+rows*cs);
+    svg.setAttribute('width','100%');
+    svg.style.maxWidth=(cols*cs)+'px';
+    svg.style.display='block';
+    svg.innerHTML='';
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      let g=el('g',{});g.dataset.r=r;g.dataset.c=c;
+      let rect=el('rect',{x:c*cs+1,y:r*cs+1,width:cs-2,height:cs-2,rx:2,fill:tgt&&tgt[r][c]?ClassHub.color('primary'):ClassHub.color('surface'),stroke:ClassHub.color('line'),'stroke-width':1});
+      g.appendChild(rect);
+      if(tgt&&tgt[r][c]){let dot=el('circle',{cx:c*cs+cs/2,cy:r*cs+cs/2,r:Math.max(2,cs/8),fill:ClassHub.color('text')});g.appendChild(dot);}
+      svg.appendChild(g);
+    }
+    if(interactive){
+      let overlay=el('rect',{x:0,y:0,width:cols*cs,height:rows*cs,fill:'transparent',style:'cursor:crosshair'});
+      svg.appendChild(overlay);
+      previewRect=el('rect',{x:0,y:0,width:0,height:0,fill:ClassHub.color('primary'),'fill-opacity':0.2,stroke:ClassHub.color('primary'),'stroke-width':2,'pointer-events':'none',visibility:'hidden'});
+      svg.appendChild(previewRect);
+      function getCell(e){
+        let cx=e.clientX||(e.touches&&e.touches[0]?e.touches[0].clientX:0);
+        let cy=e.clientY||(e.touches&&e.touches[0]?e.touches[0].clientY:0);
+        let pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;
+        let sp=pt.matrixTransform(svg.getScreenCTM().inverse());
+        let cc=Math.floor(sp.x/cs),cr=Math.floor(sp.y/cs);
+        if(cr>=0&&cr<rows&&cc>=0&&cc<cols)return{r:cr,c:cc};return null;
+      }
+      function start(e){if(animating)return;e.preventDefault();let cell=getCell(e);if(!cell)return;dragging=true;anchor=cell;ClassHub.sound('pick');}
+      function move(e){if(!dragging||animating)return;e.preventDefault();let cell=getCell(e);if(!cell){previewRect.setAttribute('visibility','hidden');return;}
+        let tr=Math.min(anchor.r,cell.r),tc=Math.min(anchor.c,cell.c),br=Math.max(anchor.r,cell.r),bc=Math.max(anchor.c,cell.c);
+        if(tr===br||tc===bc){previewRect.setAttribute('visibility','hidden');return;}
+        previewRect.setAttribute('x',tc*cs);previewRect.setAttribute('y',tr*cs);
+        previewRect.setAttribute('width',(bc-tc+1)*cs);previewRect.setAttribute('height',(br-tr+1)*cs);
+        previewRect.setAttribute('visibility','visible');
+      }
+      function end(e){if(!dragging||animating)return;dragging=false;previewRect.setAttribute('visibility','hidden');
+        let ev=e.changedTouches?e.changedTouches[0]:e;
+        let cell=getCell(ev);
+        if(!cell||!anchor)return;
+        let tr=Math.min(anchor.r,cell.r),tc=Math.min(anchor.c,cell.c),br=Math.max(anchor.r,cell.r),bc=Math.max(anchor.c,cell.c);
+        if(tr===br||tc===bc)return;
+        let redundant=true;
+        let cur=getCurrentGrid();
+        for(let r=tr;r<=br;r++)for(let c=tc;c<=bc;c++){
+          if(r===tr||r===br||c===tc||c===bc){if(cur[r][c]!==1)redundant=false;}
+        }
+        if(redundant)return;
+        history.push([tr,tc,br,bc]);
+        ClassHub.sound('place');
+        drawUser();updateUI();clearVerdict();
+      }
+      overlay.addEventListener('mousedown',start);overlay.addEventListener('touchstart',start,{passive:false});
+      svg.addEventListener('mousemove',move);svg.addEventListener('touchmove',move,{passive:false});
+      document.addEventListener('mouseup',end);document.addEventListener('touchend',end);
+    }
+  }
+  function getCurrentGrid(){
+    let g=Array.from({length:rows},()=>Array(cols).fill(0));
+    for(let rect of history){let[top,left,bottom,right]=rect;
+      for(let r=top;r<=bottom;r++)for(let c=left;c<=right;c++)
+        if(r===top||r===bottom||c===left||c===right)if(r>=0&&r<rows&&c>=0&&c<cols)g[r][c]=1;
+    }return g;
+  }
+  function drawUser(){
+    let svg=document.getElementById('drawSvg');
+    let g=getCurrentGrid();
+    let groups=svg.querySelectorAll('g');
+    for(let i=0;i<groups.length;i++){
+      let r=Math.floor(i/cols),c=i%cols;
+      let rect=groups[i].querySelector('rect');
+      rect.setAttribute('fill',g[r][c]?ClassHub.color('primary'):ClassHub.color('surface'));
+      rect.style.stroke=ClassHub.color('line');rect.style.strokeWidth='1';
+    }
+  }
+  function updateUI(){
+    document.getElementById('counter').textContent='Rectangles: '+history.length+' / '+limit;
+    document.getElementById('undoBtn').disabled=history.length===0||animating;
+    ClassHub.canCheck(history.length>0);
+  }
+  document.getElementById('undoBtn').addEventListener('click',function(){
+    if(animating||history.length===0)return;
+    history.pop();ClassHub.sound('tap');drawUser();updateUI();clearVerdict();
+  });
+  function clearVerdict(){
+    document.getElementById('msg').textContent='';document.getElementById('msg').style.color='';
+    drawUser();
+  }
+  function init(){
+    buildGrid(document.getElementById('targetSvg'),targetGrid,false);
+    buildGrid(document.getElementById('drawSvg'),null,true);
+    drawUser();updateUI();
+  }
+  ClassHub.answer(()=>JSON.parse(JSON.stringify(history)));
+  ClassHub.restore((ans)=>{
+    if(Array.isArray(ans)){
+      history=ans.map(r=>Array.isArray(r)?[+r[0],+r[1],+r[2],+r[3]]:r).filter(r=>Array.isArray(r)&&r.length===4&&r.every(Number.isInteger));
+    }else if(ans&&typeof ans==='object'&&!Array.isArray(ans)&&Array.isArray(ans.rects)){
+      history=ans.rects.map(r=>Array.isArray(r)?[+r[0],+r[1],+r[2],+r[3]]:r).filter(r=>Array.isArray(r)&&r.length===4&&r.every(Number.isInteger));
+    }else{history=[];}
+    drawUser();updateUI();
+  });
+  ClassHub.onVerdict(async(v)=>{
+    animating=true;updateUI();
+    let svg=document.getElementById('drawSvg');
+    let msgEl=document.getElementById('msg');
+    msgEl.textContent='';
+    let groups=svg.querySelectorAll('g');
+    for(let i=0;i<groups.length;i++){let rect=groups[i].querySelector('rect');rect.setAttribute('fill',ClassHub.color('surface'));rect.style.stroke=ClassHub.color('line');rect.style.strokeWidth='1';}
+    for(let ri=0;ri<history.length;ri++){
+      let[top,left,bottom,right]=history[ri];
+      for(let r=top;r<=bottom;r++)for(let c=left;c<=right;c++){
+        if(r===top||r===bottom||c===left||c===right){
+          if(r>=0&&r<rows&&c>=0&&c<cols){
+            let idx=r*cols+c;
+            if(idx<groups.length){
+              let rect=groups[idx].querySelector('rect');
+              let matches=targetGrid[r][c]===1;
+              rect.setAttribute('fill',matches?ClassHub.color('good'):ClassHub.color('bad'));
+              rect.style.stroke=matches?ClassHub.color('good'):ClassHub.color('bad');
+              rect.style.strokeWidth='2';
+              if(!matches)ClassHub.shake(groups[idx]);
+            }
+          }
+        }
+      }
+      await ClassHub.wait(400);
+    }
+    if(!v.right){
+      let curGrid=getCurrentGrid();
+      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+        if(targetGrid[r][c]===1&&curGrid[r][c]===0){
+          let idx=r*cols+c;
+          if(idx<groups.length){
+            let rect=groups[idx].querySelector('rect');
+            rect.setAttribute('fill',ClassHub.color('warn'));
+            rect.style.stroke=ClassHub.color('bad');rect.style.strokeWidth='2';
+            ClassHub.shake(groups[idx]);
+          }
+        }
+      }
+    }
+    if(v.right){
+      msgEl.textContent='Well done!';msgEl.style.color=ClassHub.color('good');
+      ClassHub.pop(document.getElementById('play'));
+    }else{
+      msgEl.textContent=v.message||'Not quite right.';msgEl.style.color=ClassHub.color('bad');
+    }
+    await ClassHub.wait(3000);
+    animating=false;updateUI();
+  });
+  init();
+})();
+</script>
+</body></html>

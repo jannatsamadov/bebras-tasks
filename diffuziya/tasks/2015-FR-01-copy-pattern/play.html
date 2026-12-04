@@ -1,0 +1,533 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2015/2015-FR-01-copy-pattern (Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2015/2015-FR-01-copy-pattern -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+.bp-wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start;width:100%}
+.bp-card{padding:10px;text-align:center;box-sizing:border-box}
+.bp-title{font-weight:bold;font-size:14px;color:var(--ch-text);margin-bottom:4px}
+.bp-sub{font-size:12px;color:var(--ch-muted)}
+.bp-cols{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+.bp-col{display:flex;flex-direction:column;align-items:center}
+.bp-col .bp-title{margin-bottom:6px}
+.blk{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:150px;min-height:36px;padding:4px 8px;border:2px solid var(--ch-line);border-radius:8px;background:var(--ch-soft);color:var(--ch-text);font-weight:600;font-size:14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.blk.good{border-color:var(--ch-good)}
+.blk.bad{border-color:var(--ch-bad);color:var(--ch-bad)}
+.blk.cur{outline:3px solid var(--ch-primary);outline-offset:1px}
+.slot{box-sizing:border-box;width:150px;min-height:40px;margin:3px 0;border:2px dashed var(--ch-line);border-radius:8px;display:flex;align-items:center;justify-content:center}
+#palette{display:flex;flex-direction:column;gap:6px}
+#program{display:flex;flex-direction:column;padding:4px;border-radius:10px}
+#program.over{background:var(--ch-soft)}
+.exrow{box-sizing:border-box;width:150px;margin:3px auto;padding:4px 8px;border:1px solid var(--ch-line);border-radius:6px;background:var(--ch-soft);color:var(--ch-text);font-size:13px;font-weight:600}
+.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 4px 12px var(--ch-line);opacity:0.92}
+.bp-btns{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.bp-val{font-size:13px;color:var(--ch-text);margin:4px 0}
+#runmsg{min-height:1.2em;font-size:13px;color:var(--ch-muted)}
+#msg{min-height:1.4em;text-align:center;font-weight:bold;color:var(--ch-bad);font-size:14px}
+</style>
+</head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px;max-width:820px;margin:0 auto">
+  <div class="bp-wrap">
+    <div class="ch-card bp-card" style="width:230px">
+      <div class="bp-title">Example</div>
+      <div class="bp-sub">(The sequence is repeated <span class="bp-loops"></span> times)</div>
+      <div id="ex-list" style="margin:8px 0"></div>
+      <button class="ch-btn sm" id="ex-try">Try</button>
+    </div>
+    <div class="ch-card bp-card">
+      <div class="bp-title">Objective Pattern</div>
+      <svg id="target-svg"></svg>
+    </div>
+  </div>
+  <div class="bp-wrap">
+    <div class="ch-card bp-card">
+      <div class="bp-cols">
+        <div class="bp-col">
+          <div class="bp-title">Take the instructions here</div>
+          <div id="palette"></div>
+        </div>
+        <div class="bp-col">
+          <div class="bp-title">Drop the instructions there</div>
+          <div id="program"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ch-card bp-card" style="flex:1 1 340px">
+      <div class="bp-title">Result of execution</div>
+      <div class="bp-sub">(The sequence is repeated <span class="bp-loops"></span> times)</div>
+      <div class="bp-btns"><button class="ch-btn sm" id="pause">Pause</button><button class="ch-btn sm ghost" id="stop">Stop</button></div>
+      <div class="bp-val" id="varinfo">The current value of N is: <b id="valN">1</b>.</div>
+      <svg id="result-svg"></svg>
+      <div id="runmsg"></div>
+      <button class="ch-btn primary" id="try" style="margin-top:6px">Try</button>
+    </div>
+  </div>
+  <div id="msg"></div>
+</div>
+<script>
+(function () {
+  var LV = [
+    {
+      loops: 6, max: 6, codes: [0, 1, 2, 3], start: [7, 0], sample: [0, 0, 2], cs: 12, rcs: 14,
+      target: [
+        "0000000000000000000000000",
+        "0000000000000000000000000",
+        "0000000000000000000000000",
+        "0000000000000000000000000",
+        "0000000000000000000000000",
+        "0000000000000000000000000",
+        "0011101110111011101110111",
+        "1110111011101110111011101",
+        "0000000000000000000000000",
+        "0000000000000000000000000",
+        "0000000000000000000000000"
+      ]
+    },
+    {
+      loops: 5, max: 8, codes: [8, 4, 5, 6, 7], start: [10, 10], sample: [4, 8, 7], cs: 12, rcs: 13,
+      target: [
+        "10000000000000000000",
+        "10000000000000000000",
+        "10111111111111111111",
+        "10100000000000000001",
+        "10101111111111111101",
+        "10101000000000000101",
+        "10101011111111110101",
+        "10101010000000010101",
+        "10101010111111010101",
+        "10101010100001010101",
+        "10101010101101010101",
+        "10101010100101010101",
+        "10101010111101010101",
+        "10101010000001010101",
+        "10101011111111010101",
+        "10101000000000010101",
+        "10101111111111110101",
+        "10100000000000000101",
+        "10111111111111111101",
+        "10000000000000000001",
+        "11111111111111111111"
+      ]
+    },
+    {
+      loops: 12, max: 10, codes: [8, 0, 1, 2, 3, 4, 5, 6, 7], start: [0, 12], sample: [4, 8, 7], cs: 12, rcs: 14,
+      target: [
+        "0000000000001000000000000",
+        "0000000000011100000000000",
+        "0000000000111110000000000",
+        "0000000001111111000000000",
+        "0000000011111111100000000",
+        "0000000111111111110000000",
+        "0000001111111111111000000",
+        "0000011111111111111100000",
+        "0000111111111111111110000",
+        "0001111111111111111111000",
+        "0011111111111111111111100",
+        "0111111111111111111111110",
+        "1111111111111111111111111"
+      ]
+    }
+  ];
+  var NAMES = ['1 step Right', '1 step Left', '1 step Up', '1 step Down', 'N step Right', 'N step Left', 'N step Up', 'N step Down', 'increase N by 1'];
+  var DIRS = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+  var M = 5;
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var L = LV[ClassHub.step || 0];
+  var ROWS = L.target.length;
+  var COLS = L.target[0].length;
+  var NEED = 0;
+  for (var a = 0; a < ROWS; a++) for (var b = 0; b < COLS; b++) if (L.target[a][b] === '1') NEED++;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var wait = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+  var key = function (l, c) { return l + ',' + c; };
+  var isOn = function (l, c) { return L.target[l][c] === '1'; };
+  var el = function (tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  var svgEl = function (tag, attrs) {
+    var n = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+
+  var prog = [];
+  var locked = false;
+  var running = null;
+  var follow = false;
+  var cur = -1;
+  var marks = null;
+  var allGood = false;
+  var board = {};
+  var robot = L.start.slice();
+  var nowN = 1;
+  var blinkKey = null;
+  var drag = null;
+
+  function plan(list) {
+    var ev = [];
+    var seen = {};
+    seen[key(L.start[0], L.start[1])] = true;
+    var lin = L.start[0];
+    var col = L.start[1];
+    var s = 1;
+    var hit = 1;
+    var wrong = 0;
+    for (var t = 0; t < L.loops * list.length; t++) {
+      var line = t % list.length;
+      var code = list[line];
+      var rep = Math.floor(t / list.length) + 1;
+      if (code === 8) {
+        s++;
+        ev.push({ line: line, rep: rep, s: s, cells: [], crash: false });
+      } else {
+        var dist = code < 4 ? 1 : s;
+        var d = DIRS[code % 4];
+        var cells = [];
+        var crash = false;
+        for (var k = 0; k < dist; k++) {
+          var nl = lin + d[0];
+          var nc = col + d[1];
+          if (nl < 0 || nc < 0 || nl >= ROWS || nc >= COLS) { crash = true; break; }
+          lin = nl;
+          col = nc;
+          var on = isOn(lin, col);
+          cells.push([lin, col, on]);
+          if (!seen[key(lin, col)]) {
+            seen[key(lin, col)] = true;
+            if (on) hit++; else wrong++;
+          }
+        }
+        ev.push({ line: line, rep: rep, s: s, cells: cells, crash: crash });
+        if (crash) break;
+      }
+      if (wrong === 0 && hit === NEED) break;
+    }
+    return ev;
+  }
+
+  function resetBoard() {
+    board = {};
+    robot = L.start.slice();
+    nowN = 1;
+    cur = -1;
+  }
+
+  function setMsg(t) { $('msg').textContent = t; }
+
+  function stopRun() {
+    if (running) {
+      running.stopped = true;
+      running = null;
+    }
+  }
+
+  function renderTarget() {
+    var svg = $('target-svg');
+    var w = COLS * L.cs + 2 * M;
+    var h = ROWS * L.cs + 2 * M;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = w + 'px';
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        svg.appendChild(svgEl('rect', {
+          x: M + c * L.cs, y: M + r * L.cs, width: L.cs, height: L.cs,
+          fill: isOn(r, c) ? ClassHub.color('text') : ClassHub.color('surface'),
+          stroke: ClassHub.color('line'), 'stroke-width': 1
+        }));
+      }
+    }
+  }
+
+  function renderBoard() {
+    var svg = $('result-svg');
+    var rc = L.rcs;
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', '0 0 ' + (COLS * rc + 2 * M) + ' ' + (ROWS * rc + 2 * M));
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = (COLS * rc + 2 * M) + 'px';
+    var colours = { plain: ClassHub.color('text'), good: ClassHub.color('good'), bad: ClassHub.color('bad') };
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var k = key(r, c);
+        var state = board[k];
+        var node = svgEl('rect', {
+          x: M + c * rc, y: M + r * rc, width: rc, height: rc,
+          fill: state ? colours[state] : ClassHub.color('surface'),
+          stroke: ClassHub.color('line'), 'stroke-width': 1
+        });
+        node.setAttribute('data-k', k);
+        svg.appendChild(node);
+      }
+    }
+    svg.appendChild(svgEl('rect', {
+      x: M + robot[1] * rc + 1.5, y: M + robot[0] * rc + 1.5, width: rc - 3, height: rc - 3,
+      fill: 'none', stroke: ClassHub.color('primary'), 'stroke-width': 3, 'pointer-events': 'none'
+    }));
+    if (blinkKey) {
+      var hit = svg.querySelector('[data-k="' + blinkKey + '"]');
+      if (hit && hit.animate) hit.animate([{ opacity: 0.1 }, { opacity: 1 }], { duration: 400 });
+      blinkKey = null;
+    }
+  }
+
+  function renderProgram() {
+    var box = $('program');
+    box.innerHTML = '';
+    for (var i = 0; i < L.max; i++) {
+      var slot = el('div', 'slot');
+      if (i < prog.length) {
+        var blk = el('div', 'blk', NAMES[prog[i]]);
+        blk.dataset.from = 'prog';
+        blk.dataset.idx = i;
+        if (follow && cur === i) blk.classList.add('cur');
+        if (marks && marks.lines.indexOf(i) >= 0) blk.classList.add('bad');
+        if (allGood) blk.classList.add('good');
+        slot.appendChild(blk);
+      }
+      box.appendChild(slot);
+    }
+  }
+
+  function renderButtons() {
+    var busy = !!running || locked;
+    $('try').disabled = busy || prog.length === 0;
+    $('ex-try').disabled = busy;
+    $('pause').disabled = !running;
+    $('pause').textContent = running && running.paused ? 'Resume' : 'Pause';
+    $('stop').disabled = !running;
+  }
+
+  function renderAll() {
+    renderBoard();
+    renderProgram();
+    renderButtons();
+    $('valN').textContent = nowN;
+  }
+
+  function changed() {
+    stopRun();
+    resetBoard();
+    marks = null;
+    allGood = false;
+    follow = false;
+    setMsg('');
+    $('runmsg').textContent = '';
+    renderAll();
+    ClassHub.canCheck(prog.length > 0);
+  }
+
+  async function gate(r) {
+    while (r.paused && !r.stopped) await wait(50);
+    return !r.stopped;
+  }
+
+  async function playEvents(ev, budget, verdict, r) {
+    var moves = 0;
+    ev.forEach(function (e) { moves += e.cells.length; });
+    var f = Math.min(1, budget / (moves * 60 + ev.length * 120));
+    var md = Math.max(8, 60 * f);
+    var sd = Math.max(15, 120 * f);
+    for (var i = 0; i < ev.length; i++) {
+      var e = ev[i];
+      if (follow) cur = e.line;
+      nowN = e.s;
+      $('runmsg').textContent = 'Repetition n°' + e.rep + '.';
+      renderAll();
+      for (var j = 0; j < e.cells.length; j++) {
+        if (!(await gate(r))) return false;
+        var c = e.cells[j];
+        robot = [c[0], c[1]];
+        board[key(c[0], c[1])] = verdict ? (c[2] ? 'good' : 'bad') : 'plain';
+        if (verdict && !c[2]) blinkKey = key(c[0], c[1]);
+        renderBoard();
+        await wait(md);
+      }
+      if (!(await gate(r))) return false;
+      await wait(sd);
+    }
+    return true;
+  }
+
+  async function tryRun(list, isStudent) {
+    if (locked || running) return;
+    var r = { paused: false, stopped: false };
+    running = r;
+    resetBoard();
+    marks = null;
+    allGood = false;
+    follow = isStudent;
+    setMsg('');
+    renderAll();
+    await playEvents(plan(list), 9000, false, r);
+    if (r.stopped) return;
+    running = null;
+    resetBoard();
+    follow = false;
+    $('runmsg').textContent = '';
+    renderAll();
+  }
+
+  ClassHub.answer(function () { return prog.slice(); });
+
+  ClassHub.restore(function (ans) {
+    stopRun();
+    prog = Array.isArray(ans) ? ans.filter(function (c) { return L.codes.indexOf(c) >= 0; }).slice(0, L.max) : [];
+    resetBoard();
+    marks = null;
+    allGood = false;
+    follow = false;
+    setMsg('');
+    renderAll();
+    ClassHub.canCheck(prog.length > 0);
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    stopRun();
+    marks = null;
+    allGood = false;
+    setMsg('');
+    resetBoard();
+    follow = true;
+    renderAll();
+    await playEvents(plan(prog), 4500, true, { paused: false, stopped: false });
+    follow = false;
+    cur = -1;
+    if (v.right) {
+      allGood = true;
+      renderAll();
+      await wait(600);
+      ClassHub.pop($('play'));
+    } else {
+      marks = { lines: (v.marks && v.marks.lines) || [] };
+      renderAll();
+      document.querySelectorAll('#program .blk.bad').forEach(function (n) { ClassHub.shake(n); });
+      setMsg(v.message || '');
+    }
+    locked = false;
+    renderButtons();
+  });
+
+  function inProgram(x, y) {
+    var rc = $('program').getBoundingClientRect();
+    return x >= rc.left - 10 && x <= rc.right + 10 && y >= rc.top - 10 && y <= rc.bottom + 10;
+  }
+
+  function insertIndex(y) {
+    var slots = $('program').children;
+    var idx = 0;
+    for (var i = 0; i < prog.length; i++) {
+      var rc = slots[i].getBoundingClientRect();
+      if (y > rc.top + rc.height / 2) idx = i + 1;
+    }
+    return idx;
+  }
+
+  $('play').addEventListener('pointerdown', function (e) {
+    if (locked) return;
+    var target = e.target.closest ? e.target.closest('.blk') : null;
+    if (!target) return;
+    drag = {
+      src: target.dataset.from,
+      code: target.dataset.from === 'pal' ? Number(target.dataset.code) : prog[Number(target.dataset.idx)],
+      idx: Number(target.dataset.idx),
+      text: target.textContent,
+      x: e.clientX,
+      y: e.clientY,
+      ghost: null
+    };
+  });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+      drag.ghost = el('div', 'blk ghost', drag.text);
+      document.body.appendChild(drag.ghost);
+      ClassHub.sound('pick');
+    }
+    drag.ghost.style.left = (e.clientX - 75) + 'px';
+    drag.ghost.style.top = (e.clientY - 18) + 'px';
+    $('program').classList.toggle('over', inProgram(e.clientX, e.clientY));
+  });
+
+  function finishDrag(e) {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    $('program').classList.remove('over');
+    if (!d.ghost) return;
+    d.ghost.remove();
+    if (locked) return;
+    if (inProgram(e.clientX, e.clientY)) {
+      var idx = insertIndex(e.clientY);
+      if (d.src === 'pal') {
+        if (prog.length >= L.max) return;
+        prog.splice(idx, 0, d.code);
+        ClassHub.sound('place');
+        changed();
+      } else {
+        var item = prog.splice(d.idx, 1)[0];
+        if (idx > d.idx) idx--;
+        prog.splice(idx, 0, item);
+        if (idx !== d.idx) {
+          ClassHub.sound('place');
+          changed();
+        } else {
+          renderAll();
+        }
+      }
+    } else if (d.src === 'prog') {
+      prog.splice(d.idx, 1);
+      ClassHub.sound('tap');
+      changed();
+    }
+  }
+  document.addEventListener('pointerup', finishDrag);
+  document.addEventListener('pointercancel', finishDrag);
+
+  var pal = $('palette');
+  L.codes.forEach(function (code) {
+    var b = el('div', 'blk', NAMES[code]);
+    b.dataset.from = 'pal';
+    b.dataset.code = code;
+    pal.appendChild(b);
+  });
+  L.sample.forEach(function (code) {
+    $('ex-list').appendChild(el('div', 'exrow', NAMES[code]));
+  });
+  document.querySelectorAll('.bp-loops').forEach(function (n) { n.textContent = L.loops; });
+  if (ClassHub.step) $('varinfo').style.display = ''; else $('varinfo').style.display = 'none';
+
+  $('try').onclick = function () { if (prog.length) tryRun(prog.slice(), true); };
+  $('ex-try').onclick = function () { tryRun(L.sample.slice(), false); };
+  $('pause').onclick = function () {
+    if (running) {
+      running.paused = !running.paused;
+      renderButtons();
+    }
+  };
+  $('stop').onclick = function () {
+    if (running) {
+      stopRun();
+      resetBoard();
+      follow = false;
+      $('runmsg').textContent = '';
+      renderAll();
+    }
+  };
+
+  renderTarget();
+  renderAll();
+  ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

@@ -1,0 +1,29 @@
+{
+  "id": "2012-DE-03",
+  "year": "2012",
+  "kind": "card",
+  "title": "Web accessibility for blind beavers",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-DE-03",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Barbara is a blind beaver. Her computer runs assistive software that turns text into speech, so she can hear the text shown on the screen. She doesn't use a mouse. She gives all her commands to the computer using the keyboard.",
+        "Barbara loves surfing the web. However, many websites are not accessible to her because they have too many images, animations or coloured texts, which the assistive software cannot describe."
+      ],
+      "question": "Which recommendation does NOT improve the accessibility of a website for Barbara?",
+      "explain": "The right answer is the fourth option: blinking content breaks the rule against designing content that can trigger seizures, a rule that protects people with epilepsy. The other three recommendations come from the W3C web content accessibility guidelines."
+    }
+  ],
+  "options": [
+    "Offer text equivalents for images.",
+    "Make all features accessible from the keyboard.",
+    "Give her enough time to read and use the content.",
+    "Use blinking content to attract her attention."
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

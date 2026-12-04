@@ -1,0 +1,31 @@
+{
+  "id": "2010-pile-assiettes",
+  "year": "2010",
+  "kind": "card",
+  "title": "Stack of plates",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-pile-assiettes",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "In the canteen at Beaver's school, the little beavers eat from green deep plates, and the big beavers eat from red flat plates. The beavers working in the kitchen prepare stacks of plates to match the queue of beavers. They have to stack the green and red plates so that each beaver in the queue gets a plate that matches its size.",
+        "In the example below, the stack of plates matches the queue of beavers perfectly.",
+        "img:enonce.jpg",
+        "Below you can see four stacks of plates and four queues of beavers."
+      ],
+      "question": "In which of these cases does the stack of plates NOT match the queue of beavers?",
+      "explain": "Option B has the right plates, but in the wrong order. The plates from the top of the stack must follow the order of the beavers from the left of the queue."
+    }
+  ],
+  "options": [
+    "img:reponseA.jpg",
+    "img:reponseB.jpg",
+    "img:reponseC.jpg",
+    "img:reponseD.jpg"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "2012-FR-04b",
+  "year": "2012",
+  "kind": "card",
+  "title": "At the Dentist's",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FR-04b",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Last week, the dentist saw 9 animals and noted the appointments:",
+        "Date | Animal | Address | Care",
+        "02/11/2012 | Otter | River | Filing",
+        "01/11/2012 | Beaver | Forest | Extraction",
+        "01/11/2012 | Beaver | River | Extraction",
+        "01/11/2012 | Otter | River | Cleaning",
+        "30/10/2012 | Otter | Forest | Cleaning",
+        "30/10/2012 | Beaver | River | Filing",
+        "29/10/2012 | Beaver | Forest | Extraction",
+        "29/10/2012 | Beaver | Dam | Extraction",
+        "29/10/2012 | Otter | Dam | Extraction"
+      ],
+      "question": "How many beavers that did not come from the dam came in for an extraction?",
+      "explain": "Three rows match all three conditions: the animal is a beaver, the address is the river or the forest (not the dam), and the care is an extraction. The answer is therefore 3."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "3"
+    ],
+    "integer": true
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

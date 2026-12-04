@@ -1,0 +1,33 @@
+{
+  "id": "2011-CH-03",
+  "year": "2011",
+  "kind": "card",
+  "title": "Planting Posts",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-CH-03",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The workers of the Society of Working Beavers follow very precise rules that tell them when to plant posts and when to wear a hat. The table below sets out these rules.",
+        " | If I am not wearing a hat | If I am wearing a hat",
+        "If there is no post behind me | Plant a post; Put my hat on; Take one step to the right | Plant a post; Take my hat off; Take one step to the left",
+        "If there is already a post behind me | Put my hat on; Take one step to the left | Stop everything",
+        "At the start there are no posts along the road, and Beaver is somewhere on the road with no hat on his head, as shown below:",
+        "img:2011-CH-03_init.png"
+      ],
+      "question": "What does the situation look like once Beaver stops?",
+      "explain": "Beaver starts with no hat and no post behind him, so he plants a post, puts his hat on and steps to the right. With his hat on and a post now behind him, the table says to stop everything, so the scene shows the one post he planted and Beaver wearing his hat."
+    }
+  ],
+  "options": [
+    "img:2011-CH-03_A.png",
+    "img:2011-CH-03_B.png",
+    "img:2011-CH-03_C.png",
+    "Beaver never stops."
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

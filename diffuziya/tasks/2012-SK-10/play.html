@@ -1,0 +1,204 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2012/2012-SK-10 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-SK-10 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div id="example-wrap" class="ch-card" style="padding:8px;text-align:center;width:100%;max-width:480px">
+    <div style="font-weight:bold;margin-bottom:4px;font-size:13px;color:var(--ch-text)">Example</div>
+    <svg id="ex-svg"></svg>
+  </div>
+  <div class="ch-card" style="padding:12px;width:100%;max-width:340px">
+    <div style="font-weight:bold;color:var(--ch-muted);margin-bottom:6px">Name</div>
+    <div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="total" style="text-align:center;font-weight:bold;min-height:1.4em;margin-top:8px;color:var(--ch-text)"></div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const NAMES={A:'Alan',B:'Berni',C:'Carol',D:'Dylan'};
+const TIME={A:12,B:3,C:5,D:6};
+const EX_ORDER=['A','B','C','D'];
+const ROW=56,GAP=8,P=ROW+GAP;
+let order=['A','B','C','D'];
+let locked=false,drag=null,result=null,labels=null,playAt=-1,totalText='';
+const list=document.getElementById('list');
+const totalEl=document.getElementById('total');
+const msgEl=document.getElementById('msg');
+const play=document.getElementById('play');
+const exSvg=document.getElementById('ex-svg');
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(e);
+  return e;
+}
+
+function drawExample(){
+  exSvg.innerHTML='';
+  exSvg.setAttribute('viewBox','0 0 460 165');
+  exSvg.setAttribute('width','100%');
+  exSvg.style.maxWidth='460px';
+  const muted=ClassHub.color('muted'),primary=ClassHub.color('primary'),text=ClassHub.color('text');
+  const X=function(t){return 100+t*13;};
+  const defs=el('defs',{},exSvg);
+  const pat=el('pattern',{id:'hatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);
+  el('line',{x1:0,y1:0,x2:0,y2:6,stroke:muted,'stroke-width':2},pat);
+  const ends=[0];
+  let t=0;
+  EX_ORDER.forEach(function(L){t+=TIME[L];ends.push(t);});
+  ends.forEach(function(e){
+    el('line',{x1:X(e),y1:36,x2:X(e),y2:158,stroke:muted,'stroke-width':1,'stroke-dasharray':'3 3'},exSvg);
+    const lab=el('text',{x:X(e),y:28,'text-anchor':'middle','font-size':12,'font-weight':'bold',fill:text},exSvg);
+    lab.textContent=String(e);
+  });
+  el('line',{x1:100,y1:36,x2:450,y2:36,stroke:text,'stroke-width':2},exSvg);
+  el('polygon',{points:'450,31 459,36 450,41',fill:text},exSvg);
+  const timeLab=el('text',{x:4,y:30,'font-size':12,'font-weight':'bold',fill:text},exSvg);
+  timeLab.textContent='Time (min)';
+  let start=0;
+  EX_ORDER.forEach(function(L,i){
+    const y=56+i*30;
+    const name=el('text',{x:4,y:y+5,'font-size':13,'font-weight':'bold',fill:text},exSvg);
+    name.textContent=NAMES[L];
+    if(start>0)el('rect',{x:X(0),y:y-10,width:13*start,height:20,fill:'url(#hatch)',stroke:muted,'stroke-width':1.5},exSvg);
+    el('rect',{x:X(start),y:y-10,width:13*TIME[L],height:20,fill:primary},exSvg);
+    start+=TIME[L];
+  });
+}
+
+function resetVerdict(){
+  result=null;labels=null;playAt=-1;totalText='';msgEl.textContent='';
+}
+
+function render(){
+  list.innerHTML='';
+  order.forEach(function(letter,i){
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:8px;height:'+ROW+'px';
+    const tile=document.createElement('div');
+    tile.className='ch-tile';
+    tile.textContent=NAMES[letter];
+    tile.dataset.letter=letter;
+    tile.style.cssText='width:170px;min-height:'+ROW+'px;cursor:grab;touch-action:none;user-select:none;transition:transform .15s';
+    if(result){
+      const bad=!result.right&&result.marked.indexOf(letter)>=0;
+      tile.style.borderColor=bad?'var(--ch-bad)':'var(--ch-good)';
+      tile.style.background=bad?'var(--ch-bad-soft)':'var(--ch-good-soft)';
+      tile.style.color=bad?'var(--ch-bad)':'var(--ch-text)';
+    }else if(playAt===i){
+      tile.classList.add('selected');
+    }
+    tile.addEventListener('pointerdown',onDown);
+    tile.addEventListener('pointermove',onMove);
+    tile.addEventListener('pointerup',onUp);
+    tile.addEventListener('pointercancel',onCancel);
+    row.appendChild(tile);
+    const lab=document.createElement('span');
+    lab.style.cssText='min-width:100px;font-weight:800;color:var(--ch-muted)';
+    lab.textContent=labels?labels[i]:'';
+    row.appendChild(lab);
+    list.appendChild(row);
+  });
+  totalEl.textContent=totalText;
+}
+
+function onDown(e){
+  if(locked)return;
+  const tile=e.currentTarget;
+  const from=order.indexOf(tile.dataset.letter);
+  drag={letter:tile.dataset.letter,from:from,y:e.clientY,target:from,tile:tile,id:e.pointerId};
+  tile.setPointerCapture(e.pointerId);
+  tile.style.transition='none';
+  tile.style.position='relative';
+  tile.style.zIndex='1';
+  tile.style.cursor='grabbing';
+  ClassHub.sound('pick');
+}
+
+function onMove(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const dy=e.clientY-drag.y;
+  let target=drag.from+Math.round(dy/P);
+  target=Math.max(0,Math.min(order.length-1,target));
+  drag.target=target;
+  drag.tile.style.transform='translateY('+dy+'px)';
+  for(let i=0;i<order.length;i++){
+    if(i===drag.from)continue;
+    let shift=0;
+    if(drag.from<target&&i>drag.from&&i<=target)shift=-P;
+    if(drag.from>target&&i>=target&&i<drag.from)shift=P;
+    list.children[i].firstChild.style.transform=shift?'translateY('+shift+'px)':'';
+  }
+}
+
+function onUp(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;
+  drag=null;
+  if(d.target!==d.from){
+    order.splice(d.from,1);
+    order.splice(d.target,0,d.letter);
+    resetVerdict();
+    ClassHub.sound('place');
+  }
+  render();
+}
+
+function onCancel(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  drag=null;
+  render();
+}
+
+ClassHub.answer(function(){return order.join('');});
+ClassHub.canCheck(true);
+ClassHub.restore(function(ans){
+  const ok=typeof ans==='string'&&ans.length===4&&['A','B','C','D'].every(function(c){return ans.split(c).length===2;});
+  order=ok?ans.split(''):['A','B','C','D'];
+  resetVerdict();
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  resetVerdict();
+  labels=order.map(function(){return '';});
+  let end=0,total=0;
+  for(let i=0;i<order.length;i++){
+    end+=TIME[order[i]];
+    total+=end;
+    labels[i]='ends at '+end+' min';
+    playAt=i;
+    totalText='Total time at the dam: '+total+' min';
+    render();
+    ClassHub.sound('tap');
+    await ClassHub.wait(600);
+  }
+  playAt=-1;
+  if(v.right){
+    result={right:true,marked:[]};
+    render();
+    await ClassHub.wait(600);
+    ClassHub.pop(play);
+  }else{
+    const marked=v.marks&&Array.isArray(v.marks.castors)?v.marks.castors:[];
+    result={right:false,marked:marked};
+    render();
+    list.querySelectorAll('.ch-tile').forEach(function(t){
+      if(marked.indexOf(t.dataset.letter)>=0)ClassHub.shake(t);
+    });
+    msgEl.textContent=v.message;
+  }
+  locked=false;
+});
+drawExample();
+ClassHub.onTheme(drawExample);
+render();
+})();
+</script>
+</body></html>

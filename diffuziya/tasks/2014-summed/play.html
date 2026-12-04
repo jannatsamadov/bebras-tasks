@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-summed (Te-Chin Chu, dieter@csie.ntnu.edu.tw, Taiwan ; Arthur Charguéraud, Mathias Hiron, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-summed -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+#play{display:flex;flex-direction:column;gap:8px;overflow-x:auto;max-width:100%}
+.blk{width:100%;max-width:650px;margin:0 auto}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.row .blk{width:240px;max-width:100%}
+.lbl{font-size:13px;font-weight:bold;color:var(--ch-muted);margin:4px 0 0 2px}
+#msg{color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px}
+</style></head>
+<body>
+<div id="play"><div id="rows"></div><div id="msg"></div></div>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const C=k=>ClassHub.color(k);
+const STEP=ClassHub.step||0;
+const GRID=STEP===2;
+const N=GRID?6:18;
+const S1=(650-2)/18;
+const S2=30;
+const DATA=[
+  {before:{3:1,7:1,10:1,13:1,17:1}, after:{2:1,4:1,10:1,11:1,16:1}},
+  {before:{3:1,7:-1,10:1,13:1,17:-1}, after:{2:1,4:1,10:-1,11:1,16:-1}},
+  {before:[[0,3],[1,1],[2,4],[5,4],[4,2]], after:[[1,1],[3,4],[3,2],[4,0],[5,3]]}
+][STEP];
+
+function emptyAnswer(){return GRID?Array.from({length:N},()=>new Array(N).fill(0)):new Array(N).fill(0);}
+function make1(obj){const m=new Array(N).fill(0);for(const k in obj)m[+k]=obj[k];return m;}
+function makeG(list){const m=emptyAnswer();for(const[x,y]of list)m[x][y]=1;return m;}
+function cum1(a){let c=0;return a.map(v=>c+=v);}
+function cum2(m){
+  const out=m.map(r=>r.slice());
+  for(let y=0;y<N;y++){let c=0;for(let x=0;x<N;x++){if(m[x][y]===1)c++;out[x][y]=c+(y>0?out[x][y-1]:0);}}
+  return out;
+}
+const beforeMap=GRID?makeG(DATA.before):make1(DATA.before);
+const beforeCum=GRID?cum2(makeG(DATA.before)):cum1(beforeMap);
+const afterCum=GRID?cum2(makeG(DATA.after)):cum1(make1(DATA.after));
+
+function fresh(){return {counts:null,cursor:null,bad:new Set(),good:false};}
+const NONE=fresh();
+let answer=emptyAnswer(), view=fresh(), locked=false;
+
+function clean(a){
+  const d=emptyAnswer();
+  if(!Array.isArray(a)||a.length!==N)return d;
+  if(GRID)return d.map((col,x)=>Array.isArray(a[x])&&a[x].length===N?a[x].map(v=>v===1?1:0):col);
+  return a.map(v=>(v===1||(STEP===1&&v===-1))?v:0);
+}
+function hasAny(){return GRID?answer.some(r=>r.some(v=>v!==0)):answer.some(v=>v!==0);}
+
+function svg(w,h){
+  const s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox','0 0 '+w+' '+h);
+  s.setAttribute('width','100%');
+  s.style.display='block';
+  return s;
+}
+function blk(label,s){
+  const b=document.createElement('div');
+  b.className='blk';
+  if(label){const l=document.createElement('div');l.className='lbl';l.textContent=label;b.appendChild(l);}
+  b.appendChild(s);
+  return b;
+}
+function el(p,tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function txt(p,x,y,s,size){
+  const t=el(p,'text',{x:x,y:y,'text-anchor':'middle','font-size':size,'font-weight':'bold',fill:C('text'),'pointer-events':'none'});
+  t.textContent=s;
+  return t;
+}
+
+function drawNums1(s,nums){
+  s.innerHTML='';
+  for(let x=0;x<N;x++){
+    el(s,'rect',{x:x*S1+1,y:1,width:S1,height:S1,fill:C('surface'),stroke:C('text'),'stroke-width':2});
+    txt(s,x*S1+S1/2+1,1+S1/2+6,nums[x],16);
+  }
+}
+function drawNumsG(s,m){
+  s.innerHTML='';
+  for(let x=0;x<N;x++)for(let y=0;y<N;y++){
+    el(s,'rect',{x:x*S2,y:y*S2,width:S2,height:S2,fill:C('surface'),stroke:C('text'),'stroke-width':2});
+    txt(s,x*S2+S2/2,y*S2+S2/2+6,m[x][y],16);
+  }
+}
+function drawMap1(s,arr,v,live){
+  s.innerHTML='';
+  for(let x=0;x<N;x++){
+    const cx=x*S1+1;
+    const bad=v.bad.has(x), good=v.good&&arr[x]!==0, cur=v.cursor===x;
+    const r=el(s,'rect',{x:cx,y:1,width:S1,height:S1,fill:cur?C('primary'):C('surface'),'fill-opacity':cur?0.25:1,
+      stroke:bad?C('bad'):good?C('good'):C('text'),'stroke-width':bad||good?4:2});
+    if(live){r.style.cursor='pointer';r.addEventListener('click',()=>toggle(x));}
+    if(arr[x]===1)el(s,'image',{href:'beaver.png',x:cx+(S1-25.2)/2,y:4,width:25.2,height:32,'pointer-events':'none'});
+    else if(arr[x]===-1)el(s,'image',{href:'beaver_small.png',x:cx+(S1-18.9)/2,y:12,width:18.9,height:24,'pointer-events':'none'});
+    if(v.counts&&v.counts[x]!==undefined)txt(s,x*S1+S1/2+1,52,v.counts[x],13);
+  }
+}
+function drawMapG(s,m,v,live,withBg){
+  s.innerHTML='';
+  if(withBg)el(s,'image',{href:'bg_map_claire.png',x:0,y:0,width:180,height:180,opacity:0.5,'pointer-events':'none'});
+  for(let x=0;x<N;x++)for(let y=0;y<N;y++){
+    const k=x+','+y;
+    const bad=v.bad.has(k), good=v.good&&m[x][y]===1, cur=v.cursor===k;
+    const r=el(s,'rect',{x:x*S2,y:y*S2,width:S2,height:S2,fill:cur?C('primary'):'transparent','fill-opacity':cur?0.25:1,
+      stroke:bad?C('bad'):good?C('good'):C('text'),'stroke-width':bad||good?3:1});
+    if(live){r.style.cursor='pointer';r.addEventListener('click',()=>toggle(x,y));}
+    if(m[x][y]===1)el(s,'image',{href:'castor_tete_original.png',x:x*S2+2,y:y*S2+2,width:26,height:26,opacity:v.counts?0.3:1,'pointer-events':'none'});
+    if(v.counts&&v.counts[k]!==undefined)txt(s,x*S2+S2/2,y*S2+S2/2+5,v.counts[k],13);
+  }
+}
+
+const rows=document.getElementById('rows');
+const msg=document.getElementById('msg');
+let t1,m1,t2,m2;
+if(GRID){
+  t1=svg(180,180);m1=svg(180,180);t2=svg(180,180);m2=svg(180,180);
+  const row=(a,b)=>{const r=document.createElement('div');r.className='row';r.appendChild(blk('',a));r.appendChild(blk('',b));return r;};
+  rows.appendChild(row(t1,m1));
+  rows.appendChild(row(t2,m2));
+}else{
+  t1=svg(650,40);m1=svg(650,40);t2=svg(650,40);m2=svg(650,56);
+  for(const s of[t1,m1,t2,m2])s.style.minWidth='576px';
+  rows.appendChild(blk('Grid:',t1));
+  rows.appendChild(blk('Positions:',m1));
+  rows.appendChild(blk('New grid:',t2));
+  rows.appendChild(blk('New positions:',m2));
+}
+
+function drawAll(){
+  if(GRID){
+    drawNumsG(t1,beforeCum);
+    drawMapG(m1,beforeMap,NONE,false,true);
+    drawNumsG(t2,afterCum);
+    drawMapG(m2,answer,view,true,true);
+  }else{
+    drawNums1(t1,beforeCum);
+    drawMap1(m1,beforeMap,NONE,false);
+    drawNums1(t2,afterCum);
+    drawMap1(m2,answer,view,true);
+  }
+}
+
+function toggle(x,y){
+  if(locked)return;
+  if(GRID){answer[x][y]=1-answer[x][y];ClassHub.sound(answer[x][y]?'place':'tap');}
+  else if(STEP===1){answer[x]=((answer[x]+3)%3)-1;ClassHub.sound(answer[x]?'place':'tap');}
+  else{answer[x]=1-answer[x];ClassHub.sound(answer[x]?'place':'tap');}
+  view=fresh();
+  msg.textContent='';
+  drawAll();
+  ClassHub.canCheck(hasAny());
+}
+
+ClassHub.answer(()=>JSON.parse(JSON.stringify(answer)));
+ClassHub.restore(function(a){
+  answer=clean(a);
+  view=fresh();
+  msg.textContent='';
+  drawAll();
+  ClassHub.canCheck(hasAny());
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  msg.textContent='';
+  const cum=GRID?cum2(answer):cum1(answer);
+  view=fresh();
+  view.counts={};
+  const seq=[];
+  if(GRID){for(let y=0;y<N;y++)for(let x=0;x<N;x++)seq.push([x+','+y,cum[x][y],answer[x][y]]);}
+  else{for(let x=0;x<N;x++)seq.push([x,cum[x],answer[x]]);}
+  for(const[k,n,placed]of seq){
+    view.cursor=k;
+    view.counts[k]=n;
+    drawAll();
+    if(placed)ClassHub.sound('pick');
+    await ClassHub.wait(GRID?90:160);
+  }
+  view.cursor=null;
+  if(v.right){
+    view.good=true;
+    drawAll();
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    const list=(v.marks&&v.marks.cells)||[];
+    const gap=Math.min(350,1200/Math.max(1,list.length));
+    for(const c of list){
+      view.bad.add(GRID?c[0]+','+c[1]:c);
+      drawAll();
+      ClassHub.sound('tap');
+      await ClassHub.wait(gap);
+    }
+    msg.textContent=v.message||'';
+  }
+  locked=false;
+});
+
+drawAll();
+ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-AU-02-pancake-flipping (Judith Helgers, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-AU-02-pancake-flipping -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="stack" style="display:block;width:100%;max-width:750px"></svg>
+  <div id="status" style="color:var(--ch-muted);font-size:14px;text-align:center;min-height:1.4em"></div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+  <button id="undo" class="ch-btn ghost sm" type="button">Undo the last step</button>
+</div>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var VERS = [
+    { start: [1, 2, 0, 4, 3], firstY: 80, minW: 180, extraW: 60 },
+    { start: [2, 1, 3, 0, 5, 4], firstY: 80, minW: 180, extraW: 60 },
+    { start: [2, 5, 10, 1, 7, 9, 0, 6, 11, 3, 8, 4], firstY: 60, minW: 50, extraW: 55 }
+  ];
+  var V = VERS[Math.min(ClassHub.step, VERS.length - 1)];
+  var n = V.start.length;
+  var PH = 20;
+  var W = 750;
+  var H = V.firstY + n * PH + 30;
+  var CX = W / 2;
+  var svg = document.getElementById('stack');
+  var msgEl = document.getElementById('msg');
+  var statusEl = document.getElementById('status');
+  var undoBtn = document.getElementById('undo');
+  var play = document.getElementById('play');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  var sizes = V.start.slice();
+  var answer = [];
+  var labels = [];
+  var busy = false;
+
+  function topOf(pos) { return V.firstY + PH * pos; }
+  function widthOf(size) { return size * V.extraW + V.minW; }
+  function ease(t) { return t * t * (3 - 2 * t); }
+  function ns(tag) { return document.createElementNS(NS, tag); }
+  function flipped(s, p) {
+    var t = s.slice();
+    for (var a = 0, b = p; a < b; a++, b--) {
+      var x = t[a];
+      t[a] = t[b];
+      t[b] = x;
+    }
+    return t;
+  }
+  function replay(list) {
+    var s = V.start.slice();
+    for (var i = 0; i < list.length; i++) s = flipped(s, list[i]);
+    return s;
+  }
+  function tween(ms, f) {
+    return new Promise(function (done) {
+      var t0 = performance.now();
+      (function step() {
+        var t = Math.min(1, (performance.now() - t0) / ms);
+        f(t);
+        if (t < 1) setTimeout(step, 16);
+        else done();
+      })();
+    });
+  }
+
+  function draw(s, flip, t, fills) {
+    svg.innerHTML = '';
+    var cy = flip === undefined ? 0 : (topOf(0) + topOf(flip) + PH) / 2;
+    for (var pos = 0; pos < n; pos++) {
+      var w = widthOf(s[pos]);
+      var r = ns('rect');
+      r.setAttribute('x', CX - w / 2);
+      r.setAttribute('y', topOf(pos));
+      r.setAttribute('width', w);
+      r.setAttribute('height', PH);
+      r.setAttribute('rx', 5);
+      r.setAttribute('fill', fills && fills[pos] ? fills[pos] : ClassHub.color('warn'));
+      if (flip !== undefined && pos <= flip) {
+        r.setAttribute('transform', 'rotate(' + (180 * t) + ' ' + CX + ' ' + cy + ')');
+      }
+      r.style.cursor = 'pointer';
+      (function (p) {
+        r.addEventListener('click', function () { pick(p); });
+        r.addEventListener('touchend', function (e) {
+          e.preventDefault();
+          pick(p);
+        });
+      })(pos);
+      svg.appendChild(r);
+    }
+    for (var i = 0; i < labels.length; i++) {
+      var tx = ns('text');
+      tx.setAttribute('x', 24);
+      tx.setAttribute('y', labels[i].y);
+      tx.setAttribute('text-anchor', 'middle');
+      tx.setAttribute('font-size', 18);
+      tx.setAttribute('font-weight', 'bold');
+      tx.setAttribute('fill', ClassHub.color('text'));
+      tx.textContent = labels[i].k;
+      svg.appendChild(tx);
+    }
+  }
+
+  function clearVerdict() {
+    msgEl.textContent = '';
+    labels = [];
+  }
+
+  function update() {
+    if (answer.length === 0) statusEl.textContent = 'Click a pancake to flip the pile above it.';
+    else statusEl.textContent = 'You have made ' + answer.length + (answer.length > 1 ? ' flips.' : ' flip.');
+    undoBtn.disabled = busy || answer.length === 0;
+    ClassHub.canCheck(answer.length > 0);
+  }
+
+  function pick(p) {
+    if (busy) return;
+    clearVerdict();
+    answer.push(p);
+    busy = true;
+    update();
+    ClassHub.sound('flip');
+    tween(500, function (t) { draw(sizes, p, ease(t)); }).then(function () {
+      sizes = flipped(sizes, p);
+      busy = false;
+      draw(sizes);
+      update();
+    });
+  }
+
+  undoBtn.addEventListener('click', function () {
+    if (busy || answer.length === 0) return;
+    clearVerdict();
+    answer.pop();
+    sizes = replay(answer);
+    draw(sizes);
+    update();
+  });
+
+  ClassHub.answer(function () { return answer.slice(); });
+  ClassHub.restore(function (a) {
+    if (!Array.isArray(a)) a = [];
+    answer = a.filter(function (p) { return typeof p === 'number' && p % 1 === 0 && p >= 0 && p < n; });
+    sizes = replay(answer);
+    clearVerdict();
+    draw(sizes);
+    update();
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    busy = true;
+    clearVerdict();
+    update();
+    var good = ClassHub.color('good');
+    var bad = ClassHub.color('bad');
+    var total = answer.length;
+    var per = Math.max(1, Math.min(500, Math.floor(4000 / Math.max(1, total))));
+    var s = V.start.slice();
+    for (var i = 0; i < total; i++) {
+      var p = answer[i];
+      ClassHub.sound('flip');
+      await tween(per * 0.6, function (t) { draw(s, p, ease(t)); });
+      s = flipped(s, p);
+      labels.push({ k: i + 1, y: topOf(p) + PH / 2 + 6 });
+      draw(s);
+      statusEl.textContent = 'You have made ' + (i + 1) + (i + 1 > 1 ? ' flips.' : ' flip.');
+      await ClassHub.wait(per * 0.4);
+    }
+    var fills = [];
+    for (var pos = 0; pos < n; pos++) fills[pos] = s[pos] === pos ? good : null;
+    draw(s, undefined, 0, fills);
+    var wrong = !v.right && v.marks && v.marks.pancakes ? v.marks.pancakes : [];
+    var blink = Math.min(300, Math.floor(1200 / Math.max(1, wrong.length)));
+    for (var w = 0; w < wrong.length; w++) {
+      fills[wrong[w]] = bad;
+      draw(s, undefined, 0, fills);
+      ClassHub.sound('tap');
+      await ClassHub.wait(blink);
+    }
+    if (v.right && v.score >= 1) {
+      await ClassHub.wait(600);
+      ClassHub.pop(play);
+    } else if (v.right) {
+      msgEl.style.color = ClassHub.color('warn');
+      msgEl.textContent = v.message;
+    } else {
+      msgEl.style.color = bad;
+      msgEl.textContent = v.message;
+    }
+    busy = false;
+    update();
+  });
+
+  draw(sizes);
+  update();
+})();
+</script>
+</body></html>

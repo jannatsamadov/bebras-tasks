@@ -1,0 +1,49 @@
+{
+  "id": "FR-2019-12-roller",
+  "year": "2019",
+  "kind": "page",
+  "title": "Roller",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-12-roller",
+  "ai": [
+    "model=qwen3.8-max-0902; client=port.mjs; at=2026-12-02"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A roller rolls on the cells. It applies stamps while rolling.",
+        "Modify its parameters to recreate the target."
+      ],
+      "question": "Set the roller so the cells match the target.",
+      "explain": "The target is the same block of four cells repeated: 1, 0, 1, 2. A roller with these four stamps prints that block again and again over the 16 cells.",
+      "grader": "FR-2019-12-roller",
+      "step": 0
+    },
+    {
+      "body": [
+        "Rollers roll on the cells. They apply stamps while rolling.",
+        "Click on each roller to view its parameters, and modify them to recreate the target.",
+        "Roller 1 will roll first, then roller 2.",
+        "A roller can change what the previous one did."
+      ],
+      "question": "Set both rollers so the cells match the target.",
+      "explain": "Roller 1 prints 0, 1 on all 16 cells. Roller 2 prints 2, 2, 0, 1, 1 on cells 5 to 13, replacing roller 1 there. This makes the whole target.",
+      "grader": "FR-2019-12-roller",
+      "step": 1
+    },
+    {
+      "body": [
+        "Rollers roll on the cells. They apply stamps while rolling.",
+        "Click on each roller to view its parameters, and modify them to recreate the target.",
+        "Roller 1 will roll first, then roller 2, then roller 3.",
+        "A roller can change what the previous one did."
+      ],
+      "question": "Set the three rollers so the cells match the target.",
+      "explain": "Roller 1 prints 1, 0 on all 20 cells, but only cells 1 to 3 and 20 stay visible. Roller 2 prints 2, 1, 0, 2 from cell 4 to 19. Roller 3 rolls over cells 9 to 14 and prints 1, 2, 0 there.",
+      "grader": "FR-2019-12-roller",
+      "step": 2
+    }
+  ],
+  "height": 700,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bebras task</title>
+<link rel="stylesheet" href="kit/theme.css">
+<style>
+  body { margin: 0; font-family: Nunito, system-ui, sans-serif; background: var(--ch-soft, #f5f6fa); color: var(--ch-text, #1f2330); }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  a { color: var(--ch-primary, #4f46e5); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+  h1 { font-size: 1.5rem; margin: 8px 0; }
+  .muted { color: var(--ch-muted, #6b7280); font-size: 0.85rem; }
+  .card { background: var(--ch-surface, #fff); border: 1px solid var(--ch-line, #e5e7eb); border-radius: 14px; padding: 16px; margin: 12px 0; }
+  .card p { margin: 0 0 10px; line-height: 1.5; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 0 0 10px; }
+  figure { margin: 0; text-align: center; }
+  figure img { max-width: 100%; max-height: 360px; }
+  figcaption { font-size: 0.8rem; color: var(--ch-muted, #6b7280); }
+  p img.inline { height: 1.4em; vertical-align: middle; }
+  .q { font-weight: 700; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button, .opt, .check { font: inherit; border: 1px solid var(--ch-line, #e5e7eb); background: var(--ch-surface, #fff); color: inherit; border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+  .tabs button.on, .opt.on { border-color: var(--ch-primary, #4f46e5); background: var(--ch-primary-soft, #eef2ff); }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+  .opt { text-align: left; display: flex; gap: 8px; align-items: center; }
+  .opt img { max-height: 140px; max-width: 100%; }
+  .check { background: var(--ch-primary, #4f46e5); color: #fff; border: 0; padding: 8px 20px; font-weight: 700; }
+  .check:disabled { opacity: 0.5; cursor: default; }
+  iframe { width: 100%; border: 0; display: block; }
+  input.typed { font: inherit; font-size: 1.2rem; padding: 6px 10px; border: 1px solid var(--ch-line, #e5e7eb); border-radius: 10px; max-width: 260px; }
+  #result { font-weight: 700; margin-top: 10px; }
+  #result.right { color: var(--ch-good, #16a34a); }
+  #result.wrong { color: var(--ch-bad, #dc2626); }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="index.html">← All tasks</a></p>
+  <header><h1 id="title"></h1><div class="tabs" id="tabs"></div></header>
+  <div class="card" id="text"></div>
+  <div class="card" id="play"></div>
+  <p><button class="check" id="check" disabled>Check</button></p>
+  <div id="result"></div>
+  <p class="muted" id="credit"></p>
+</main>
+<script src="tasks.js"></script>
+<script>
+(function () {
+  'use strict';
+  var id = new URLSearchParams(location.search).get('t');
+  var task = (window.TASKS || []).find(function (t) { return t.id === id; });
+  var $ = function (s) { return document.getElementById(s); };
+  if (!task) { $('title').textContent = 'No such task'; return; }
+  document.title = task.title + ' — Bebras';
+  $('title').textContent = task.title;
+  $('credit').innerHTML = 'Adapted from <a href="' + task.source + '">France-ioi · Castor ' + task.year + ' (' + task.id + ')</a>, ' + esc(task.license) + '. Ported for <a href="https://diffuziya.com">Diffuziya</a> — ' + task.ai.map(esc).join(' · ');
+  var dir = 'tasks/' + task.id + '/';
+  var current = 0;
+  var frame = null;
+  var busy = false;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // a line of text with small pictures inside it: [[file]]
+  function line(s) { return esc(s).replace(/\[\[([^\]]+)\]\]/g, function (_, f) { return '<img class="inline" src="' + dir + encodeURI(f.trim()) + '" alt="">'; }); }
+  // the text: paragraphs; pictures one after another stand in a row ("img:<file>|<caption>")
+  function body(lines) {
+    var html = '';
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].indexOf('img:') === 0) {
+        html += '<div class="row">';
+        for (; i < lines.length && lines[i].indexOf('img:') === 0; i++) {
+          var parts = lines[i].slice(4).split('|');
+          html += '<figure><img src="' + dir + encodeURI(parts[0].trim()) + '" alt="">' + (parts[1] ? '<figcaption>' + esc(parts[1]) + '</figcaption>' : '') + '</figure>';
+        }
+        html += '</div>';
+        i--;
+      } else html += '<p>' + line(lines[i]) + '</p>';
+    }
+    return html;
+  }
+  function result(right, text) {
+    var r = $('result');
+    r.className = right ? 'right' : 'wrong';
+    r.textContent = (right ? '✓ Right. ' : '✗ Not yet. ') + (text || '');
+  }
+
+  // the steps (⭐ easy, ⭐⭐ medium, ⭐⭐⭐ hard): one version of the task each
+  if (task.steps.length > 1) {
+    task.steps.forEach(function (_, i) {
+      var b = document.createElement('button');
+      b.textContent = '⭐'.repeat(i + 1);
+      b.onclick = function () { show(i); };
+      $('tabs').appendChild(b);
+    });
+  }
+
+  function show(i) {
+    current = i;
+    busy = false;
+    [].forEach.call($('tabs').children, function (b, j) { b.className = j === i ? 'on' : ''; });
+    var s = task.steps[i];
+    $('text').innerHTML = body(s.body) + '<p class="q">' + line(s.question) + '</p>';
+    $('result').textContent = '';
+    $('check').disabled = true;
+    var play = $('play');
+    play.innerHTML = '';
+    if (task.kind === 'page') {
+      frame = document.createElement('iframe');
+      frame.style.height = (task.height || 400) + 'px';
+      frame.src = dir + 'play.html?step=' + (s.step || 0) + '&theme=light';
+      frame.onload = fit;
+      play.appendChild(frame);
+    } else card(play, s);
+  }
+
+  // a page sizes itself when it is served over http (the same origin); from the disk it keeps its first height
+  function fit() {
+    try {
+      var doc = frame.contentDocument;
+      var set = function () { frame.style.height = Math.max(120, doc.documentElement.scrollHeight) + 'px'; };
+      set();
+      new ResizeObserver(set).observe(doc.body);
+    } catch (e) {}
+  }
+
+  // the page's kit: ready → Check on; Check → its answer → the grader → the verdict, which the page plays → shown
+  var verdict = null;
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!frame || e.source !== frame.contentWindow || !d || d.classhub !== 1) return;
+    if (d.type === 'ready') $('check').disabled = !d.answer;
+    if (d.type === 'can-check') $('check').disabled = !d.on;
+    if (d.type === 'answer') {
+      var s = task.steps[current];
+      try {
+        var grade = new Function(window.GRADERS[s.grader] + '\n;return grade;')();
+        var v = grade(JSON.parse(JSON.stringify(d.answer)), s.step || 0) || {};
+        verdict = { right: v.right === true, score: typeof v.score === 'number' ? v.score : 1, marks: v.marks === undefined ? null : v.marks, message: typeof v.message === 'string' ? v.message : '' };
+      } catch (err) {
+        console.error(err);
+        verdict = { right: false, score: 0, marks: null, message: 'This answer could not be checked.' };
+      }
+      frame.contentWindow.postMessage({ classhub: 1, type: 'verdict', right: verdict.right, score: verdict.score, marks: verdict.marks, message: verdict.message }, '*');
+    }
+    if (d.type === 'shown' && verdict) {
+      var part = verdict.right && verdict.score < 1 ? ' (score ' + Math.round(verdict.score * 100) + '%: the goal is reached, but not the best way)' : '';
+      result(verdict.right, verdict.right ? task.steps[current].explain + part : verdict.message);
+      busy = false;
+      $('check').disabled = false;
+    }
+  });
+
+  // a card: options (one, or every one that fits), or a typed answer
+  var chosen = [];
+  function card(play, s) {
+    chosen = [];
+    var opts = task.options || [];
+    if (!opts.length) {
+      var input = document.createElement('input');
+      input.className = 'typed';
+      input.placeholder = 'Your answer';
+      input.oninput = function () { $('check').disabled = !input.value.trim(); };
+      input.onkeydown = function (e) { if (e.key === 'Enter' && input.value.trim()) $('check').click(); };
+      play.appendChild(input);
+      return;
+    }
+    var box = document.createElement('div');
+    box.className = 'opts';
+    opts.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = '<b>' + 'ABCDEFGH'[i] + '</b> ' + (o.indexOf('img:') === 0 ? '<img src="' + dir + encodeURI(o.slice(4)) + '" alt="">' : esc(o));
+      b.onclick = function () {
+        if (task.many) chosen = chosen.indexOf(i) < 0 ? chosen.concat(i) : chosen.filter(function (x) { return x !== i; });
+        else chosen = [i];
+        [].forEach.call(box.children, function (el, j) { el.classList.toggle('on', chosen.indexOf(j) >= 0); });
+        $('check').disabled = !chosen.length;
+      };
+      box.appendChild(b);
+    });
+    play.appendChild(box);
+  }
+  // a typed answer: one of the original's accepted answers, spaces aside; a whole number by its value
+  function typedRight(a, key) {
+    a = a.replace(/\s+/g, '');
+    return key.integer ? /^\d+$/.test(a) && key.typed.some(function (t) { return Number(t) === Number(a); }) : key.typed.indexOf(a) >= 0;
+  }
+
+  $('check').onclick = function () {
+    if (busy) return;
+    if (task.kind === 'page') {
+      busy = true;
+      $('check').disabled = true;
+      verdict = null;
+      frame.contentWindow.postMessage({ classhub: 1, type: 'check' }, '*');
+      return;
+    }
+    var key = task.answer;
+    var right;
+    if (typeof key === 'number') right = chosen[0] === key;
+    else if (Array.isArray(key)) right = chosen.length === key.length && key.every(function (k) { return chosen.indexOf(k) >= 0; });
+    else right = typedRight(document.querySelector('input.typed').value, key);
+    result(right, right ? task.steps[0].explain : '');
+  };
+
+  show(0);
+})();
+</script>
+</body>
+</html>

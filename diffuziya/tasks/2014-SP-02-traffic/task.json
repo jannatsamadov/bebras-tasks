@@ -1,0 +1,45 @@
+{
+  "id": "2014-SP-02-traffic",
+  "year": "2014",
+  "kind": "page",
+  "title": "Great Meeting",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SP-02-traffic",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The arrows in the diagram below describe the paths that beavers can use to move between their homes. The grid next to it contains a white box for each arrow. For example, The box of the grid in line A and to the column D corresponds to the arrow connecting the house A and house D.",
+        "Your goal is to select a set of arrows such that if all beavers come out of their house and follow the arrows, then find themselves in the red house I. Click on the white boxes to select the corresponding arrows."
+      ],
+      "question": "Select arrows so that every beaver ends up in the red house.",
+      "explain": "Every beaver must reach the red house I: from E the arrows go E → D → H → I, and from A they go A → C → F → I. Every other house has one arrow out, and no arrows make a circle.",
+      "grader": "2014-SP-02-traffic",
+      "step": 0
+    },
+    {
+      "body": [
+        "The arrows in the diagram below describe the paths that beavers can use to move between their homes. The grid next to it contains a white box for each arrow. For example, The box of the grid in line A and to the column D corresponds to the arrow connecting the house A and house D.",
+        "Your goal is to select a set of arrows such that if all beavers come out of their house and follow the arrows, then find themselves in the red house L. Click on the white boxes to select the corresponding arrows."
+      ],
+      "question": "Select arrows so that every beaver ends up in the red house.",
+      "explain": "Every house except the red house L has one arrow out, and no arrows make a circle. From E the arrows go E → B → C → F → L, and from J they go J → I → C → F → L.",
+      "grader": "2014-SP-02-traffic",
+      "step": 1
+    },
+    {
+      "body": [
+        "The arrows in the diagram below describe the paths that beavers can use to move between their homes. The grid next to it contains a white box for each arrow. For example, The box of the grid in line A and to the column D corresponds to the arrow connecting the house A and house D.",
+        "Your goal is to select a set of arrows such that if all beavers come out of their house and follow the arrows, then find themselves in the red house L. Click on the white boxes to select the corresponding arrows."
+      ],
+      "question": "Select arrows so that every beaver ends up in the red house.",
+      "explain": "From J the arrows go J → H → C → D → G → K → F → I → L, and from E they go E → B → A → C → D → G → K → F → I → L. Every house except L has one arrow out, and no arrows make a circle.",
+      "grader": "2014-SP-02-traffic",
+      "step": 2
+    }
+  ],
+  "height": 540,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

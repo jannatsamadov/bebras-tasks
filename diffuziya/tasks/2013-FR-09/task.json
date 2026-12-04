@@ -1,0 +1,48 @@
+{
+  "id": "2013-FR-09",
+  "year": "2013",
+  "kind": "page",
+  "title": "Save the prince",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-09",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Prince Castor is locked up in the castle, in the room marked with a crown on the map. The rooms of the castle have doors, each marked with a letter.",
+        "The princess will start at the entrance and try to free the prince. Which sequence of letters should you give the princess so that she can reach the prince by going through the matching doors?",
+        "You can try as many sequences as you like."
+      ],
+      "question": "Type the sequence of door letters for the princess.",
+      "explain": "After the entrance door C, the princess goes through E, A, C and E to reach the prince's room in the bottom row, in the fourth column.",
+      "grader": "2013-FR-09",
+      "step": 0
+    },
+    {
+      "body": [
+        "Prince Castor is locked up in the castle, in the room marked with a crown on the map. The rooms of the castle have doors, each marked with a letter.",
+        "The princess will start at the entrance and try to free the prince. Which sequence of letters should you give the princess so that she can reach the prince by going through the matching doors?",
+        "You can try as many sequences as you like."
+      ],
+      "question": "Type the sequence of door letters for the princess.",
+      "explain": "The princess enters with D, then goes through A, E, C, A, C, B, D and C. The last C is the door that drops her into the prince's room, the last room of the third row.",
+      "grader": "2013-FR-09",
+      "step": 1
+    },
+    {
+      "body": [
+        "Prince Castor is locked up in the castle, in the room marked with a crown on the map. The rooms of the castle have doors, each marked with a letter.",
+        "The princess will start at the entrance and try to free the prince. But the castle is magic, and the letters on the doors change in a certain way each time a door is opened. Which sequence of letters should you give the princess so that she can reach the prince by going through the matching doors?",
+        "You can try as many sequences as you like."
+      ],
+      "question": "Type the sequence of door letters for the princess.",
+      "explain": "The letters shift one place along the alphabet for each door passed, so the 9th letter C opens the door below the prince's room, which shows D when the castle is not changing.",
+      "grader": "2013-FR-09",
+      "step": 2
+    }
+  ],
+  "height": 420,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

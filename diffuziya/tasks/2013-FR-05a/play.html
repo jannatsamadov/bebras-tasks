@@ -1,0 +1,183 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-05a (Charles Freou), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-05a -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px">
+    <div style="text-align:center">
+      <div style="font-weight:bold;font-size:13px;color:var(--ch-text);margin-bottom:4px">Pattern</div>
+      <div style="width:304px;max-width:100%"><svg id="target-svg"></svg></div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-weight:bold;font-size:13px;color:var(--ch-text);margin-bottom:4px">Robot</div>
+      <div style="width:304px;max-width:100%"><svg id="robot-svg"></svg></div>
+    </div>
+    <div style="text-align:center">
+      <img src="2013-FR-05_compass.svg" width="90" height="90" alt="Compass">
+      <div style="font-size:12px;color:var(--ch-muted)">N north · S south · E east · O west</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
+    <label for="prog" style="font-weight:bold;color:var(--ch-text)">Your program:</label>
+    <input id="prog" class="ch-input" type="text" maxlength="50" autocomplete="off" spellcheck="false" style="width:min(300px,70vw)">
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const ROWS=[
+  [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+];
+const NL=ROWS.length, NC=ROWS[0].length, CELL=19, W=NC*CELL+1, H=NL*CELL+1;
+const NS='http://www.w3.org/2000/svg';
+const C_EMPTY=ClassHub.color('surface'), C_TARGET=ClassHub.color('muted'), C_LINE=ClassHub.color('line');
+const C_ROBOT=ClassHub.color('primary'), C_HERE=ClassHub.color('warn'), C_GOOD=ClassHub.color('good'), C_BAD=ClassHub.color('bad');
+const inp=document.getElementById('prog'), msgEl=document.getElementById('msg');
+const tSvg=document.getElementById('target-svg'), rSvg=document.getElementById('robot-svg');
+const rRects=[], painted=[];
+let locked=false;
+
+function el(tag){return document.createElementNS(NS,tag);}
+function setup(svg){
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=W+'px';
+  svg.innerHTML='';
+}
+function cellRect(svg,r,c,fill){
+  const x=el('rect');
+  x.setAttribute('x',1+c*CELL);x.setAttribute('y',1+r*CELL);
+  x.setAttribute('width',CELL-1);x.setAttribute('height',CELL-1);
+  x.setAttribute('stroke',C_LINE);x.setAttribute('stroke-width',1);
+  x.setAttribute('fill',fill);
+  svg.appendChild(x);
+  return x;
+}
+function drawTarget(){
+  setup(tSvg);
+  for(let r=0;r<NL;r++)for(let c=0;c<NC;c++)cellRect(tSvg,r,c,ROWS[r][c]?C_TARGET:C_EMPTY);
+}
+function drawRobot(){
+  setup(rSvg);
+  rRects.length=0;painted.length=0;
+  for(let r=0;r<NL;r++){
+    rRects[r]=[];painted[r]=[];
+    for(let c=0;c<NC;c++){
+      painted[r][c]=false;
+      rRects[r][c]=cellRect(rSvg,r,c,C_EMPTY);
+    }
+  }
+  rRects[0][0].setAttribute('fill',C_BAD);
+  painted[0][0]=true;
+}
+function expand(c){
+  if(c==='')return '';
+  if(c.charAt(0)<'0'||c.charAt(0)>'9')return undefined;
+  let pos=0,num=0;
+  while(c.charAt(pos)>='0'&&c.charAt(pos)<='9'){num=num*10+c.charCodeAt(pos)-48;pos++;}
+  let end=pos,cur;
+  if(c.charAt(pos)==='('){
+    let idx=1;
+    while(idx>0){
+      end++;
+      if(end===c.length)return undefined;
+      if(c.charAt(end)==='(')idx++;
+      if(c.charAt(end)===')')idx--;
+    }
+    cur=expand(c.substr(pos+1,end-pos-1));
+    if(cur===undefined)return undefined;
+    end++;
+  }else if(c.charAt(pos)==='S'||c.charAt(pos)==='N'||c.charAt(pos)==='O'||c.charAt(pos)==='E'){
+    end++;
+    cur=c.charAt(pos);
+  }else{
+    return undefined;
+  }
+  const next=expand(c.substring(end));
+  if(next===undefined)return undefined;
+  if(cur.length*num+next.length>1000)return undefined;
+  return new Array(num+1).join(cur)+next;
+}
+function program(text){
+  const cmd=text.replace(/\s+/g,'').toUpperCase();
+  return cmd.length>50?undefined:expand(cmd);
+}
+async function blink(cells){
+  for(let i=0;i<3;i++){
+    cells.forEach(([r,c])=>rRects[r][c].setAttribute('fill',C_EMPTY));
+    await ClassHub.wait(120);
+    cells.forEach(([r,c])=>rRects[r][c].setAttribute('fill',C_BAD));
+    await ClassHub.wait(120);
+  }
+}
+
+drawTarget();
+drawRobot();
+
+ClassHub.answer(()=>inp.value);
+ClassHub.restore(function(ans){
+  inp.value=typeof ans==='string'?ans:'';
+  msgEl.textContent='';
+  drawRobot();
+  ClassHub.canCheck(inp.value.trim()!=='');
+});
+
+inp.addEventListener('input',function(){
+  if(locked)return;
+  msgEl.textContent='';
+  drawRobot();
+  ClassHub.canCheck(inp.value.trim()!=='');
+});
+
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  inp.readOnly=true;
+  msgEl.textContent='';
+  drawRobot();
+  const steps=program(inp.value);
+  if(steps!==undefined){
+    ClassHub.sound('pick');
+    rRects[0][0].setAttribute('fill',C_HERE);
+    const ms=steps.length?Math.min(150,Math.floor(4000/steps.length)):0;
+    let r=0,c=0,crashed=false;
+    for(const ch of steps){
+      let nr=r,nc=c;
+      if(ch==='E')nc++;else if(ch==='O')nc--;else if(ch==='S')nr++;else if(ch==='N')nr--;
+      if(nr<0||nr>=NL||nc<0||nc>=NC){crashed=true;break;}
+      rRects[r][c].setAttribute('fill',C_ROBOT);
+      r=nr;c=nc;
+      painted[r][c]=true;
+      rRects[r][c].setAttribute('fill',C_HERE);
+      await ClassHub.wait(ms);
+    }
+    if(crashed){
+      await blink([[r,c]]);
+    }
+  }
+  if(v.right){
+    for(let r=0;r<NL;r++)for(let c=0;c<NC;c++)if(painted[r][c])rRects[r][c].setAttribute('fill',C_GOOD);
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    const marks=(v.marks&&v.marks.cells)||[];
+    if(marks.length)await blink(marks);
+    marks.forEach(([r,c])=>rRects[r][c].setAttribute('fill',C_BAD));
+    msgEl.textContent=v.message||'';
+  }
+  locked=false;
+  inp.readOnly=false;
+});
+})();
+</script>
+</body></html>

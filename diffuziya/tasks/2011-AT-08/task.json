@@ -1,0 +1,32 @@
+{
+  "id": "2011-AT-08",
+  "year": "2011",
+  "kind": "card",
+  "title": "Frog Jumps",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-AT-08",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A frog wants to get some exercise by jumping from stone to stone in a pond. She decides to follow the route shown in the illustration below. Each black dot marks a spot where the frog lands after a jump.",
+        "The frog starts at the stone at the top left, as shown in the illustration, and wants to end her route back there.",
+        "img:2011-AT-08_2.png",
+        "img:2011-AT-08_1-2.png",
+        "A jump is written as a number for each direction, as shown in the illustration above on the right."
+      ],
+      "question": "Which sequence of numbers matches the jumps of the frog's route?",
+      "explain": "Reading the directions in order, from the frog's starting stone until she is back where she began, gives 0, 0, 0, 6, 6, 6, 4, 4, 2, 2, 4, 4, 1. This matches the second option."
+    }
+  ],
+  "options": [
+    "4, 4, 1, 0, 0, 0, 6, 6, 4, 4, 2, 2, 1",
+    "0, 0, 0, 6, 6, 6, 4, 4, 2, 2, 4, 4, 1",
+    "5, 0, 0, 6, 6, 6, 0, 0, 2, 2, 2, 2, 4, 4, 4",
+    "0, 6, 6, 4, 4, 4, 2, 4, 1, 1, 1"
+  ],
+  "answer": 1,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

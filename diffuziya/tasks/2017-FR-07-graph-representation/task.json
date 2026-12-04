@@ -1,0 +1,54 @@
+{
+  "id": "2017-FR-07-graph-representation",
+  "year": "2017",
+  "kind": "page",
+  "title": "Photos Game",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-07-graph-representation",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Example with a board of 2 cells",
+        "img:example.png",
+        "Help the beaver to take pictures of all possible positions of the red ball.",
+        "You can do this by moving the ball from one cell to a neighboring cell then click the \"Take a Picture\" button.",
+        "Click on the photos to link them with lines."
+      ],
+      "question": "Take a picture of every position, then link the photos that differ by one move.",
+      "explain": "The ball can stand in 4 cells, so there are 4 photos. Each photo gets one line for every neighbouring cell the ball can move to: the top-left and bottom-right photos get 1 line each, and the other two get 2 lines each.",
+      "grader": "2017-FR-07-graph-representation",
+      "step": 0
+    },
+    {
+      "body": [
+        "Example with a board of 2 cells",
+        "img:example.png",
+        "Help the beaver to take pictures of all possible positions of the red ball.",
+        "You can do this by moving the ball from one cell to a neighboring cell then click the \"Take a Picture\" button.",
+        "Click on the photos to link them with lines."
+      ],
+      "question": "Take a picture of every position, then link the photos that differ by one move.",
+      "explain": "The ball can stand in 5 cells, so there are 5 photos. The photo with the ball on the top-left cell has 2 lines: to the cell on its right and to the cell down-right of it.",
+      "grader": "2017-FR-07-graph-representation",
+      "step": 1
+    },
+    {
+      "body": [
+        "Example with a board of 2 cells",
+        "img:example.png",
+        "Help the beaver to take pictures of all possible positions of the two red balls.",
+        "You can do this by moving the balls from one cell to a neighboring cell then click the \"Take a Picture\" button.",
+        "Click on the photos to link them with lines."
+      ],
+      "question": "Take a picture of every position, then link the photos that differ by one move.",
+      "explain": "There are 6 ways to put the 2 balls on the 4 cells, so there are 6 photos. The photo with the balls on the top-left cell and the cell below it has 3 lines: the top ball can move right, and the lower ball can move up-right or down-left.",
+      "grader": "2017-FR-07-graph-representation",
+      "step": 2
+    }
+  ],
+  "height": 740,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

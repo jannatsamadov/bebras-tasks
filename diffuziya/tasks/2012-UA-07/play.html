@@ -1,0 +1,179 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2012/2012-UA-07 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-UA-07 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script>
+<style>
+.glass{min-width:0;padding:4px 6px;}
+.glass img{display:block;height:72px;width:auto;}
+.glass.red{border-color:var(--ch-bad);}
+#info{min-height:1.4em;font-weight:bold;text-align:center;color:var(--ch-primary);}
+#msg{min-height:1.4em;font-weight:bold;text-align:center;color:var(--ch-bad);}
+</style></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <div class="ch-row" style="gap:6px">
+    <button class="ch-tile glass" id="g0" type="button"><img src="glass.png" alt=""></button>
+    <button class="ch-tile glass" id="g1" type="button"><img src="glass.png" alt=""></button>
+    <button class="ch-tile glass" id="g2" type="button"><img src="glass.png" alt=""></button>
+    <button class="ch-tile glass" id="g3" type="button"><img src="glass.png" alt=""></button>
+    <button class="ch-tile glass" id="g4" type="button"><img src="glass_r.png" alt=""></button>
+  </div>
+  <div class="ch-muted">Turns for this try: <b id="count" style="color:var(--ch-text)">0</b></div>
+  <div class="ch-row">
+    <button class="ch-btn primary" id="turn" type="button">Turn these 3 glasses</button>
+    <button class="ch-btn ghost sm" id="restart" type="button">Start again</button>
+  </div>
+  <div id="info"></div>
+  <div id="msg"></div>
+</div>
+<script>
+(function () {
+  var START = [1, 1, 1, 1, 0];
+  var state = START.slice();
+  var selected = [0, 0, 0, 0, 0];
+  var turns = [];
+  var flags = ['', '', '', '', ''];
+  var shown = 0;
+  var locked = false;
+  var tiles = [0, 1, 2, 3, 4].map(function (i) { return document.getElementById('g' + i); });
+  var countEl = document.getElementById('count');
+  var infoEl = document.getElementById('info');
+  var msgEl = document.getElementById('msg');
+
+  function render() {
+    for (var i = 0; i < 5; i++) {
+      var t = tiles[i];
+      t.querySelector('img').setAttribute('src', state[i] ? 'glass.png' : 'glass_r.png');
+      t.classList.toggle('selected', selected[i] === 1);
+      t.classList.toggle('right', flags[i] === 'good');
+      t.classList.toggle('red', flags[i] === 'bad');
+    }
+    countEl.textContent = shown;
+  }
+
+  function changed() {
+    flags = ['', '', '', '', ''];
+    msgEl.textContent = '';
+    shown = turns.length;
+    render();
+    ClassHub.canCheck(turns.length > 0);
+  }
+
+  function isTurn(t) {
+    return Array.isArray(t) && t.length === 3 && t.every(function (i) { return Number.isInteger(i) && i >= 0 && i <= 4; }) && new Set(t).size === 3;
+  }
+
+  function flip(turn) {
+    turn.forEach(function (i) { state[i] = 1 - state[i]; });
+  }
+
+  tiles.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      if (locked) return;
+      selected[i] = 1 - selected[i];
+      ClassHub.sound(selected[i] ? 'pick' : 'tap');
+      changed();
+    });
+  });
+
+  document.getElementById('turn').addEventListener('click', function () {
+    if (locked) return;
+    var chosen = [];
+    for (var i = 0; i < 5; i++) if (selected[i]) chosen.push(i);
+    if (chosen.length !== 3) {
+      infoEl.textContent = 'You must select 3 glasses!';
+      return;
+    }
+    flip(chosen);
+    turns.push(chosen);
+    selected = [0, 0, 0, 0, 0];
+    infoEl.textContent = '';
+    ClassHub.sound('flip');
+    changed();
+  });
+
+  document.getElementById('restart').addEventListener('click', function () {
+    if (locked) return;
+    state = START.slice();
+    selected = [0, 0, 0, 0, 0];
+    turns = [];
+    infoEl.textContent = '';
+    ClassHub.sound('tap');
+    changed();
+  });
+
+  ClassHub.answer(function () {
+    return turns.map(function (t) { return t.slice(); });
+  });
+
+  ClassHub.restore(function (ans) {
+    state = START.slice();
+    selected = [0, 0, 0, 0, 0];
+    turns = [];
+    infoEl.textContent = '';
+    if (Array.isArray(ans)) {
+      ans.forEach(function (t) {
+        if (isTurn(t)) {
+          var c = t.slice().sort(function (a, b) { return a - b; });
+          flip(c);
+          turns.push(c);
+        }
+      });
+    }
+    changed();
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    infoEl.textContent = '';
+    msgEl.textContent = '';
+    state = START.slice();
+    selected = [0, 0, 0, 0, 0];
+    flags = ['', '', '', '', ''];
+    shown = 0;
+    render();
+    var marks = v.marks || {};
+    await ClassHub.wait(400);
+    for (var k = 0; k < turns.length; k++) {
+      var turn = turns[k];
+      turn.forEach(function (i) { selected[i] = 1; });
+      render();
+      ClassHub.sound('pick');
+      await ClassHub.wait(500);
+      if (marks.turn === k) {
+        turn.forEach(function (i) { flags[i] = 'bad'; });
+        render();
+        turn.forEach(function (i) { ClassHub.shake(tiles[i]); });
+        await ClassHub.wait(700);
+      }
+      flip(turn);
+      selected = [0, 0, 0, 0, 0];
+      shown = k + 1;
+      render();
+      ClassHub.sound('flip');
+      await ClassHub.wait(500);
+    }
+    if (v.right) {
+      flags = ['good', 'good', 'good', 'good', 'good'];
+      render();
+      ClassHub.pop(document.getElementById('play'));
+      await ClassHub.wait(600);
+    } else {
+      if (marks.glasses) {
+        marks.glasses.forEach(function (i) { flags[i] = 'bad'; });
+        render();
+        marks.glasses.forEach(function (i) { ClassHub.shake(tiles[i]); });
+        await ClassHub.wait(600);
+      }
+      msgEl.textContent = v.message;
+    }
+    locked = false;
+  });
+
+  render();
+  ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

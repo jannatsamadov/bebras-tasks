@@ -1,0 +1,59 @@
+{
+  "id": "2020-IE-07-pollution",
+  "year": "2020",
+  "kind": "page",
+  "title": "Pollution",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-IE-07-pollution",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "One of the 3 tubes in the top section contains polluted water. Your goal is to find out which one.",
+        "To do this, follow the three steps, by preparing 2 tubes to be analyzed.",
+        "Warning: every time you restart, a different tube may be polluted.",
+        "Drag the tubes above on top of the tubes below to pour some water.",
+        "Analyse these tubes. You will find out which ones contain polluted water.",
+        "After the analysis, deduce which of the tubes above contain polluted water."
+      ],
+      "question": "Which tube is polluted?",
+      "explain": "Both test tubes are clean, so the polluted water is not in tube A or tube B. Tube C was never poured into a test tube, so tube C is the polluted one.",
+      "grader": "2020-IE-07-pollution",
+      "step": 0
+    },
+    {
+      "body": [
+        "One of the 4 tubes in the top section contains polluted water. Your goal is to find out which one.",
+        "To do this, follow the three steps, by preparing 2 tubes to be analyzed.",
+        "Warning: every time you restart, a different tube may be polluted.",
+        "Drag the tubes above on top of the tubes below to pour some water.",
+        "You can mix different waters.",
+        "Analyse these tubes. You will find out which ones contain polluted water.",
+        "After the analysis, deduce which of the tubes above contain polluted water."
+      ],
+      "question": "Which tube is polluted?",
+      "explain": "Test tube 1 is polluted and test tube 2 is clean. Only tube C is in test tube 1 and not in test tube 2, so tube C is the polluted one.",
+      "grader": "2020-IE-07-pollution",
+      "step": 1
+    },
+    {
+      "body": [
+        "One of the 8 tubes in the top section contains polluted water. Your goal is to find out which one.",
+        "To do this, follow the three steps, by preparing 3 tubes to be analyzed.",
+        "Warning: every time you restart, a different tube may be polluted.",
+        "Drag the tubes above on top of the tubes below to pour some water.",
+        "You can mix different waters.",
+        "Analyse these tubes. You will find out which ones contain polluted water.",
+        "After the analysis, deduce which of the tubes above contain polluted water."
+      ],
+      "question": "Which tube is polluted?",
+      "explain": "Test tubes 1 and 3 are polluted and test tube 2 is clean. Only tube F is in test tubes 1 and 3 and not in test tube 2, so tube F is the polluted one.",
+      "grader": "2020-IE-07-pollution",
+      "step": 2
+    }
+  ],
+  "height": 520,
+  "original_license": "none named (the repository's MIT License)",
+  "license": "CC BY-SA 3.0"
+}

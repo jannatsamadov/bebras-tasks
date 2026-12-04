@@ -1,0 +1,32 @@
+{
+  "id": "2011-IT-14",
+  "year": "2011",
+  "kind": "card",
+  "title": "Cans and Bottles",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-IT-14",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver works in a soda factory. When the drink is ready, the first step is to fill bottles and cans. Once they are full, the bottles and cans are brought to a table for the next step: packing them into cartons. B cartons hold two bottles each, and C cartons hold four cans each.",
+        "The picture below shows the table after the first step.",
+        "img:2011-IT-14.png",
+        "[[2011-IT-14_barrel.png]] | Bottle | B | Bottle carton",
+        "[green rectangle] | Can | C | Can carton"
+      ],
+      "question": "Which of these pictures shows the table after the packing step, if the bottles and cans were packed in the same order as at the start?",
+      "explain": "Option 3 is correct because the bottles and cans stay in their original order on the table after packing. Each B carton holds two bottles and each C carton holds four cans, so only this sequence matches the situation."
+    }
+  ],
+  "options": [
+    "C C B B C B",
+    "B B B C C C",
+    "B B C C B C",
+    "C B C B C B"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

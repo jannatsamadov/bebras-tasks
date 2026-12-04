@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-NL-01-secret-number (Willem van der Vegt, w.van.der.vegt@windesheim.nl The Netherlands ; Arthur Chargueraud, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-NL-01-secret-number -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <div id="scheme" class="ch-card" style="padding:8px"></div>
+  <div id="rows" style="display:flex;flex-direction:column;align-items:center;gap:8px"></div>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const VERSIONS=[
+  ['2251','2253','2856'],
+  ['8525','6592','8544'],
+  ['2540','4540','4543']
+];
+const GRID=[
+  ['1','2','3','4','5','6','7','8','9','0'],
+  ['A','B','C','D','E','F','G','H','I','J'],
+  ['K','L','M','N','O','P','Q','R','S','T'],
+  ['U','V','W','X','Y','Z','','','','']
+];
+const queries=VERSIONS[ClassHub.step];
+const playEl=document.getElementById('play');
+const schemeEl=document.getElementById('scheme');
+const rowsEl=document.getElementById('rows');
+const msgEl=document.getElementById('msg');
+const rows=[];
+
+const table=document.createElement('table');
+table.style.borderCollapse='collapse';
+GRID.forEach(function(line,li){
+  const tr=document.createElement('tr');
+  line.forEach(function(cell){
+    const td=document.createElement(li===0?'th':'td');
+    td.textContent=cell;
+    td.style.cssText='border:2px solid var(--ch-text);padding:2px 4px;text-align:center;font-size:16px;color:var(--ch-text);min-width:1.2em';
+    tr.appendChild(td);
+  });
+  table.appendChild(tr);
+});
+schemeEl.appendChild(table);
+
+queries.forEach(function(q){
+  const row=document.createElement('div');
+  row.className='ch-row';
+  const label=document.createElement('span');
+  label.textContent=q+' :';
+  label.style.cssText='font-size:1.2em;color:var(--ch-text)';
+  const input=document.createElement('input');
+  input.type='text';
+  input.className='ch-input';
+  input.maxLength=4;
+  input.autocomplete='off';
+  input.spellcheck=false;
+  input.setAttribute('aria-label','word for '+q);
+  input.style.cssText='width:7em;text-transform:uppercase;letter-spacing:0.15em';
+  input.addEventListener('input',onInput);
+  const fb=document.createElement('span');
+  fb.style.cssText='min-width:9em;font-size:14px';
+  row.append(label,input,fb);
+  rowsEl.appendChild(row);
+  rows.push({input:input,fb:fb});
+});
+
+function showMsg(text,colour){
+  msgEl.textContent=text;
+  msgEl.style.color=colour;
+}
+function clearMarks(){
+  showMsg('','');
+  rows.forEach(function(r){
+    r.input.style.borderColor='';
+    r.input.style.borderWidth='';
+    r.fb.textContent='';
+    r.fb.style.color='';
+  });
+}
+function updateCheck(){
+  ClassHub.canCheck(rows.some(function(r){return r.input.value.length>0;}));
+}
+function onInput(){
+  clearMarks();
+  updateCheck();
+}
+
+ClassHub.answer(function(){
+  return rows.map(function(r){return r.input.value.toUpperCase();});
+});
+ClassHub.restore(function(ans){
+  rows.forEach(function(r,i){
+    r.input.value=Array.isArray(ans)&&typeof ans[i]==='string'?ans[i]:'';
+  });
+  clearMarks();
+  updateCheck();
+});
+ClassHub.onVerdict(async function(v){
+  clearMarks();
+  rows.forEach(function(r){r.input.disabled=true;});
+  const marked=v.marks&&Array.isArray(v.marks.rows)?v.marks.rows:[];
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    if(r.input.value.length===0)continue;
+    if(v.right){
+      r.input.style.borderColor='var(--ch-good)';
+      r.input.style.borderWidth='3px';
+      ClassHub.sound('place');
+      await ClassHub.wait(350);
+    }else if(marked.indexOf(i)>=0){
+      r.input.style.borderColor='var(--ch-bad)';
+      r.input.style.borderWidth='3px';
+      r.fb.textContent='Wrong word.';
+      r.fb.style.color='var(--ch-bad)';
+      ClassHub.shake(r.input);
+      ClassHub.sound('tap');
+      await ClassHub.wait(400);
+    }
+  }
+  if(v.right){
+    if(v.score<1)showMsg(v.message,'var(--ch-warn)');
+    else ClassHub.pop(playEl);
+  }else{
+    showMsg(v.message,'var(--ch-bad)');
+    rows.forEach(function(r){r.input.disabled=false;});
+  }
+});
+updateCheck();
+})();
+</script>
+</body></html>

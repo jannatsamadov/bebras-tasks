@@ -1,0 +1,29 @@
+{
+  "id": "2012-JP-05",
+  "year": "2012",
+  "kind": "card",
+  "title": "Encryption",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-JP-05",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Alice and Bob work together to encrypt a message they want to send to Charlie. To encrypt a message, they follow these steps.",
+        "1. Alice first transforms the message by reversing the order of its letters. For example, ABCDEF becomes FEDCBA.",
+        "2. Bob then takes the first letter of the message produced by Alice and moves that letter to the end of the message. For example, FEDCBA becomes EDCBAF."
+      ],
+      "question": "Using this method, what is the encrypted version of the message CASTOR?",
+      "explain": "Alice reverses CASTOR to get ROTSAC, and Bob then moves the first letter, R, to the end. The encrypted message is OTSACR."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "OTSACR"
+    ]
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

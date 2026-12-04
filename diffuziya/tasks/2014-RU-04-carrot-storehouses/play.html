@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-RU-04-carrot-storehouses (Mathias Hiron<br/>Christian Datzko, christian@datzko.ch, Switzerland<br/>Khairul Anwar M. Zaki, Malaysia<br/>Sergei Pozdniakov, Russia<br/>Eljakim Schrijvers, Pays-Bas, France-ioi), CC BY-NC-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-RU-04-carrot-storehouses -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
+  <div class="ch-card" style="padding:8px;text-align:center">
+    <div style="font-weight:bold;margin-bottom:4px;font-size:13px;color:var(--ch-text)">Example</div>
+    <svg id="ex-svg" width="98" height="124" viewBox="0 0 98 124"></svg>
+  </div>
+  <div id="tree" style="width:100%;overflow-x:auto">
+    <svg id="main-svg" style="display:block;margin:0 auto"></svg>
+  </div>
+  <div id="result" style="color:var(--ch-text);text-align:center;min-height:1.4em;font-size:14px"></div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+var NS = 'http://www.w3.org/2000/svg';
+var CELL_W = 24, CELL_H = 40, MARGIN = 2;
+var LEVELS = [
+  {n: 16, lines: 5, start: 0, end: 10},
+  {n: 16, lines: 5, start: 1, end: 15},
+  {n: 32, lines: 6, start: 13, end: 31}
+];
+var lv = LEVELS[ClassHub.step] || LEVELS[0];
+var mainSvg = document.getElementById('main-svg');
+var exSvg = document.getElementById('ex-svg');
+var resultEl = document.getElementById('result');
+var msgEl = document.getElementById('msg');
+var playEl = document.getElementById('play');
+var cells = cellsOf(lv.n, lv.lines);
+var byId = {};
+cells.forEach(function(c){ byId[c.id] = c; });
+var chosen = [];
+var locked = false;
+var view = {};
+
+function cellsOf(n, lines) {
+  var list = [], id = 1;
+  for (var row = 0; row < lines; row++) {
+    var w = n >> row;
+    for (var k = 0; k < (1 << row); k++) {
+      list.push({id: id++, row: row, a: k * w, b: (k + 1) * w});
+    }
+  }
+  return list;
+}
+function el(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  Object.keys(attrs).forEach(function(k){ e.setAttribute(k, attrs[k]); });
+  parent.appendChild(e);
+  return e;
+}
+function boxOf(c) {
+  return {x: c.a * CELL_W + 2, y: MARGIN + c.row * CELL_H + 2, w: (c.b - c.a) * CELL_W - 2, h: CELL_H - 4};
+}
+
+function drawSample() {
+  var values = [0, 16, 5, 11, 1, 4, 3, 8];
+  exSvg.setAttribute('viewBox', '0 0 ' + (4 * CELL_W + 2) + ' ' + (3 * CELL_H + 2 * MARGIN));
+  cellsOf(4, 3).forEach(function(c){
+    var b = boxOf(c);
+    el('rect', {x: b.x, y: b.y, width: b.w, height: b.h, 'stroke-width': 1,
+      stroke: ClassHub.color('text'), fill: c.id === 2 ? ClassHub.color('good') : ClassHub.color('surface')}, exSvg);
+    var t = el('text', {x: b.x + b.w / 2, y: b.y + b.h / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': 20, 'font-weight': 'bold', fill: ClassHub.color('text')}, exSvg);
+    t.textContent = values[c.id];
+  });
+  el('rect', {x: 2, y: MARGIN + 2 * CELL_H, width: 2 * CELL_W, height: CELL_H, fill: 'none',
+    stroke: ClassHub.color('text'), 'stroke-width': 4}, exSvg);
+}
+
+function draw() {
+  var W = lv.n * CELL_W + 2, H = lv.lines * CELL_H + 2 * MARGIN;
+  mainSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  mainSvg.setAttribute('width', Math.ceil(W * 4 / 3));
+  mainSvg.setAttribute('height', Math.round(H * 4 / 3));
+  mainSvg.innerHTML = '';
+  cells.forEach(function(c){
+    var b = boxOf(c);
+    var fill = chosen.indexOf(c.id) !== -1 ? ClassHub.color('good') : ClassHub.color('surface');
+    if (view.bad && view.bad[c.id]) fill = ClassHub.color('bad');
+    var r = el('rect', {x: b.x, y: b.y, width: b.w, height: b.h, fill: fill, 'stroke-width': 1.5,
+      stroke: ClassHub.color('text'), cursor: 'pointer'}, mainSvg);
+    r.addEventListener('click', function(){ toggle(c.id); });
+  });
+  el('rect', {x: lv.start * CELL_W + 2, y: MARGIN + (lv.lines - 1) * CELL_H, width: (lv.end - lv.start) * CELL_W,
+    height: CELL_H, fill: 'none', 'stroke-width': 4, 'pointer-events': 'none',
+    stroke: view.done ? ClassHub.color('good') : ClassHub.color('text')}, mainSvg);
+  (view.order || []).forEach(function(id, i){
+    var b = boxOf(byId[id]);
+    var t = el('text', {x: b.x + b.w / 2, y: b.y + b.h / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': 14, 'font-weight': 'bold', fill: ClassHub.color('text'), 'pointer-events': 'none'}, mainSvg);
+    t.textContent = i + 1;
+  });
+  ClassHub.canCheck(chosen.length > 0);
+  resultEl.textContent = chosen.length === 0 ? 'Click on the boxes to select.'
+    : chosen.length + (chosen.length === 1 ? ' box selected.' : ' boxes selected.');
+}
+
+function toggle(id) {
+  if (locked) return;
+  var at = chosen.indexOf(id);
+  if (at === -1) {
+    chosen.push(id);
+    ClassHub.sound('place');
+  } else {
+    chosen.splice(at, 1);
+    ClassHub.sound('tap');
+  }
+  view = {};
+  msgEl.textContent = '';
+  draw();
+}
+
+ClassHub.answer(function(){ return chosen.slice(); });
+ClassHub.restore(function(ans){
+  chosen = Array.isArray(ans) ? ans.slice() : [];
+  view = {};
+  msgEl.textContent = '';
+  draw();
+});
+ClassHub.onVerdict(async function(v){
+  locked = true;
+  msgEl.textContent = '';
+  view = {};
+  var order = chosen.slice();
+  var gap = Math.max(60, Math.min(300, Math.round(2400 / order.length)));
+  for (var i = 0; i < order.length; i++) {
+    view.order = order.slice(0, i + 1);
+    ClassHub.sound('tap');
+    draw();
+    await ClassHub.wait(gap);
+  }
+  if (v.right) {
+    view.done = true;
+    draw();
+    await ClassHub.wait(600);
+    ClassHub.pop(playEl);
+    return;
+  }
+  var bad = {};
+  var marked = (v.marks && v.marks.cells) || [];
+  marked.forEach(function(id){ bad[id] = true; });
+  for (var k = 0; k < 2 && marked.length; k++) {
+    view.bad = {};
+    draw();
+    await ClassHub.wait(180);
+    view.bad = bad;
+    draw();
+    await ClassHub.wait(180);
+  }
+  view.bad = bad;
+  draw();
+  msgEl.textContent = v.message;
+  locked = false;
+});
+
+drawSample();
+draw();
+})();
+</script>
+</body></html>

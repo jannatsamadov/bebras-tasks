@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-05 (Charles Freou, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-05 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+  <svg id="board"></svg>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
+    <label for="program" style="font-weight:bold;color:var(--ch-text)">Your program:</label>
+    <input id="program" class="ch-input" type="text" autocomplete="off" spellcheck="false" style="width:300px;max-width:100%">
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const DATA=[
+  {w:720,h:180,rows:9,cols:16,target:[
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},
+  {w:720,h:180,rows:9,cols:16,target:[
+    [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},
+  {w:770,h:220,rows:11,cols:17,target:[
+    [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+    [1,1,1,0,0,0,0,0,1,1,1,0,0,0,0,0,1],
+    [0,1,1,0,0,0,0,0,1,1,1,0,0,0,0,0,1],
+    [0,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1],
+    [0,0,1,1,0,0,0,0,1,0,1,1,0,0,0,0,1],
+    [0,0,1,1,1,0,0,0,1,0,1,1,1,0,0,0,1],
+    [0,0,0,1,1,0,0,0,1,0,0,1,1,0,0,0,1],
+    [0,0,0,1,1,1,0,0,1,0,0,1,1,1,0,0,1],
+    [0,0,0,0,1,1,0,0,1,0,0,0,1,1,0,0,1],
+    [0,0,0,0,1,1,1,0,1,0,0,0,1,1,1,0,1],
+    [0,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1]]}
+];
+const V=DATA[ClassHub.step||0];
+const CELL=18, M=10, GAP=40;
+const X2=M+V.cols*CELL+GAP;
+const NS='http://www.w3.org/2000/svg';
+const input=document.getElementById('program');
+const msg=document.getElementById('msg');
+const svg=document.getElementById('board');
+let locked=false;
+
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+
+svg.setAttribute('viewBox','0 0 '+V.w+' '+V.h);
+svg.setAttribute('width','100%');
+svg.style.maxWidth=V.w+'px';
+const tg=el('g',{},svg), sg=el('g',{},svg);
+const S=[];
+for(let r=0;r<V.rows;r++){
+  S.push([]);
+  for(let c=0;c<V.cols;c++){
+    el('rect',{x:M+c*CELL,y:M+r*CELL,width:CELL,height:CELL,fill:V.target[r][c]?ClassHub.color('muted'):'none',stroke:ClassHub.color('line'),'stroke-width':1},tg);
+    S[r].push(el('rect',{x:X2+c*CELL,y:M+r*CELL,width:CELL,height:CELL,fill:'none',stroke:ClassHub.color('line'),'stroke-width':1},sg));
+  }
+}
+el('image',{href:'compass.png',x:X2+V.cols*CELL+20,y:M,width:70,height:70},svg);
+
+function ring(cell,on){
+  cell.setAttribute('stroke',on?ClassHub.color('primary'):ClassHub.color('line'));
+  cell.setAttribute('stroke-width',on?3:1);
+}
+function resetBoard(){
+  for(let r=0;r<V.rows;r++)for(let c=0;c<V.cols;c++){
+    S[r][c].setAttribute('fill','none');
+    ring(S[r][c],false);
+  }
+  S[0][0].setAttribute('fill',ClassHub.color('bad'));
+}
+function show(text,color){
+  msg.style.color=ClassHub.color(color);
+  msg.textContent=text;
+}
+
+function expand(s){
+  if(s==='')return '';
+  const ch=s.charAt(0);
+  if(ch<'0'||ch>'9')return null;
+  let pos=0,num=0;
+  while(s.charAt(pos)>='0'&&s.charAt(pos)<='9'){num=num*10+s.charCodeAt(pos)-48;pos++;}
+  let end=pos,cur;
+  if(s.charAt(pos)==='('){
+    let idx=1;
+    while(idx>0){
+      end++;
+      if(end===s.length)return null;
+      if(s.charAt(end)==='(')idx++;
+      if(s.charAt(end)===')')idx--;
+    }
+    cur=expand(s.substring(pos+1,end));
+    if(cur===null)return null;
+    end++;
+  }else{
+    const k=s.charAt(pos);
+    if(k===''||'SNOE'.indexOf(k)<0)return null;
+    cur=k;
+    end++;
+  }
+  const next=expand(s.substring(end));
+  if(next===null)return null;
+  if(cur.length*num+next.length>1000)return null;
+  return new Array(num+1).join(cur)+next;
+}
+
+function run(text){
+  const clean=text.replace(/\s+/g,'').toUpperCase();
+  if(clean===''||clean.length>50)return null;
+  const moves=expand(clean);
+  if(moves===null)return null;
+  const seq=[[0,0]];
+  let r=0,c=0,crash=false;
+  for(const m of moves){
+    if(m==='N')r--;
+    else if(m==='S')r++;
+    else if(m==='E')c++;
+    else c--;
+    if(r<0||r>=V.rows||c<0||c>=V.cols){crash=true;break;}
+    seq.push([r,c]);
+  }
+  return {seq:seq,crash:crash};
+}
+
+input.addEventListener('input',function(){
+  if(locked)return;
+  resetBoard();
+  msg.textContent='';
+  ClassHub.canCheck(input.value.trim()!=='');
+});
+
+resetBoard();
+ClassHub.canCheck(false);
+ClassHub.answer(()=>input.value);
+ClassHub.restore(function(ans){
+  input.value=typeof ans==='string'?ans:'';
+  resetBoard();
+  msg.textContent='';
+  ClassHub.canCheck(input.value.trim()!=='');
+});
+
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  input.disabled=true;
+  msg.textContent='';
+  resetBoard();
+  const played=run(input.value);
+  if(played){
+    const seq=played.seq;
+    const per=Math.min(200,3000/seq.length);
+    for(let i=1;i<seq.length;i++){
+      const p=seq[i-1],q=seq[i];
+      if(p[0]||p[1])S[p[0]][p[1]].setAttribute('fill',ClassHub.color('muted'));
+      ring(S[p[0]][p[1]],false);
+      ring(S[q[0]][q[1]],true);
+      ClassHub.sound('tap');
+      await ClassHub.wait(per);
+    }
+    const last=seq[seq.length-1];
+    ring(S[last[0]][last[1]],false);
+    const marks=(v.marks&&v.marks.cells)||[];
+    const bad=new Set(marks.map(m=>m[0]+','+m[1]));
+    for(const p of seq){
+      S[p[0]][p[1]].setAttribute('fill',ClassHub.color(bad.has(p[0]+','+p[1])?'bad':'good'));
+    }
+    const hits=seq.filter(p=>bad.has(p[0]+','+p[1])).map(p=>S[p[0]][p[1]]);
+    for(let k=0;k<2&&hits.length;k++){
+      hits.forEach(x=>x.setAttribute('fill',ClassHub.color('surface')));
+      await ClassHub.wait(120);
+      hits.forEach(x=>x.setAttribute('fill',ClassHub.color('bad')));
+      await ClassHub.wait(120);
+    }
+  }
+  if(v.right){
+    if(v.score<1){
+      show(v.message,'warn');
+    }else{
+      await ClassHub.wait(600);
+      ClassHub.pop(document.getElementById('play'));
+    }
+  }else{
+    show(v.message,'bad');
+  }
+  locked=false;
+  input.disabled=false;
+});
+})();
+</script>
+</body></html>

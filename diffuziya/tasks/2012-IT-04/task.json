@@ -1,0 +1,32 @@
+{
+  "id": "2012-IT-04",
+  "year": "2012",
+  "kind": "card",
+  "title": "Navigation",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-IT-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs) + review fix; at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver is sailing a boat on a lake with islands. His goal is to reach the flag.",
+        "Beaver can program the autopilot with a sequence of commands to move the boat from point to point on the map. Each command moves the boat a number of steps in one of the 8 possible directions. For example, the command 2 NO (NO = North-West; the letters are the original French ones, so O = West, from Ouest) moves the boat 2 steps to the North-West.",
+        "img:2012-IT-04_carte_bouee.png",
+        "For example, the program 1 N, 2 NE takes the boat to the buoy in 3 steps.",
+        "img:2012-IT-04_carte_bouee_V2.png"
+      ],
+      "question": "Which of the following programs avoids the islands and gets the boat to the flag in the fewest steps?",
+      "explain": "The program 2 NO, 2 O, 1 NO, 2 N avoids the islands and brings the boat to the flag in 7 steps. No other program that avoids the islands gets there in fewer steps."
+    }
+  ],
+  "options": [
+    "5 NO",
+    "2 NO, 2 O, 1 N, 1 O, 2 N",
+    "2 NO, 3 N, 3 O",
+    "2 NO, 2 O, 1 NO, 2 N"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

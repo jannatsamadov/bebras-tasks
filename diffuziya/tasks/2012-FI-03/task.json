@@ -1,0 +1,32 @@
+{
+  "id": "2012-FI-03",
+  "year": "2012",
+  "kind": "card",
+  "title": "Beaver Code",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-FI-03",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beavers carry logs of different sizes down the river: Small, Medium, Long and Very long.",
+        "When they reach the dam, they describe their load by playing a drum.",
+        "The drum can play two different notes, written \"x\" and \"o\".",
+        "To describe their load, the Beavers need to give each log size its own sequence of notes.",
+        "To save time, the Beavers don't want to pause between the note sequences when they describe several logs."
+      ],
+      "question": "With this rule, only one of the following codes can be used. Which one?",
+      "explain": "No code can start with the code of another size, so a continuous sequence of notes can be split up in only one way. In the third option, no code is the beginning of another code, so every sequence can be read in only one way."
+    }
+  ],
+  "options": [
+    "Small: x   Medium: xx   Long: xxx   Very long: xxxx",
+    "Small: x   Medium: o   Long: xx   Very long: ox",
+    "Small: x   Medium: ox   Long: oox   Very long: ooo",
+    "Small: o   Medium: ox   Long: oo   Very long: oxo"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

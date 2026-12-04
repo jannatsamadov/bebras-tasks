@@ -1,0 +1,38 @@
+{
+  "id": "2010-trouve-la-figure",
+  "year": "2010",
+  "kind": "card",
+  "title": "Find the Shape",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-trouve-la-figure",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-04"
+  ],
+  "steps": [
+    {
+      "body": [
+        "You are playing a computer game. Nine shapes are on the screen:",
+        "img:enonce.jpg",
+        "You first choose a shape, but you do not reveal to the computer which one it is.",
+        "The computer is allowed to ask you questions, and you must answer them honestly with Yes or No. The computer can only ask the following questions:",
+        "1. Is your shape red?",
+        "2. Is your shape yellow?",
+        "3. Is your shape blue?",
+        "4. Is your shape a circle?",
+        "5. Is your shape a square?",
+        "6. Is your shape a triangle?",
+        "The computer tries to find your shape with as few questions as possible. It is programmed to be able to play the game perfectly."
+      ],
+      "question": "What is the maximum number of questions the computer needs to find your chosen shape for certain?",
+      "explain": "The answer is 4. In the worst case, the computer asks about the two wrong colours and the two wrong shapes; all the answers are No, so the remaining colour and shape are known, giving 2 + 2 = 4 questions."
+    }
+  ],
+  "options": [],
+  "answer": {
+    "typed": [
+      "4"
+    ],
+    "integer": true
+  },
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

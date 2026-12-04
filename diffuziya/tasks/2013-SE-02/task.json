@@ -1,0 +1,25 @@
+{
+  "id": "2013-SE-02",
+  "year": "2013",
+  "kind": "page",
+  "title": "Cheap network",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-SE-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The beavers want to connect their computers in a network so they can all play together, without wasting any cable. The diagram below shows where the beavers' houses are.",
+        "Your goal is to connect all the computers to each other. The less cable you use, the more points you get."
+      ],
+      "question": "Click the grid lines to place cables. Click a cable again to remove it.",
+      "explain": "First join the computers that are less than 2 squares apart: this makes 3 groups. Then join the bottom-left computer to a group, and join the two groups together. Every way needs 8 cables except one, which needs only 7.",
+      "grader": "2013-SE-02",
+      "step": 0
+    }
+  ],
+  "height": 480,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

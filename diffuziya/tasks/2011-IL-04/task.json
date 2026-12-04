@@ -1,0 +1,33 @@
+{
+  "id": "2011-IL-04",
+  "year": "2011",
+  "kind": "card",
+  "title": "Row of red and blue marbles",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-IL-04",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A game board has a row of N holes, numbered from 1 to N from left to right, where N is an even number. There are N marbles. X of them are red and the rest are blue. The N marbles are placed in the N holes.",
+        "A robot can swap the positions of any two marbles. Swapping two marbles counts as one step.",
+        "The robot has to sort the marbles so that all the red marbles are on the left, starting from the first hole, and all the blue marbles are to the right of them.",
+        "For example, for the starting arrangement below, 4 steps are needed to sort the marbles:",
+        "img:2011-IL-04.png",
+        "The worst starting arrangement is one where as many red marbles as possible are in the wrong place."
+      ],
+      "question": "How many steps does the robot need to sort the marbles if it starts from the worst possible arrangement?",
+      "explain": "In the worst case, the misplaced marbles are all red (when X is at most N / 2) or all blue (otherwise). Each swap puts one red and one blue marble in place, so the number of steps is the smaller of X and N - X."
+    }
+  ],
+  "options": [
+    "N",
+    "N / 2",
+    "The smaller of X and N - X",
+    "N - X"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

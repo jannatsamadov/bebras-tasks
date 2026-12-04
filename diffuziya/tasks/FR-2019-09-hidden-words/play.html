@@ -1,0 +1,304 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2019/FR-2019-09-hidden-words (Arthur Charguéraud, Mathias Hiron, Marielle Léonard, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-09-hidden-words -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div style="max-width:100%;overflow-x:auto">
+    <svg id="svg" style="display:block;touch-action:none;user-select:none"></svg>
+  </div>
+  <div id="msg" style="font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var LETTERS = 'ABCDEFGH';
+  var NS = 'http://www.w3.org/2000/svg';
+  var M = 10, LAB = 20, GAP = 5, GX = M + LAB + GAP;
+  var WRONG_SPOT = 'There is already a card there. You can remove a card by dragging it towards the grid.';
+  var WRONG_FIRST = 'This first card is not the correct one. Read the task statement again.';
+  var WRONG_ORDER = 'Place the cards starting from the left.';
+  var LEVELS = [
+    { w: 350, h: 480, cw: 60, ch: 90, rows: 3, cols: 5, drows: 1, dcols: 5, below: true, first: true, hint: '',
+      grid: [['P', '\\', '-', '$', '/'], ['#', '&', '%', 'X', '!'], ['+', '~', 'Z', '8', '.']],
+      goto: [['C2', 'C3', 'E3', 'A2', 'A3'], ['D2', 'A3', 'B3', 'C3', 'B1'], ['E1', 'C1', 'D1', 'B2', null]] },
+    { w: 400, h: 480, cw: 60, ch: 90, rows: 3, cols: 6, drows: 1, dcols: 5, below: true, first: false, hint: '',
+      grid: [['+', '/', '\\', '8', '!', 'Z'], ['#', '!', '&', 'X', '-', '/'], ['~', '%', '+', '$', 'P', '.']],
+      goto: [['E3', 'B3', 'A3', 'C2', 'F3', 'F2'], ['D1', 'E1', 'B3', 'B2', 'F1', 'D3'], ['A2', 'E2', 'D2', 'B3', 'B1', null]] },
+    { w: 730, h: 450, cw: 50, ch: 65, rows: 6, cols: 3, drows: 6, dcols: 10, below: false, first: false,
+      hint: 'Place cards in this area to create three words.',
+      grid: [[';', 'P', '8'], ['<', '~', '-'], ['>', '\\', '#'], ['^', '&', 'X'], ['?', '+', '$'], ['!', '/', '.']],
+      goto: [['B3', 'B2', 'C2'], ['C6', 'B4', 'A5'], ['C4', 'A2', 'B5'], ['C5', 'C3', 'A2'], ['C6', 'B1', 'B3'], ['C1', 'A3', null]] }
+  ];
+  var L = LEVELS[Math.min(ClassHub.step, 2)];
+  var dx = L.below ? M : GX + L.cols * L.cw + L.cw / 2 + M;
+  var dy = L.below ? GX + L.rows * L.ch + L.ch / 2 : GX;
+  var dw = L.dcols * L.cw, dh = L.drows * L.ch;
+
+  var svg = document.getElementById('svg');
+  var msgEl = document.getElementById('msg');
+  var play = document.getElementById('play');
+  var ans = [];
+  var locked = false;
+  var drag = null;
+  var ghost = null;
+  var dropRects = [], dropBodies = [], dropGroups = [], colLabels = [], rowLabels = [];
+
+  function C(name) { return ClassHub.color(name); }
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function label(parent, x, y, size, fill, str, bold) {
+    var t = el('text', { x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': size, fill: fill, 'font-weight': bold ? 'bold' : 'normal' }, parent);
+    t.textContent = str;
+    return t;
+  }
+  function card(x, y, letter, goto) {
+    var cw = L.cw, ch = L.ch;
+    var g = el('g', { style: 'cursor:grab' });
+    var X = x + 1, Y = y + 1, W = cw - 2, H = ch - 2;
+    var body = el('rect', { x: X, y: Y, width: W, height: H, rx: 7, fill: C('soft') }, g);
+    el('rect', { x: X, y: Y + 2 * ch / 3, width: W, height: ch / 3 - 2, rx: 7, fill: C('line') }, g);
+    label(g, X + cw / 2 - 1, Y + ch / 3, 2 * ch / 3 - 5, C('primary'), letter, true);
+    label(g, X + cw / 2 - 1, Y + 5 * ch / 6 - 1, cw / 2 - 2, C('text'), goto ? goto.charAt(0) + ' ' + goto.slice(1) : '', false);
+    return { g: g, body: body };
+  }
+  function parse(s) {
+    var m = typeof s === 'string' ? /^(\d+),(\d+)$/.exec(s) : null;
+    if (!m) return null;
+    var r = Number(m[1]), c = Number(m[2]);
+    return r < L.rows && c < L.cols ? [r, c] : null;
+  }
+  function blank() {
+    var a = [];
+    for (var r = 0; r < L.drows; r++) {
+      a.push([]);
+      for (var c = 0; c < L.dcols; c++) a[r].push(null);
+    }
+    return a;
+  }
+  function placedCount() {
+    var n = 0;
+    for (var r = 0; r < L.drows; r++) for (var c = 0; c < L.dcols; c++) if (ans[r][c]) n++;
+    return n;
+  }
+  function say(text, tone) {
+    msgEl.textContent = text;
+    msgEl.style.color = 'var(--ch-' + tone + ')';
+  }
+  function bindDrag(node, from, r, c) {
+    node.addEventListener('pointerdown', function (e) { startDrag(e, from, r, c); });
+  }
+
+  function draw() {
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', '0 0 ' + L.w + ' ' + L.h);
+    svg.setAttribute('width', '100%');
+    svg.style.maxWidth = L.w + 'px';
+    svg.style.minWidth = Math.ceil(L.w * 34 / L.cw) + 'px';
+    var frameW = LAB + GAP + L.cols * L.cw, frameH = LAB + GAP + L.rows * L.ch;
+    el('rect', { x: M, y: M, width: frameW, height: frameH, fill: C('text') }, svg);
+    colLabels = [];
+    rowLabels = [];
+    for (var c = 0; c < L.cols; c++) {
+      var lx = GX + (c + 0.5) * L.cw, ly = M + (LAB + GAP) / 2;
+      colLabels[c] = el('circle', { cx: lx, cy: ly, r: LAB / 2 + 2, fill: C('bad'), 'fill-opacity': 0 }, svg);
+      label(svg, lx, ly, LAB, C('surface'), LETTERS.charAt(c), false);
+    }
+    for (var r = 0; r < L.rows; r++) {
+      var rx = M + (LAB + GAP) / 2, ry = GX + (r + 0.5) * L.ch;
+      rowLabels[r] = el('circle', { cx: rx, cy: ry, r: LAB / 2 + 2, fill: C('bad'), 'fill-opacity': 0 }, svg);
+      label(svg, rx, ry, LAB, C('surface'), String(r + 1), false);
+    }
+    for (var gr = 0; gr < L.rows; gr++) {
+      for (var gc = 0; gc < L.cols; gc++) {
+        var src = card(GX + gc * L.cw, GX + gr * L.ch, L.grid[gr][gc], L.goto[gr][gc]);
+        svg.appendChild(src.g);
+        bindDrag(src.g, 'src', gr, gc);
+        if (L.first && gr === 0 && gc === 0) {
+          el('rect', { x: GX + 1, y: GX + 1, width: L.cw - 2, height: L.ch - 2, rx: 7, fill: 'none', stroke: C('bad'), 'stroke-width': 2, 'pointer-events': 'none' }, svg);
+        }
+      }
+    }
+
+    if (L.below) el('rect', { x: dx - 1, y: dy - 1, width: dw + 2, height: dh + 2, fill: C('text') }, svg);
+    else el('rect', { x: dx, y: dy, width: dw, height: dh, fill: 'none', stroke: C('text'), 'stroke-width': 2 }, svg);
+    dropRects = [];
+    dropBodies = [];
+    dropGroups = [];
+    for (var dr = 0; dr < L.drows; dr++) {
+      dropRects[dr] = [];
+      dropBodies[dr] = [];
+      dropGroups[dr] = [];
+      for (var dc = 0; dc < L.dcols; dc++) {
+        var cx = dx + dc * L.cw, cy = dy + dr * L.ch;
+        dropRects[dr][dc] = el('rect', { x: cx + 1, y: cy + 1, width: L.cw - 2, height: L.ch - 2, rx: 7, fill: C('surface') }, svg);
+        var p = parse(ans[dr][dc]);
+        if (p) {
+          var placedCard = card(cx, cy, L.grid[p[0]][p[1]], L.goto[p[0]][p[1]]);
+          svg.appendChild(placedCard.g);
+          bindDrag(placedCard.g, 'drop', dr, dc);
+          dropBodies[dr][dc] = placedCard.body;
+          dropGroups[dr][dc] = placedCard.g;
+        }
+      }
+    }
+    if (L.hint && placedCount() === 0) label(svg, dx + dw / 2, dy + dh / 2, 16, C('text'), L.hint, false);
+  }
+
+  function toSvg(e) {
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    var m = svg.getScreenCTM();
+    return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+  }
+  function spotAt(pt) {
+    var x = pt.x - L.cw / 2, y = pt.y - L.ch / 2;
+    var best = null, bestD = Infinity;
+    for (var dr = 0; dr < L.drows; dr++) {
+      for (var dc = 0; dc < L.dcols; dc++) {
+        var d = Math.hypot(x - (dx + dc * L.cw), y - (dy + dr * L.ch));
+        if (d < bestD) {
+          bestD = d;
+          best = [dr, dc];
+        }
+      }
+    }
+    return bestD < L.cw ? best : null;
+  }
+  function highlight(spot) {
+    for (var dr = 0; dr < L.drows; dr++) {
+      for (var dc = 0; dc < L.dcols; dc++) {
+        var on = spot && spot[0] === dr && spot[1] === dc;
+        dropRects[dr][dc].setAttribute('fill', on ? C('primary') : C('surface'));
+      }
+    }
+  }
+  function moveGhost(e) {
+    var pt = toSvg(e);
+    ghost.setAttribute('transform', 'translate(' + (pt.x - L.cw / 2) + ',' + (pt.y - L.ch / 2) + ')');
+    highlight(spotAt(pt));
+  }
+  function startDrag(e, from, r, c) {
+    if (locked || drag || e.button > 0) return;
+    var src = from === 'src' ? [r, c] : parse(ans[r][c]);
+    if (!src) return;
+    e.preventDefault();
+    msgEl.textContent = '';
+    drag = src;
+    svg.setPointerCapture(e.pointerId);
+    if (from === 'drop') {
+      ans[r][c] = null;
+      draw();
+    }
+    ghost = card(0, 0, L.grid[src[0]][src[1]], L.goto[src[0]][src[1]]).g;
+    ghost.style.pointerEvents = 'none';
+    svg.appendChild(ghost);
+    ClassHub.sound('pick');
+    moveGhost(e);
+  }
+  function finishDrag(e) {
+    if (!drag) return;
+    var src = drag;
+    drag = null;
+    if (ghost) {
+      ghost.remove();
+      ghost = null;
+    }
+    var spot = spotAt(toSvg(e));
+    var msg = '';
+    if (spot) {
+      var r = spot[0], c = spot[1];
+      if (ans[r][c]) msg = WRONG_SPOT;
+      else if (L.first && c === 0 && (src[0] !== 0 || src[1] !== 0)) msg = WRONG_FIRST;
+      else if (L.first && c > 0 && !ans[r][c - 1]) msg = WRONG_ORDER;
+      else {
+        ans[r][c] = src.join(',');
+        ClassHub.sound('place');
+      }
+    }
+    draw();
+    say(msg, 'bad');
+    ClassHub.canCheck(placedCount() > 0);
+  }
+  svg.addEventListener('pointermove', function (e) { if (drag) moveGhost(e); });
+  svg.addEventListener('pointerup', finishDrag);
+  svg.addEventListener('pointercancel', finishDrag);
+
+  function blink(node) {
+    if (node && node.animate) node.animate([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 500 });
+  }
+
+  ClassHub.answer(function () {
+    return ans.map(function (row) { return row.slice(); });
+  });
+  ClassHub.restore(function (a) {
+    ans = blank();
+    if (Array.isArray(a)) {
+      for (var r = 0; r < L.drows; r++) {
+        if (!Array.isArray(a[r])) continue;
+        for (var c = 0; c < L.dcols; c++) {
+          var p = parse(a[r][c]);
+          if (p) ans[r][c] = p.join(',');
+        }
+      }
+    }
+    msgEl.textContent = '';
+    draw();
+    ClassHub.canCheck(placedCount() > 0);
+  });
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    var marks = v.right ? null : v.marks;
+    var bad = {};
+    if (marks && marks.cells) marks.cells.forEach(function (p) { bad[p[0] + ',' + p[1]] = true; });
+    var cells = [];
+    for (var r = 0; r < L.drows; r++) for (var c = 0; c < L.dcols; c++) if (ans[r][c]) cells.push([r, c]);
+    var pause = cells.length ? Math.min(400, Math.floor(3600 / cells.length)) : 0;
+    for (var i = 0; i < cells.length; i++) {
+      var pr = cells[i][0], pc = cells[i][1];
+      var isBad = !!bad[pr + ',' + pc];
+      dropBodies[pr][pc].setAttribute('fill', isBad ? C('bad') : C('good'));
+      if (isBad) blink(dropGroups[pr][pc]);
+      ClassHub.sound('tap');
+      await ClassHub.wait(pause);
+    }
+    if (marks) {
+      if (marks.cells) {
+        marks.cells.forEach(function (p) {
+          var src = parse(ans[p[0]][p[1]]);
+          if (!src) return;
+          colLabels[src[1]].setAttribute('fill-opacity', 1);
+          rowLabels[src[0]].setAttribute('fill-opacity', 1);
+        });
+      }
+      if (marks.arrow) {
+        var ax = dx + marks.arrow[1] * L.cw + L.cw / 2;
+        var ay = dy + (marks.arrow[0] + 1) * L.ch + M;
+        el('path', {
+          d: 'M' + ax + ' ' + ay + ' V' + (ay + 20) + ' M' + ax + ' ' + ay + ' L' + (ax - 5) + ' ' + (ay + 5) + ' M' + ax + ' ' + ay + ' L' + (ax + 5) + ' ' + (ay + 5),
+          stroke: C('bad'), 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', fill: 'none'
+        }, svg);
+      }
+    }
+    if (v.right) {
+      if (v.score < 1) say(v.message, 'warn');
+      await ClassHub.wait(600);
+      ClassHub.pop(play);
+    } else {
+      say(v.message, 'bad');
+    }
+    locked = false;
+  });
+
+  ans = blank();
+  draw();
+  ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

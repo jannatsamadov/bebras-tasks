@@ -1,0 +1,51 @@
+{
+  "id": "2018-FR-09-graph-of-shapes",
+  "year": "2018",
+  "kind": "page",
+  "title": "Decorated path",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-09-graph-of-shapes",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Click on all the gray squares to place shapes in them.",
+        "Beaver will follow arrows of the map according to instructions described as the sequence of shapes shown below.",
+        "Beaver should at no time be facing two arrows with the same shape.",
+        "The goal is for Beaver to reach the house after following the whole sequence of instructions, but not before."
+      ],
+      "question": "Place a shape on every gray square so that Beaver reaches the house after the whole sequence.",
+      "explain": "Beaver takes the star, circle, triangle, star and circle arrows in turn, one at each stop, and reaches the house after the fifth. At the second stop, the arrow going straight right is a star, so the circle arrow going up is the only one Beaver can take.",
+      "grader": "2018-FR-09-graph-of-shapes",
+      "step": 0
+    },
+    {
+      "body": [
+        "Click on all the gray squares to place shapes in them.",
+        "Beaver will follow arrows of the map according to instructions described as the sequence of shapes shown below.",
+        "Beaver should at no time be facing two arrows with the same shape.",
+        "The goal is for Beaver to reach the house after following the whole sequence of instructions, but not before."
+      ],
+      "question": "Place a shape on every gray square so that Beaver reaches the house after the whole sequence.",
+      "explain": "After its first circle arrow, Beaver goes round the top loop (triangle, star, triangle), then the bottom loop (star, triangle, star, triangle), then the top loop again. The last arrow, a circle, takes it to the house after all 12 instructions.",
+      "grader": "2018-FR-09-graph-of-shapes",
+      "step": 1
+    },
+    {
+      "body": [
+        "Click on all the gray squares to place shapes in them.",
+        "Beaver will follow arrows of the map according to instructions described as the sequence of shapes shown below.",
+        "Beaver should at no time be facing two arrows with the same shape.",
+        "The goal is for Beaver to reach the house after following the whole sequence of instructions, but not before."
+      ],
+      "question": "Place a shape on every gray square so that Beaver reaches the house after the whole sequence.",
+      "explain": "After its first circle arrow, Beaver goes round the four-arrow loop twice (star, triangle, triangle, star) and then takes one more star arrow. Then it goes round the three-arrow loop twice (circle, circle, triangle), and the last star arrow takes it to the house.",
+      "grader": "2018-FR-09-graph-of-shapes",
+      "step": 2
+    }
+  ],
+  "height": 480,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

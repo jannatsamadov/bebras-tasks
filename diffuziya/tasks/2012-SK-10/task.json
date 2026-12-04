@@ -1,0 +1,34 @@
+{
+  "id": "2012-SK-10",
+  "year": "2012",
+  "kind": "page",
+  "title": "Meeting Order",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-SK-10",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Four beavers have been called to the dam to talk one at a time with the great chief Beaver. The talks vary in length:",
+        "Alan: 12 minutes, Berni: 3 minutes, Carol: 5 minutes, Dylan: 6 minutes.",
+        "The four beavers all arrive at the same time, so some of them will have to wait.",
+        "For example, take the order Alan, then Berni, then Carol, then Dylan, as shown below.",
+        "Alan talks for 12 minutes (min).",
+        "Berni waits 12 min, then talks for 3 min, so 15 min in total.",
+        "Carol waits 12 + 3 min, then talks for 5 min, so 20 min in total.",
+        "Dylan waits 12 + 3 + 5 min, then talks for 6 min, so 26 min in total.",
+        "In this example, the average time the beavers spend at the dam is (12 + 15 + 20 + 26) ÷ 4 = 18.25 minutes.",
+        "The great chief Beaver wants to schedule the talks so that the average time the beavers spend at the dam is as short as possible. What order should he choose?",
+        "Put the beavers' names in order by dragging the labels."
+      ],
+      "question": "Drag the names into the order of the talks.",
+      "explain": "The shortest talks go first, so the others wait the least: Berni 3, Carol 5, Dylan 6, then Alan 12 minutes. The total time at the dam is 3 + (3 + 5) + (3 + 5 + 6) + (3 + 5 + 6 + 12) = 51 minutes, an average of 12.75 minutes.",
+      "grader": "2012-SK-10",
+      "step": 0
+    }
+  ],
+  "height": 560,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

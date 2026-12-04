@@ -1,0 +1,41 @@
+{
+  "id": "2012-RU-03",
+  "year": "2012",
+  "kind": "card",
+  "title": "Digital display",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-RU-03",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A digital display has 7 light segments, and each one can be either on or off. This lets it show every digit from 0 to 9, as shown below.",
+        "img:digital0.png",
+        "img:digital1.png",
+        "img:digital2.png",
+        "img:digital3.png",
+        "img:digital4.png",
+        "img:digital5.png",
+        "img:digital6.png",
+        "img:digital7.png",
+        "img:digital8.png",
+        "img:digital9.png",
+        "There are two operations you can use on a display.",
+        "The operation \"Inverse\" | The operation \"Combine\"",
+        "Turns on the segments that were off and turns off the segments that were on. For example: Inverse( [[digital3.png]] ) gives [[digital3inv.png]] | Applies to two displays and produces a new display in which a segment is on if it is on in at least one of the two displays, and only those segments are on. For example: Combine( [[digital4.png]] , [[digital5.png]] ) gives [[digital9.png]]"
+      ],
+      "question": "Which of these operations does not give [[digital8.png]]?",
+      "explain": "Inverse( 7 ) has its bottom-right segment off, and 2 does not have it on either, so Combine( Inverse( 7 ), 2 ) leaves the bottom-right segment off. An 8 has all seven segments on, so this operation does not give 8."
+    }
+  ],
+  "options": [
+    "Combine( [[digital5.png]] , [[digital2.png]] )",
+    "Combine( Inverse( [[digital0.png]] ), [[digital0.png]] )",
+    "Combine( Inverse( [[digital7.png]] ), [[digital2.png]] )",
+    "Combine( Inverse( [[digital5.png]] ), [[digital8.png]] )"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "2010-fichiers-desordre",
+  "year": "2010",
+  "kind": "card",
+  "title": "Messy Files",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2010/2010-fichiers-desordre",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The Beaver family takes lots of digital photos of their children Eva, Lea, Ivo and Zoé.",
+        "The file names are built like this:",
+        "- first, the date in the format YYYY-MM-DD (year-month-day),",
+        "- then the name of each child in the photo, each with a '+' in front,",
+        "- and finally the file type '.jpg'.",
+        "The order of the children's names does not matter.",
+        "Example: '2008-11-06+Eva+Zoe+Ivo.jpg'",
+        "The Beavers use a program that finds all the photo files matching a search pattern that they type in.",
+        "If the search pattern contains an asterisk '*', the program reads it as: \"any number (possibly 0) of any characters\".",
+        "Example: the search pattern '2010-*.jpg' matches all file names that start with '2010-' and end with '.jpg'.",
+        "Among their thousands of photos, the Beavers want to find all the ones taken in June of any year that show Zoé, and possibly other children too."
+      ],
+      "question": "Which search pattern should they type in?",
+      "explain": "The pattern *-06-*Zoe*.jpg matches any file with -06- (June) in its date and Zoe anywhere after it, whatever the year and whichever other children are in the photo. The other patterns match the 6th day of any month, or require Zoe to be the last name in the file."
+    }
+  ],
+  "options": [
+    "*06*Zoe.jpg",
+    "*-06-*+Zoe.jpg",
+    "*-06-*Zoe*.jpg",
+    "*-06+*Zoe*.jpg"
+  ],
+  "answer": 2,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

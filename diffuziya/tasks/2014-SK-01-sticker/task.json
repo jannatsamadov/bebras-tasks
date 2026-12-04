@@ -1,0 +1,45 @@
+{
+  "id": "2014-SK-01-sticker",
+  "year": "2014",
+  "kind": "page",
+  "title": "Stickers",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-SK-01-sticker",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "A Beaver has decorated his aquarium with stickers. Find in which order Beaver pasted the stickers, and drag them in the graph.",
+        "img:full_easy.png"
+      ],
+      "question": "Drag the stickers into the graph in the order they were pasted.",
+      "explain": "The beaver is partly covered by the green algae and by the red fish, so it was pasted first. The green algae are partly covered by the red fish and the pebbles, and the red fish by the pebbles, so the pebbles were pasted last.",
+      "grader": "2014-SK-01-sticker",
+      "step": 0
+    },
+    {
+      "body": [
+        "A Beaver has decorated his aquarium with stickers. Find in which order Beaver pasted the stickers, and drag them in the graph.",
+        "img:full_medium.png"
+      ],
+      "question": "Drag the stickers into the graph in the order they were pasted.",
+      "explain": "The arrow from the red fish to the green algae shows the red fish was pasted before them, and the beaver before the green algae too. The green algae come before the white fish and the pebbles, and the beaver before the orange fish.",
+      "grader": "2014-SK-01-sticker",
+      "step": 1
+    },
+    {
+      "body": [
+        "A Beaver has decorated his aquarium with stickers. Find in which order Beaver pasted the stickers, and link them in that order. Click on the stickers to link them with arrows.",
+        "img:full_hard.png"
+      ],
+      "question": "Link the stickers with arrows in the order they were pasted.",
+      "explain": "An arrow starts from the sticker pasted first, so the orange fish was pasted before the green algae, and the green algae before the red fish and the white fish. The white fish was pasted before the red algae, which were pasted before the pebbles and the beaver.",
+      "grader": "2014-SK-01-sticker",
+      "step": 2
+    }
+  ],
+  "height": 600,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "2011-AT-12",
+  "year": "2011",
+  "kind": "card",
+  "title": "Shoe colour",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-AT-12",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "For their big annual party, the Beavers agreed on a dress code. It sets out how each beaver must choose the colour of its shoes.",
+        "The diagram below shows this code. Use it from top to bottom. At each oval, if the feature shown is true, follow the \"yes\" line; otherwise, follow the \"no\" line. Keep going down until you reach a rectangle, which gives a shoe colour.",
+        "For example, if the beaver has a big tail (first oval), follow the \"yes\" line. Next, ask whether it has glasses (second oval); if it has none, follow the \"no\" line. Then ask whether it has a green T-shirt (third oval), and so on, until you reach a rectangle that gives the colour of the shoes.",
+        "img:2011-AT-12-small.png",
+        "One of the following Beavers made a mistake."
+      ],
+      "question": "Which one?",
+      "explain": "According to the dress code, Yann, who has a big tail, a green T-shirt and no glasses, must wear blue shoes, but he is wearing red ones. So Yann is the one who did not follow the dress code."
+    }
+  ],
+  "options": [
+    "[[2011-AT-12-a.png]] Léa: big tail, mauve T-shirt, blue trousers, yellow shoes, with glasses, long teeth",
+    "[[2011-AT-12-d.png]] Cyril: small tail, mauve T-shirt, orange trousers, blue shoes, no glasses, short teeth",
+    "[[2011-AT-12-c.png]] Aïcha: big tail, green T-shirt, red trousers, yellow shoes, no glasses, short teeth",
+    "[[2011-AT-12-b.png]] Yann: big tail, green T-shirt, brown trousers, red shoes, no glasses, long teeth"
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

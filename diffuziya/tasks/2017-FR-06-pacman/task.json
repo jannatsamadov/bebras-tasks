@@ -1,0 +1,48 @@
+{
+  "id": "2017-FR-06-pacman",
+  "year": "2017",
+  "kind": "page",
+  "title": "Ghost",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2017/2017-FR-06-pacman",
+  "ai": [
+    "model=claude-haiku-5-5; client=port.mjs; at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Move the Beaver to the yellow dot without getting caught by the ghost.",
+        "You can move the Beaver by clicking on the grid.",
+        "Observe that the ghost always moves using the same strategy. Try to avoid it!"
+      ],
+      "question": "Get the Beaver to the yellow dot without being caught.",
+      "explain": "The ghost always steps closer to the Beaver, so it trails behind. The Beaver first lures it up to the top row, then runs down the right side to the yellow dot in the bottom-right corner.",
+      "grader": "2017-FR-06-pacman",
+      "step": 0
+    },
+    {
+      "body": [
+        "Move the Beaver to the yellow dot without getting caught by the ghost.",
+        "You can move the Beaver by clicking on the grid.",
+        "Observe that the ghost always moves using the same strategy. Try to avoid it!"
+      ],
+      "question": "Get the Beaver to the yellow dot without being caught.",
+      "explain": "The ghost always steps closer to the Beaver. Going along the top row and back pulls it up, so the Beaver can go down the left side and along the bottom row to the yellow dot in the bottom-right corner.",
+      "grader": "2017-FR-06-pacman",
+      "step": 1
+    },
+    {
+      "body": [
+        "Move the Beaver to the yellow dot without getting caught by the ghosts.",
+        "You can move the Beaver by clicking on the grid.",
+        "Observe that ghosts always moves using the same strategy. Try to avoid them!"
+      ],
+      "question": "Get the Beaver to the yellow dot without being caught.",
+      "explain": "Both ghosts get stuck behind the walls while the Beaver runs up and down the left side. Then the Beaver runs along the row above the yellow dot, with one ghost trailing right behind it, and steps down into the bottom-right corner.",
+      "grader": "2017-FR-06-pacman",
+      "step": 2
+    }
+  ],
+  "height": 600,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

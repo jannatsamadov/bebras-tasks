@@ -1,0 +1,48 @@
+{
+  "id": "2014-AU-02-pancake-flipping",
+  "year": "2014",
+  "kind": "page",
+  "title": "Flip the pancakes",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-AU-02-pancake-flipping",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "img:castor_crepes.png",
+        "Beaver has made some pancakes. Now he wants to sort them by size, with the biggest pancake at the bottom of the pile.",
+        "Click a pancake to flip the part of the pile above it. The fewer flips you make, the more points you get."
+      ],
+      "question": "Sort the pancakes, with the biggest at the bottom.",
+      "explain": "Flip the pile at the 2nd pancake from the top, then at the 4th: the biggest pancake is now on top. Flipping the whole pile puts it at the bottom, and the last flip, at the 4th pancake, sorts the other four.",
+      "grader": "2014-AU-02-pancake-flipping",
+      "step": 0
+    },
+    {
+      "body": [
+        "img:castor_crepes.png",
+        "Beaver has made some pancakes. Now he wants to sort them by size, with the biggest pancake at the bottom of the pile.",
+        "Click a pancake to flip the part of the pile above it. The fewer flips you make, the more points you get."
+      ],
+      "question": "Sort the pancakes, with the biggest at the bottom.",
+      "explain": "Flip the pile at the 2nd, the 3rd and the 5th pancake from the top: the biggest pancake comes to the top. Flipping the whole pile puts it at the bottom, and the last flip, at the 5th pancake, sorts the rest.",
+      "grader": "2014-AU-02-pancake-flipping",
+      "step": 1
+    },
+    {
+      "body": [
+        "img:castor_crepes.png",
+        "Beaver has made a lot of pancakes! Now he wants to sort them by size, with the biggest pancake at the bottom of the pile.",
+        "Click a pancake to flip the part of the pile above it. The fewer flips you make, the more points you get."
+      ],
+      "question": "Sort the pancakes, with the biggest at the bottom.",
+      "explain": "After 5 flips the biggest pancake is on top. Flipping the whole pile (the 6th flip) puts it at the bottom, and the other 7 flips put the 11 others in place: 13 flips in all.",
+      "grader": "2014-AU-02-pancake-flipping",
+      "step": 2
+    }
+  ],
+  "height": 380,
+  "original_license": "CC BY-NC-SA 3.0",
+  "license": "CC BY-NC-SA 3.0"
+}

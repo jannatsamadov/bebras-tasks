@@ -1,0 +1,48 @@
+{
+  "id": "2013-FR-02",
+  "year": "2013",
+  "kind": "page",
+  "title": "Castor's Rings",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03)"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Castor sets off on an adventure. He has to leave his house, pick up the 2 gold rings, throw them into the lava of the volcano, and then go back to his house.",
+        "On the map below, each black line is one day of walking. Castor can retrace his steps, and he doesn't have to use every path. He can walk past a volcano without throwing his rings into it.",
+        "What is the minimum number of days Castor needs to complete his mission?"
+      ],
+      "question": "Type the minimum number of days.",
+      "explain": "Castor walks from his house to the left ring (1 day), then to the top ring (2 days), then to the volcano (1 day), and back to his house (1 day): 1 + 2 + 1 + 1 = 5 days.",
+      "grader": "2013-FR-02",
+      "step": 0
+    },
+    {
+      "body": [
+        "Castor sets off on an adventure. He has to leave his house, pick up the 3 gold rings, throw them into the lava of one of the two volcanoes, and then go back to his house.",
+        "On the map below, each black line is one day of walking. Castor can retrace his steps, and he doesn't have to use every path. He can walk past a volcano without throwing his rings into it.",
+        "What is the minimum number of days Castor needs to complete his mission?"
+      ],
+      "question": "Type the minimum number of days.",
+      "explain": "Castor walks from his house to the lower-left ring (2 days), then to the lower-right ring (2 days), then to the upper-right ring (3 days), then to the right volcano (1 day), and back to his house (2 days): 2 + 2 + 3 + 1 + 2 = 10 days.",
+      "grader": "2013-FR-02",
+      "step": 1
+    },
+    {
+      "body": [
+        "Castor sets off on an adventure. He has to leave his house, pick up the 3 gold rings, throw them into the lava of one of the two volcanoes, and then go back to his house.",
+        "On the map below, each black line is one day of walking. Castor can retrace his steps, and he doesn't have to use every path. He can walk past a volcano without throwing his rings into it.",
+        "What is the minimum number of days Castor needs to complete his mission?"
+      ],
+      "question": "Type the minimum number of days.",
+      "explain": "Castor walks from his house to the lower-left ring (2 days), then to the right ring (3 days), then to the upper-left ring (3 days), then to the left volcano (2 days), and back to his house (3 days): 2 + 3 + 3 + 2 + 3 = 13 days.",
+      "grader": "2013-FR-02",
+      "step": 2
+    }
+  ],
+  "height": 540,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,41 @@
+{
+  "id": "2011-DE-02",
+  "year": "2011",
+  "kind": "card",
+  "title": "CuSphere and QuatreCyl",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2011/2011-DE-02",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "Beaver has to replace a broken part in the automated factory shown in the picture. Read the clues below to work out which part Beaver must replace.",
+        "img:2011-DE-02-new.jpg",
+        "1. A CuSphere is a cube with a sphere on top.",
+        "2. A QuatreCyl is a big cube standing on 4 cylinders.",
+        "3. There is a pyramid at the front corner of the platform.",
+        "4. On the edge of one of the sides that start at this corner, there is a CuSphere.",
+        "5. Next to this CuSphere there is another CuSphere.",
+        "6. The second one is stuck to an object of type X that is not a CuSphere.",
+        "7. Exactly one QuatreCyl on the platform is right next to another object of type X.",
+        "8. Let's call this QuatreCyl qc_1.",
+        "9. On top of qc_1 there are nombre_p pyramids.",
+        "10. There is another QuatreCyl with nombre_p pyramids on it.",
+        "11. Let's call this QuatreCyl qc_2.",
+        "12. The broken part is at the very top of qc_2."
+      ],
+      "question": "The broken part is:",
+      "explain": "The broken part is a cylinder, found at the very top of the second QuatreCyl, the one with the pyramids on it. The other three shapes do not fit that position."
+    }
+  ],
+  "options": [
+    "A cylinder",
+    "A cube",
+    "A pyramid",
+    "A sphere"
+  ],
+  "answer": 0,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

@@ -1,0 +1,218 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2014/2014-FR-20-shell (Arthur Chargueraud, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2014/2014-FR-20-shell -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+  <div class="ch-card" style="width:100%;max-width:640px;padding:12px">
+    <div id="out" style="font-family:monospace;white-space:pre-wrap;min-height:9.5em;max-height:14em;overflow-y:auto;padding:8px 10px;border-radius:12px;background:var(--ch-soft);line-height:1.4"></div>
+    <div class="ch-row" style="margin-top:10px;flex-wrap:nowrap">
+      <span class="ch-muted" style="white-space:nowrap">Command:</span>
+      <input id="cmd" class="ch-input" type="text" maxlength="50" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;font-family:monospace">
+      <button id="exec" class="ch-btn primary sm" type="button">Execute</button>
+    </div>
+  </div>
+  <div id="files" class="ch-card" style="display:none;width:100%;max-width:640px;padding:10px 12px">
+    <div class="ch-muted" style="font-size:14px;font-weight:700">Files at the end:</div>
+    <div id="files-list" style="font-family:monospace;white-space:pre;color:var(--ch-bad);margin-top:4px"></div>
+  </div>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function () {
+  var STEPS = [
+    {
+      files: [{ name: 'bibi', size: '90' }],
+      end: [{ name: 'baba', size: '90' }, { name: 'bibi', size: '90' }]
+    },
+    {
+      files: [{ name: 'bibi', size: '90' }, { name: 'momo', size: '30' }, { name: 'toto', size: '70' }, { name: 'zora', size: '50' }],
+      end: [{ name: 'momo', size: '30' }, { name: 'zora', size: '50' }]
+    },
+    {
+      files: [{ name: 'momo', size: '50' }, { name: 'zora', size: '90' }],
+      end: [{ name: 'momo', size: '90' }, { name: 'zora', size: '50' }]
+    }
+  ];
+  var step = ClassHub.step;
+  var level = STEPS[step];
+  var answer = [];
+  var files = [];
+  var out = null;
+  var endFiles = null;
+  var locked = false;
+  var outBox = document.getElementById('out');
+  var cmdInput = document.getElementById('cmd');
+  var execBtn = document.getElementById('exec');
+  var filesCard = document.getElementById('files');
+  var filesList = document.getElementById('files-list');
+  var msgEl = document.getElementById('msg');
+  var playEl = document.getElementById('play');
+
+  function spaces(n) {
+    return new Array(n + 1).join(' ');
+  }
+  function sortFiles(list) {
+    list.sort(function (a, b) {
+      return a.name < b.name ? -1 : 1;
+    });
+  }
+  function indexOfFile(list, name) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].name === name) return i;
+    }
+    return -1;
+  }
+  function validName(name) {
+    return /^[a-zA-Z0-9_]+$/.test(name) && name.length <= 12;
+  }
+  function freshFiles() {
+    return level.files.map(function (f) {
+      return { name: f.name, size: f.size };
+    });
+  }
+  function run(list, command) {
+    var p = command.split(' ').filter(function (s) {
+      return s !== '';
+    });
+    var nb = p.length;
+    if (nb === 0) return '';
+    var op = p[0];
+    var i, msg;
+    if (op === 'ls') {
+      if (nb !== 1) return 'The ls command should not be followed by text.\n';
+      sortFiles(list);
+      msg = list.length === 0 ? 'No files present.' : '';
+      for (i = 0; i < list.length; i++) {
+        msg += '   ' + list[i].name + spaces(13 - list[i].name.length) + list[i].size + ' kB\n';
+      }
+      return msg;
+    }
+    if (op === 'rm') {
+      if (nb !== 2) return 'The rm command must be followed by a filename.';
+      if (!validName(p[1])) return 'The specified file name is invalid.';
+      i = indexOfFile(list, p[1]);
+      if (i === -1) return 'The specified file does not exist. Unable to delete it.';
+      list.splice(i, 1);
+      return 'The file has been deleted.';
+    }
+    if ((op === 'cp' && step !== 1) || (op === 'mv' && step === 2)) {
+      if (nb !== 3) return 'The ' + op + ' command must be followed by two file names..';
+      if (!validName(p[1])) return 'The first specified file name is invalid.';
+      if (!validName(p[2])) return 'The second specified file name is invalid.';
+      if (p[1] === p[2]) return 'The two names provided must be different\n(Uppercase and lowercase are considered equivalent).';
+      i = indexOfFile(list, p[1]);
+      if (op === 'cp') {
+        if (i === -1) return 'The first file does not exist.Can not copy it.\n';
+        if (indexOfFile(list, p[2]) !== -1) return 'There is already a file with this name.Unable to copy.\n';
+        list.push({ name: p[2], size: list[i].size });
+        return 'The file has been copied.\n';
+      }
+      if (i === -1) return 'The first file does not exist.Can not rename it.';
+      if (indexOfFile(list, p[2]) !== -1) return 'There is already a file with this name.Unable to Rename.';
+      list[i].name = p[2];
+      return 'The file has been copied.';
+    }
+    return 'Command is not recognized' + (op === '1s' ? "\nNote that 'ls' begins with the letter 'L' and not with the digit '1'." : '');
+  }
+
+  function redraw() {
+    outBox.textContent = out ? out.text : '';
+    outBox.style.color = 'var(--ch-' + (out && out.tone ? out.tone : 'text') + ')';
+    outBox.scrollTop = outBox.scrollHeight;
+    filesCard.style.display = endFiles ? '' : 'none';
+    if (endFiles) {
+      sortFiles(endFiles);
+      filesList.textContent = endFiles.length === 0 ? 'No files present.' : endFiles.map(function (f) {
+        return f.name + spaces(13 - f.name.length) + f.size + ' kB';
+      }).join('\n');
+    }
+    ClassHub.canCheck(answer.length > 0);
+  }
+
+  function submit() {
+    if (locked) return;
+    var cmd = cmdInput.value.toLowerCase();
+    cmdInput.value = '';
+    answer.push(cmd);
+    endFiles = null;
+    msgEl.textContent = '';
+    out = { text: '$ ' + cmd + '\n' + run(files, cmd) + '\n', tone: '' };
+    ClassHub.sound('tap');
+    redraw();
+    cmdInput.focus();
+  }
+
+  cmdInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') submit();
+  });
+  execBtn.addEventListener('click', submit);
+
+  ClassHub.answer(function () {
+    return answer.slice();
+  });
+
+  ClassHub.restore(function (saved) {
+    answer = Array.isArray(saved) ? saved.filter(function (c) {
+      return typeof c === 'string';
+    }).map(function (c) {
+      return c.toLowerCase();
+    }) : [];
+    files = freshFiles();
+    out = null;
+    endFiles = null;
+    msgEl.textContent = '';
+    answer.forEach(function (cmd) {
+      out = { text: '$ ' + cmd + '\n' + run(files, cmd) + '\n', tone: '' };
+    });
+    redraw();
+  });
+
+  ClassHub.onVerdict(async function (v) {
+    locked = true;
+    cmdInput.disabled = true;
+    execBtn.disabled = true;
+    endFiles = null;
+    msgEl.textContent = '';
+    var list = answer.slice();
+    var lines = v.marks && v.marks.lines ? v.marks.lines : [];
+    var gap = Math.min(700, Math.floor(4500 / Math.max(list.length, 1)));
+    files = freshFiles();
+    out = null;
+    redraw();
+    for (var i = 0; i < list.length; i++) {
+      cmdInput.value = list[i];
+      await ClassHub.wait(gap / 2);
+      var refused = !v.right && lines.indexOf(i) !== -1;
+      out = {
+        text: '$ ' + list[i] + '\n' + run(files, list[i]) + '\n',
+        tone: v.right ? 'good' : (refused ? 'bad' : 'text')
+      };
+      cmdInput.value = '';
+      ClassHub.sound('tap');
+      redraw();
+      if (refused) ClassHub.shake(outBox);
+      await ClassHub.wait(gap / 2);
+    }
+    if (v.right) {
+      await ClassHub.wait(600);
+      ClassHub.pop(playEl);
+    } else {
+      endFiles = files.slice();
+      msgEl.textContent = v.message;
+      redraw();
+      ClassHub.shake(filesCard);
+    }
+    cmdInput.value = '';
+    cmdInput.disabled = false;
+    execBtn.disabled = false;
+    locked = false;
+  });
+
+  files = freshFiles();
+  redraw();
+})();
+</script>
+</body></html>

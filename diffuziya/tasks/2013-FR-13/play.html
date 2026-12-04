@@ -1,0 +1,222 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-FR-13 (France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-FR-13 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="paper" viewBox="0 0 650 320" style="width:100%;max-width:650px;touch-action:none;user-select:none"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+var SVGNS='http://www.w3.org/2000/svg';
+var WEIGHTS=[[2,3,1],[3,1,4,2],[3,5,4,2,6,1]];
+var COLORS=['#FFFF00','#00FFFF','#FF00FF','#0000FF','#FF0000','#00FF00'];
+var LETTERS=['A','B','C','D','E','F'];
+var W=WEIGHTS[Math.min(ClassHub.step,2)];
+var N=W.length;
+var CX=325,CY=40,SLOT=60,R=26;
+var svg=document.getElementById('paper');
+var msgEl=document.getElementById('msg');
+var order=[],moved=false,locked=false,drag=null,clones=[],balls={};
+
+function el(tag,attrs,parent){
+  var e=document.createElementNS(SVGNS,tag);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function ink(e,prop){e.style[prop||'stroke']='var(--ch-text)';return e;}
+function slotX(i){return CX-SLOT*(N-1)/2+SLOT*i;}
+function slotAt(x,y){
+  var left=CX-SLOT*N/2;
+  if(y<10||y>70||x<left||x>left+SLOT*N)return null;
+  return Math.min(N-1,Math.floor((x-left)/SLOT));
+}
+function toSvg(e){
+  var pt=svg.createSVGPoint();
+  pt.x=e.clientX;pt.y=e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function isPerm(a){
+  if(!Array.isArray(a)||a.length!==N)return false;
+  var seen={};
+  for(var i=0;i<N;i++){
+    var x=a[i];
+    if(typeof x!=='number'||x%1!==0||x<0||x>=N||seen[x])return false;
+    seen[x]=true;
+  }
+  return true;
+}
+function reorder(a,src,dst){
+  var rest=a.slice();
+  var item=rest.splice(src,1)[0];
+  rest.splice(rest.indexOf(a[dst]),0,item);
+  return rest;
+}
+
+ink(el('rect',{x:125,y:90,width:400,height:1,'stroke-width':5,fill:'none'},svg));
+
+var balanceG=el('g',{},svg);
+ink(el('rect',{x:175,y:275,width:300,height:5},balanceG),'fill');
+ink(el('rect',{x:322.5,y:130,width:5,height:150},balanceG),'fill');
+var beam=ink(el('rect',{x:225,y:129,width:200,height:2,transform:'rotate(0 325 130)'},balanceG),'fill');
+var leftG=el('g',{},balanceG),rightG=el('g',{},balanceG);
+function strand(d,parent){return ink(el('path',{d:d,fill:'none','stroke-width':1.5},parent));}
+strand('M225 130L175 230',leftG);
+strand('M225 130L275 230',leftG);
+ink(el('rect',{x:175,y:227.5,width:100,height:5},leftG),'fill');
+strand('M425 130L375 230',rightG);
+strand('M425 130L475 230',rightG);
+ink(el('rect',{x:375,y:227.5,width:100,height:5},rightG),'fill');
+
+var lighterT=ink(el('text',{x:225,y:230,'text-anchor':'middle','font-size':12},svg),'fill');
+lighterT.textContent='lighter';lighterT.style.display='none';
+var heavierT=ink(el('text',{x:425,y:265,'text-anchor':'middle','font-size':12},svg),'fill');
+heavierT.textContent='heavier';heavierT.style.display='none';
+
+var marker=el('line',{y1:12,y2:68,'stroke-width':5,'stroke-linecap':'round',visibility:'hidden'},svg);
+marker.style.stroke='var(--ch-primary)';
+
+function makeBall(id){
+  var g=el('g',{'data-id':id});
+  var c=el('circle',{r:R,fill:COLORS[id],'stroke-width':2},g);
+  c.style.stroke='var(--ch-text)';
+  var t=el('text',{y:9,'text-anchor':'middle','font-size':25,'font-weight':'bold',fill:'#000'},g);
+  t.style.pointerEvents='none';
+  t.textContent=LETTERS[id];
+  return {g:g,c:c};
+}
+for(var id=0;id<N;id++){
+  balls[id]=makeBall(id);
+  balls[id].g.setAttribute('class','ball');
+  svg.appendChild(balls[id].g);
+}
+
+function setBall(id,colour,w){var c=balls[id].c;c.style.stroke=colour;c.setAttribute('stroke-width',w);}
+function resetBallStyles(){for(var id=0;id<N;id++)setBall(id,'var(--ch-text)',2);}
+function layout(){for(var i=0;i<N;i++)balls[order[i]].g.setAttribute('transform','translate('+slotX(i)+' '+CY+')');}
+function clearMsg(){msgEl.textContent='';}
+
+function clearScale(){
+  clones.forEach(function(g){g.remove();});
+  clones=[];
+  beam.setAttribute('transform','rotate(0 325 130)');
+  leftG.setAttribute('transform','translate(0 0)');
+  rightG.setAttribute('transform','translate(0 0)');
+  lighterT.style.display='none';
+  heavierT.style.display='none';
+}
+function compareBalls(x,y){
+  clearScale();
+  var lo=W[x]<W[y]?x:y;
+  var hi=lo===x?y:x;
+  var a=makeBall(lo).g,b=makeBall(hi).g;
+  a.setAttribute('transform','translate(225 197.5)');
+  b.setAttribute('transform','translate(425 197.5)');
+  leftG.appendChild(a);
+  rightG.appendChild(b);
+  clones=[a,b];
+  beam.setAttribute('transform','rotate(10 325 130)');
+  leftG.setAttribute('transform','translate(1.52 -17.36)');
+  rightG.setAttribute('transform','translate(-1.52 17.36)');
+  lighterT.style.display='';
+  heavierT.style.display='';
+}
+function afterChange(){clearMsg();resetBallStyles();clearScale();layout();ClassHub.canCheck(moved);}
+function blink(g){if(g.animate)g.animate([{opacity:1},{opacity:0.2},{opacity:1},{opacity:0.2},{opacity:1}],{duration:500});}
+
+function hover(dst){
+  if(drag.shown===dst)return;
+  drag.shown=dst;
+  clearScale();
+  if(dst===null||dst===drag.src){marker.setAttribute('visibility','hidden');return;}
+  compareBalls(drag.id,order[dst]);
+  var x=slotX(dst)-SLOT/2;
+  marker.setAttribute('x1',x);marker.setAttribute('x2',x);
+  marker.setAttribute('visibility','visible');
+}
+function moveDrag(p){
+  drag.g.setAttribute('transform','translate('+(p.x-drag.dx)+' '+(p.y-drag.dy)+')');
+  hover(slotAt(p.x,p.y));
+}
+function finishDrag(){
+  drag=null;
+  marker.setAttribute('visibility','hidden');
+  clearScale();
+}
+
+svg.addEventListener('pointerdown',function(e){
+  if(locked||drag)return;
+  var g=e.target.closest('g.ball');
+  if(!g)return;
+  e.preventDefault();
+  var id=+g.getAttribute('data-id');
+  var src=order.indexOf(id);
+  var p=toSvg(e);
+  drag={id:id,src:src,g:g,dx:p.x-slotX(src),dy:p.y-CY,shown:null};
+  svg.appendChild(g);
+  svg.setPointerCapture(e.pointerId);
+  ClassHub.sound('pick');
+  moveDrag(p);
+});
+svg.addEventListener('pointermove',function(e){if(drag)moveDrag(toSvg(e));});
+svg.addEventListener('pointerup',function(e){
+  if(!drag)return;
+  var p=toSvg(e),d=drag;
+  var dst=slotAt(p.x,p.y);
+  finishDrag();
+  if(dst!==null&&dst!==d.src){
+    order=reorder(order,d.src,dst);
+    moved=true;
+    ClassHub.sound('place');
+    afterChange();
+  }else layout();
+});
+svg.addEventListener('pointercancel',function(){if(!drag)return;finishDrag();layout();});
+
+ClassHub.answer(function(){return order.slice();});
+ClassHub.restore(function(ans){
+  if(isPerm(ans)){order=ans.slice();moved=true;}
+  else{order=[];for(var i=0;i<N;i++)order.push(i);moved=false;}
+  afterChange();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  try{
+    clearMsg();
+    clearScale();
+    var badPair={},badPos={};
+    if(!v.right&&v.marks&&v.marks.pairs){
+      v.marks.pairs.forEach(function(k){badPair[k]=true;badPos[k]=true;badPos[k+1]=true;});
+    }
+    for(var p=0;p<N-1;p++){
+      var a=order[p],b=order[p+1];
+      compareBalls(a,b);
+      setBall(a,'var(--ch-primary)',4);
+      setBall(b,'var(--ch-primary)',4);
+      await ClassHub.wait(700);
+      setBall(a,badPos[p]?'var(--ch-bad)':'var(--ch-good)',4);
+      setBall(b,badPos[p+1]?'var(--ch-bad)':'var(--ch-good)',4);
+      if(badPair[p]){blink(balls[a].g);blink(balls[b].g);ClassHub.sound('tap');}
+    }
+    clearScale();
+    if(v.right){
+      for(var q=0;q<N;q++)setBall(order[q],'var(--ch-good)',4);
+      await ClassHub.wait(500);
+      ClassHub.pop(document.getElementById('play'));
+      await ClassHub.wait(600);
+    }else{
+      msgEl.textContent=v.message;
+    }
+  }finally{
+    locked=false;
+  }
+});
+
+order=[];for(var i0=0;i0<N;i0++)order.push(i0);
+afterChange();
+})();
+</script></body></html>

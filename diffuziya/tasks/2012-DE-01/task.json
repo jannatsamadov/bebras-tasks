@@ -1,0 +1,32 @@
+{
+  "id": "2012-DE-01",
+  "year": "2012",
+  "kind": "card",
+  "title": "Castoria Network",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2012/2012-DE-01",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (castor/port.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "img:2012-DE-01.png",
+        "The Beavers store their data on a network of four interconnected computers, as shown in the picture.",
+        "All the data is stored on both STOCK-1 and STOCK-2, and nowhere else.",
+        "The two computers ACCESS-1 and ACCESS-2 are used to access the data.",
+        "In the picture, an arrow between two computers means that they can exchange data. For example, STOCK-1 can send data to STOCK-2, and vice versa."
+      ],
+      "question": "Which of the following statements is FALSE?",
+      "explain": "STOCK-1 still holds all the data and ACCESS-2 still works, so the Beavers can still access their data. The other three statements are true."
+    }
+  ],
+  "options": [
+    "If STOCK-1 and ACCESS-2 are destroyed, the Beavers can no longer access their data.",
+    "If STOCK-2 and STOCK-1 are destroyed, the Beavers permanently lose all their data.",
+    "If ACCESS-1 and ACCESS-2 are destroyed, the Beavers can no longer access their data.",
+    "If STOCK-2 and ACCESS-1 are destroyed, the Beavers can no longer access their data."
+  ],
+  "answer": 3,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

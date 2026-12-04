@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2020/2020-PT-03-creating-numbers (Arthur Charguéraud, Mathias Hiron, Marielle Léonard), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2020/2020-PT-03-creating-numbers -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-04 -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="board" viewBox="0 0 770 555" width="100%" style="max-width:770px"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const CFG=[
+  {balls:[1,4,2,0,5],hard:false},
+  {balls:[1,2,0,2,3,0,2,1,3,2],hard:false},
+  {balls:[4,3,5,2,4,5,1,2,0,5,4,1,3,2,5],hard:true}
+];
+const LEFT_PATH="m 702.47444,445.2953 0.056,-224.59706 C 704.18093,176.94479 653.69497,117.3312 624.77935,97.50696 585.88848,69.22269 525.27932,67.20238 507.09658,68.21253 488.91383,69.22269 419.21331,63.16177 344.46202,103.56787 269.71073,143.97398 118.04571,228.82679 118.04571,228.82679 l 8.14105,25.54968 246.55953,14.85642";
+const RIGHT_PATH="m 702.47444,445.2953 0.056,-224.59706 C 704.18093,176.94479 653.69497,117.3312 624.77935,97.50696 585.88848,69.22269 542.95699,71.74807 524.77425,72.75822 c -12.89857,0.5161 -72.44124,11.96242 -77.80205,59.11423 74.75129,40.40611 182.11753,88.52577 182.11753,88.52577 l -12.28391,33.97825 -244.05953,14.85642";
+const MIDDLE_PATH="m 702.47444,445.2953 0.056,-224.59706 C 704.18093,176.94479 653.69497,117.3312 624.77935,97.50696 585.88848,69.22269 525.27932,67.20237 507.09658,68.21253 c -9.09137,0.50508 -66.41754,-3.15672 -117.87218,32.89309 -24.18052,22.41277 -15.72049,55.7478 -17.48826,104.99273";
+const FX=19.5,FY=20,FW=731,FH=489,R=17,IR=10;
+const MID={x:373.5,y:269},LEFT_END={x:120.5,y:254},RIGHT_END={x:623.5,y:254};
+const QUEUE_A={x:701.5,y:445},QUEUE_B={x:200.5,y:418};
+const PALETTE=['#fa004c','#f900eb','#2e5ee9','#0bfb9c','#fea307','#07f1ec'];
+const ARROW_POS={L:{x:275,y:85},M:{x:370,y:85},R:{x:470,y:85}};
+const ARROW_D={L:'M10 0H-10M-10 0L-3-7M-10 0L-3 7',M:'M0-10V10M0 10L-7 3M0 10L7 3',R:'M-10 0H10M10 0L3-7M10 0L3 7'};
+const MSG_CLICK="To launch a ball, click on one of the arrows at the top.";
+const MSG_HOLE="The hole in the middle can only contain 3 balls.";
+const MSG_SEQ="You can't put more than 12 balls in the bottom area. You need to place exactly 3 balls in the middle hole.";
+const NS='http://www.w3.org/2000/svg';
+const step=ClassHub.step||0;
+const cfg=CFG[step];
+const N=cfg.balls.length;
+const svg=document.getElementById('board');
+const msgEl=document.getElementById('msg');
+const paths={};
+let hist='';
+let locked=false;
+let vis=null;
+
+function ns(tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;}
+const dyn=ns('g',{});
+
+function showMsg(t){msgEl.textContent=t;}
+function along(a,b,len){
+  const d=Math.hypot(b.x-a.x,b.y-a.y);
+  const t=d?Math.min(len/d,1):0;
+  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+}
+function layout(h){
+  const seq=[],hole=[];
+  for(let i=0;i<h.length;i++){
+    if(h[i]==='M')hole.push(i);
+    else if(h[i]==='L')seq.unshift(i);
+    else seq.push(i);
+  }
+  const pos={};
+  const n=seq.length;
+  seq.forEach((id,k)=>{
+    const len=Math.abs(n/2-k-0.5)*2*R;
+    pos[id]=k<n/2?along(MID,LEFT_END,len):along(MID,RIGHT_END,len);
+  });
+  hole.forEach((id,k)=>{pos[id]={x:MID.x,y:FY+185-k*2*R};});
+  for(let id=h.length;id<N;id++)pos[id]=along(QUEUE_A,QUEUE_B,(id-h.length)*2*R);
+  return {seq,hole,pos};
+}
+
+function draw(h,fly){
+  dyn.innerHTML='';
+  const lay=layout(h);
+  for(let id=0;id<N;id++){
+    const p=fly&&fly.id===id?fly:lay.pos[id];
+    const g=ns('g',{transform:'translate('+p.x+' '+p.y+')'});
+    const c=ns('circle',{r:R,fill:PALETTE[id%6]});
+    if(vis&&vis.good.indexOf(id)>=0){c.setAttribute('stroke',ClassHub.color('good'));c.setAttribute('stroke-width',4);}
+    if(vis&&vis.bad===id){c.setAttribute('stroke',ClassHub.color('bad'));c.setAttribute('stroke-width',5);}
+    g.appendChild(c);
+    g.appendChild(ns('circle',{r:IR,fill:ClassHub.color('surface')}));
+    const t=ns('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':14,'font-weight':'bold',fill:ClassHub.color('text')});
+    t.textContent=cfg.balls[id];
+    g.appendChild(t);
+    dyn.appendChild(g);
+  }
+}
+
+async function playMove(prefix,d,ms){
+  const path=paths[d];
+  const id=prefix.length;
+  const total=path.getTotalLength();
+  const steps=20;
+  for(let k=0;k<=steps;k++){
+    const p=path.getPointAtLength(total*k/steps);
+    draw(prefix,{id:id,x:p.x,y:p.y});
+    await ClassHub.wait(ms/steps);
+  }
+  draw(prefix+d);
+}
+
+function buildStatic(){
+  const body=ns('rect',{x:FX,y:FY,width:FW,height:FH,rx:40,fill:ClassHub.color('soft'),stroke:ClassHub.color('line'),'stroke-width':3});
+  body.style.cursor='pointer';
+  body.addEventListener('click',()=>showMsg(MSG_CLICK));
+  svg.appendChild(body);
+  const guide={stroke:ClassHub.color('bad'),'stroke-width':3,opacity:0.5,fill:'none'};
+  paths.L=ns('path',Object.assign({d:LEFT_PATH},guide));
+  paths.R=ns('path',Object.assign({d:RIGHT_PATH},guide));
+  svg.appendChild(paths.L);
+  svg.appendChild(paths.R);
+  if(cfg.hard){
+    paths.M=ns('path',Object.assign({d:MIDDLE_PATH},guide));
+    svg.appendChild(paths.M);
+  }
+  const line=(a,b)=>svg.appendChild(ns('line',Object.assign({x1:a.x,y1:a.y,x2:b.x,y2:b.y},guide)));
+  line(QUEUE_A,QUEUE_B);
+  line(MID,LEFT_END);
+  line(MID,RIGHT_END);
+  svg.appendChild(ns('rect',{x:686.5,y:462,width:28,height:75,rx:6,fill:ClassHub.color('muted')}));
+  svg.appendChild(dyn);
+  const dirs=cfg.hard?['L','M','R']:['L','R'];
+  dirs.forEach(d=>{
+    const p=ARROW_POS[d];
+    const g=ns('g',{transform:'translate('+p.x+' '+p.y+')'});
+    g.appendChild(ns('circle',{r:24,fill:ClassHub.color('primary')}));
+    g.appendChild(ns('path',{d:ARROW_D[d],stroke:ClassHub.color('surface'),'stroke-width':4,'stroke-linecap':'round',fill:'none'}));
+    svg.appendChild(g);
+    const hit=ns('rect',{x:p.x-45,y:p.y-45,width:90,height:90,fill:'transparent',cursor:'pointer'});
+    hit.addEventListener('click',()=>onArrow(d));
+    svg.appendChild(hit);
+  });
+  svg.appendChild(ns('rect',{x:39.5,y:474,width:160,height:35,rx:17,fill:ClassHub.color('primary')}));
+  svg.appendChild(ns('text',{x:119.5,y:491.5,'text-anchor':'middle','dominant-baseline':'central','font-size':13,'font-weight':'bold',fill:ClassHub.color('surface')}));
+  svg.lastChild.textContent='UNDO';
+  const undoHit=ns('rect',{x:39.5,y:454,width:160,height:75,fill:'transparent',cursor:'pointer'});
+  undoHit.addEventListener('click',undo);
+  svg.appendChild(undoHit);
+}
+
+async function onArrow(d){
+  if(locked||hist.length>=N)return;
+  const holes=hist.split('').filter(c=>c==='M').length;
+  const seqLen=hist.length-holes;
+  if(d==='M'&&holes>=3){showMsg(MSG_HOLE);return;}
+  if(d!=='M'&&cfg.hard&&seqLen>=12){showMsg(MSG_SEQ);return;}
+  vis=null;
+  showMsg('');
+  locked=true;
+  ClassHub.sound('tap');
+  await playMove(hist,d,500);
+  hist+=d;
+  ClassHub.canCheck(true);
+  locked=false;
+}
+
+function undo(){
+  if(locked||!hist.length)return;
+  vis=null;
+  showMsg('');
+  hist=hist.slice(0,-1);
+  draw(hist);
+  ClassHub.canCheck(hist.length>0);
+}
+
+ClassHub.answer(()=>hist);
+ClassHub.restore(function(ans){
+  vis=null;
+  showMsg('');
+  hist=typeof ans==='string'?ans.split('').filter(c=>c==='L'||c==='R'||(c==='M'&&cfg.hard)).slice(0,N).join(''):'';
+  draw(hist);
+  ClassHub.canCheck(hist.length>0);
+});
+
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  vis=null;
+  showMsg('');
+  let played='';
+  for(const d of hist){
+    await playMove(played,d,220);
+    played+=d;
+  }
+  const lay=layout(hist);
+  if(v.right){
+    vis={good:lay.seq.concat(lay.hole),bad:null};
+    draw(hist);
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else{
+    if(v.marks&&typeof v.marks.ball==='number'){
+      const k=v.marks.ball;
+      const bad=lay.seq[k];
+      vis={good:lay.seq.slice(0,k),bad:null};
+      draw(hist);
+      for(let i=0;i<3;i++){
+        vis.bad=bad;draw(hist);await ClassHub.wait(160);
+        vis.bad=null;draw(hist);await ClassHub.wait(100);
+      }
+      vis.bad=bad;
+      draw(hist);
+    }
+    showMsg(v.message||'');
+  }
+  locked=false;
+});
+
+buildStatic();
+draw('');
+ClassHub.canCheck(false);
+})();
+</script>
+</body></html>

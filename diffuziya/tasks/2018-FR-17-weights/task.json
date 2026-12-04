@@ -1,0 +1,51 @@
+{
+  "id": "2018-FR-17-weights",
+  "year": "2018",
+  "kind": "page",
+  "title": "Asymmetrical scale",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2018/2018-FR-17-weights",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The blue circles below all have distinct weights.",
+        "The scale allows you to compare the weight of two blue circles.",
+        "Place the blue circles into the gray circles, by increasing order of weight."
+      ],
+      "question": "Put the blue circles in order of weight, lightest first.",
+      "explain": "The scale shows A is lighter than B, and B is lighter than C, so the order from lightest is A, B, C.",
+      "grader": "2018-FR-17-weights",
+      "step": 0
+    },
+    {
+      "body": [
+        "The blue circles below all have distinct weights.",
+        "For each blue circle, there is exactly one of the yellow squares that has the same weight.",
+        "The scale allows you to compare the weight of a blue circle and a yellow square.",
+        "Place the blue circles into the gray circles, by increasing order of weight."
+      ],
+      "question": "Put the blue circles in order of weight, lightest first.",
+      "explain": "A is lighter than the squares matching B, C and D, so A is the lightest. B is heavier than C and D, and C is heavier than D, so the order from lightest is A, D, C, B.",
+      "grader": "2018-FR-17-weights",
+      "step": 1
+    },
+    {
+      "body": [
+        "The blue circles below all have distinct weights.",
+        "For each blue circle, there is exactly one of the yellow squares that has the same weight.",
+        "The scale allows you to compare the weight of a blue circle and a yellow square.",
+        "Place the blue circles into the gray circles, by increasing order of weight.",
+        "Use the scale as few times as possible. To get a full score, use the scale at most 16 times."
+      ],
+      "question": "Put the blue circles in order of weight, lightest first.",
+      "explain": "The scale shows E is lighter than D, D lighter than A, A lighter than C, C lighter than B, and B lighter than F, so the order from lightest is E, D, A, C, B, F.",
+      "grader": "2018-FR-17-weights",
+      "step": 2
+    }
+  ],
+  "height": 440,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}

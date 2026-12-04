@@ -1,0 +1,202 @@
+<!doctype html>
+<!-- Adapted from France-ioi bebras-tasks 2013/2013-DE-02 (Michael Weigend, Mathias Hiron, France-ioi), CC BY-SA 3.0 — https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2013/2013-DE-02 -->
+<!-- ai: model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03; text=claude-sonnet-5-5 (2026-12-03) -->
+
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../kit/game.css"><script src="../../kit/game.js"></script></head>
+<body>
+<div id="play" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <svg id="main-svg"></svg>
+  <div id="msg" style="color:var(--ch-bad);font-weight:bold;text-align:center;min-height:1.4em;font-size:14px"></div>
+</div>
+<script>
+(function(){
+const ORDER=[[3,0,5,1,4,2],[1,4,0,5,2,3],[5,0,4,2,3,1]];
+const NB=[3,4,5];
+const CW=200, MARGIN=10, IMG=180, MIN=10;
+const level=ClassHub.step||0;
+const svg=document.getElementById('main-svg');
+const msgEl=document.getElementById('msg');
+const sel=[false,false,false,false,false,false];
+const frames=[];
+let locked=false;
+
+function ns(tag){return document.createElementNS('http://www.w3.org/2000/svg',tag);}
+function mulberry(seed){
+  let s=seed>>>0;
+  return function(){
+    s=(s+0x6D2B79F5)>>>0;
+    let t=s;
+    t=Math.imul(t^(t>>>15),t|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function makeImage(lv,id){
+  const rnd=mulberry(1000*(lv+1)+17*id+7);
+  const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const nb=NB[lv];
+  let nbC=nb, nbS=nb, fixedR=true, squareBehind=false, addWhite=false, addBlackSq=false;
+  const circleColors=lv===0?['black']:['black','white'];
+  const squareColors=lv!==2?['white']:['black','white'];
+  if(id===3){
+    if(lv===0)nbC=nb-1; else if(lv===1)addBlackSq=true; else squareBehind=true;
+  }
+  if(id===4){
+    if(lv===0)nbS=nb+1; else fixedR=false;
+  }
+  if(id===5){
+    if(lv===0)addWhite=true; else fixedR=false;
+  }
+  const RAD=ri(1,10)*2+MIN;
+  const cs=[], rs=[], shapes=[];
+  const far=(cx,cy,rad)=>cs.concat(rs).every(p=>Math.hypot(p.cx-cx,p.cy-cy)>=Math.max(p.r,rad));
+  const placeCircle=R=>{
+    let x,y,n=0;
+    do{ x=ri(R,IMG-R); y=ri(R,IMG-R); n++; }while(!far(x,y,R)&&n<20);
+    return {cx:x,cy:y};
+  };
+  const placeRect=s=>{
+    let tx,ty,n=0;
+    do{ tx=ri(0,IMG-s); ty=ri(0,IMG-s); n++; }while(!far(tx+s/2,ty+s/2,s/2)&&n<20);
+    return {tx,ty,cx:tx+s/2,cy:ty+s/2};
+  };
+  const placeAbove=(rect,R)=>{
+    const minX=Math.max(R,rect.tx-R/2), maxX=Math.min(IMG-R,rect.tx+rect.s+R/2);
+    const minY=Math.max(R,rect.ty-R/2), maxY=Math.min(IMG-R,rect.ty+rect.s+R/2);
+    let x,y,n=0;
+    do{ x=ri(minX,maxX); y=ri(minY,maxY); n++; }while(!cs.every(p=>Math.hypot(p.cx-x,p.cy-y)>=Math.max(R,p.r))&&n<20);
+    return {cx:x,cy:y};
+  };
+  const addRect=sS=>{
+    const p=placeRect(sS);
+    rs.push({cx:p.cx,cy:p.cy,r:sS/2,tx:p.tx,ty:p.ty,s:sS});
+    return p;
+  };
+  const n=Math.max(nbC,nbS);
+  for(let i=0;i<n;i++){
+    const cR=fixedR?RAD:MIN+i*4;
+    const cc=circleColors[ri(0,circleColors.length-1)];
+    const sc=squareColors[ri(0,squareColors.length-1)];
+    const sS=ri(1,10)*2+2*MIN;
+    const cFill=addWhite&&i===1?'white':cc;
+    const sFill=addBlackSq&&i===1?'black':sc;
+    if(!squareBehind){
+      if(cs.length<nbC){
+        const p=placeCircle(cR);
+        cs.push({cx:p.cx,cy:p.cy,r:cR});
+        shapes.push({t:'c',x:p.cx,y:p.cy,r:cR,f:cFill});
+      }
+      if(rs.length<nbS){
+        const p=addRect(sS);
+        shapes.push({t:'r',x:p.tx,y:p.ty,s:sS,f:sFill});
+      }
+    }else{
+      if(rs.length<nbS){
+        const p=addRect(sS);
+        shapes.push({t:'r',x:p.tx,y:p.ty,s:sS,f:sFill});
+      }
+      if(cs.length<nbC){
+        const p=placeAbove(rs[rs.length-1],cR);
+        cs.push({cx:p.cx,cy:p.cy,r:cR});
+        shapes.push({t:'c',x:p.cx,y:p.cy,r:cR,f:cFill});
+      }
+    }
+  }
+  return shapes;
+}
+const IMAGES=[0,1,2,3,4,5].map(id=>makeImage(level,id));
+
+function selectedList(){return sel.map((v,i)=>v?i:-1).filter(i=>i>=0);}
+function showMsg(m){msgEl.textContent=m;}
+function clearMsg(){msgEl.textContent='';}
+function paint(p,color){
+  const f=frames[p];
+  f.setAttribute('stroke', color==='none'?'none':ClassHub.color(color));
+  f.setAttribute('stroke-width', color==='good'||color==='bad'?6:5);
+}
+function render(){
+  svg.innerHTML='';
+  svg.setAttribute('viewBox','0 0 '+3*CW+' '+2*CW);
+  svg.setAttribute('width','100%');
+  svg.style.maxWidth=3*CW+'px';
+  for(let p=0;p<6;p++){
+    const x0=MARGIN+(p%3)*CW, y0=p<3?MARGIN:MARGIN+CW;
+    const g=ns('g');
+    g.setAttribute('transform','translate('+x0+' '+y0+')');
+    const bg=ns('rect');
+    bg.setAttribute('width',IMG);bg.setAttribute('height',IMG);bg.setAttribute('fill','grey');
+    g.appendChild(bg);
+    for(const s of IMAGES[ORDER[level][p]]){
+      if(s.t==='c'){
+        const c=ns('circle');
+        c.setAttribute('cx',s.x);c.setAttribute('cy',s.y);c.setAttribute('r',s.r);
+        c.setAttribute('fill',s.f);c.setAttribute('stroke','grey');
+        g.appendChild(c);
+      }else{
+        const r=ns('rect');
+        r.setAttribute('x',s.x);r.setAttribute('y',s.y);r.setAttribute('width',s.s);r.setAttribute('height',s.s);
+        r.setAttribute('fill',s.f);r.setAttribute('stroke','grey');
+        g.appendChild(r);
+      }
+    }
+    const fr=ns('rect');
+    fr.setAttribute('x',-5);fr.setAttribute('y',-5);fr.setAttribute('width',IMG+10);fr.setAttribute('height',IMG+10);
+    fr.setAttribute('fill','none');
+    frames[p]=fr;
+    g.appendChild(fr);
+    paint(p,sel[p]?'primary':'none');
+    const hit=ns('rect');
+    hit.setAttribute('x',-5);hit.setAttribute('y',-5);hit.setAttribute('width',IMG+10);hit.setAttribute('height',IMG+10);
+    hit.setAttribute('fill','transparent');
+    g.style.cursor='pointer';
+    hit.addEventListener('click',()=>onCell(p));
+    hit.addEventListener('touchend',e=>{e.preventDefault();onCell(p);});
+    g.appendChild(hit);
+    svg.appendChild(g);
+  }
+  ClassHub.canCheck(sel.some(Boolean));
+}
+function onCell(p){
+  if(locked)return;
+  clearMsg();
+  sel[p]=!sel[p];
+  ClassHub.sound(sel[p]?'pick':'tap');
+  render();
+}
+ClassHub.answer(()=>selectedList());
+ClassHub.restore(function(ans){
+  for(let p=0;p<6;p++)sel[p]=false;
+  if(Array.isArray(ans))for(const p of ans)if(Number.isInteger(p)&&p>=0&&p<6)sel[p]=true;
+  clearMsg();
+  render();
+});
+ClassHub.onVerdict(async function(v){
+  locked=true;
+  clearMsg();
+  const picks=selectedList();
+  const cell=v.marks&&Array.isArray(v.marks.cells)?v.marks.cells[0]:null;
+  if(v.right){
+    for(const p of picks){paint(p,'good');ClassHub.sound('place');await ClassHub.wait(300);}
+    await ClassHub.wait(600);
+    ClassHub.pop(document.getElementById('play'));
+  }else if(cell===null){
+    for(const p of picks){paint(p,'primary');ClassHub.sound('tap');await ClassHub.wait(250);}
+    showMsg(v.message);
+  }else{
+    for(const p of picks){
+      if(p===cell){
+        paint(p,'bad');ClassHub.sound('tap');
+        for(let k=0;k<2;k++){await ClassHub.wait(150);paint(p,'none');await ClassHub.wait(150);paint(p,'bad');}
+        break;
+      }
+      paint(p,'good');ClassHub.sound('place');await ClassHub.wait(350);
+    }
+    showMsg(v.message);
+  }
+  locked=false;
+});
+render();
+})();
+</script>
+</body></html>

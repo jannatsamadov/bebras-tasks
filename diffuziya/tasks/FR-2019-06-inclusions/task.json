@@ -1,0 +1,48 @@
+{
+  "id": "FR-2019-06-inclusions",
+  "year": "2019",
+  "kind": "page",
+  "title": "Nested rectangles",
+  "source": "https://github.com/France-ioi/bebras-tasks/tree/master/bebras/2019/FR-2019-06-inclusions",
+  "ai": [
+    "model=claude-haiku-5-5; client=claude -p (batch.mjs); at=2026-12-03"
+  ],
+  "steps": [
+    {
+      "body": [
+        "The current diagram describes how the rectangles with blue corners are nested within one another.",
+        "An arrow from B to A means that rectangle B needs to be entirely inside rectangle A.",
+        "To recreat the target, move rectangles by dragging them, and change their sizes by dragging the blue corners."
+      ],
+      "question": "Recreate the target diagram by moving and resizing the rectangles.",
+      "explain": "B and C both lie fully inside A, and neither lies inside the other, so the arrows are B to A and C to A.",
+      "grader": "FR-2019-06-inclusions",
+      "step": 0
+    },
+    {
+      "body": [
+        "The current diagram describes how the rectangles with blue corners are nested within one another.",
+        "An arrow from B to A means that rectangle B needs to be entirely inside rectangle A.",
+        "To recreat the target, move rectangles by dragging them, and change their sizes by dragging the blue corners."
+      ],
+      "question": "Recreate the target diagram by moving and resizing the rectangles.",
+      "explain": "D and E lie inside B, and B lies inside A, so D and E get arrows to B, not to A. G lies inside F, so it gets one arrow, to F.",
+      "grader": "FR-2019-06-inclusions",
+      "step": 1
+    },
+    {
+      "body": [
+        "The current diagram describes how the rectangles with blue corners are nested within one another.",
+        "An arrow from B to A means that rectangle B needs to be entirely inside rectangle A.",
+        "To recreat the target, move rectangles by dragging them, and change their sizes by dragging the blue corners."
+      ],
+      "question": "Recreate the target diagram by moving and resizing the rectangles.",
+      "explain": "H lies inside both E and F, which overlap without either inside the other, so H gets an arrow to each. D, E, F and G each lie directly inside B, and C lies directly inside A.",
+      "grader": "FR-2019-06-inclusions",
+      "step": 2
+    }
+  ],
+  "height": 740,
+  "original_license": "CC BY-SA 3.0",
+  "license": "CC BY-SA 3.0"
+}
