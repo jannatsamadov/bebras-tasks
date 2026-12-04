@@ -13,8 +13,8 @@ them in class. Everything outside this folder is France-ioi's archive, unchanged
 - `tasks/<task>/task.json`: the text of every step, the answer or the grader's name, the explanation shown after a
   right answer, the link to the original, and which AI ported it.
 - `index.html` lists every task; `task.html?t=<task>` shows one with its text and a Check button, and checks the
-  answer with the task's own grader. Open `index.html` in a browser. It works from the disk; served by any local web
-  server (for example `npx serve`), the pages also fit their exact height.
+  answer with the task's own grader. Online: **https://jannatsamadov.github.io/bebras-tasks/diffuziya/**. Or open `index.html` from the disk;
+  served by any local web server (for example `npx serve`), the pages also fit their exact height.
 - `kit/`: Diffuziya's small page kit (`game.js`, `game.css`), which every page loads.
 
 ## How they were ported
